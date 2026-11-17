@@ -335,11 +335,7 @@ Where the project stands, so a new session can pick it up. Update this when the 
 
 ## Future improvements
 
-- **Writing album sides on the OP-1** (turned off 2026-11-16, decided by the owner; ADR 0002's change log). `restoreSide` is built and tested in the simulator, and the 1.7.3 profile turns it off. What's known (PROBE-NOTES.md, 2026-11-16):
-  - A side written over MTP lasts after a reconnect (`album.write-kept`), and a side deleted over MTP comes back.
-  - Writing a side again, once it was written over MTP in an earlier connection, hangs the OP-1 at SendObjectInfo until it's restarted, at any length (`album.write-again`). A side recorded on the OP-1 can be written over.
-  - Still to find out: whether a side can be written twice in one connection, and whether anything over MTP, such as the side's ObjectInfo, tells an MTP-written side from a recorded one. Either could let `restoreSide` refuse only the sides that hang.
-  - **Reopened by the iPad finding:** every side write that hung was on the iPad Pro, from the evening of 2026-11-15 on, and the iPad has since stalled on tapes and readmes too, while the iPhone runs cleanly. So `album.write-again` may be the iPad's stall, not the OP-1's. Retesting side writes from the iPhone would tell, if the owner wants it. Album writing stays off until then.
+In [FUTURE.md](FUTURE.md).
 
 ## The OP-1 right now
 

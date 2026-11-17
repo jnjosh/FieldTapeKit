@@ -316,6 +316,7 @@ Sources/FieldTapeKit/FieldTapeKit.docc/ — The DocC catalog: landing page, Topi
 Snippets/                   — The documentation's code examples, compiled by every build
 scripts/build-docs.sh       — Builds and checks the documentation, with its Snippets
 docs/STATUS.md              — Where the project stands and the next steps; keep it current
+docs/FUTURE.md              — Future features, including requests from apps; each still needs a decision
 docs/RELEASING.md           — The checks before tagging a release, and how versions are chosen
 docs/DOCUMENTATION_GUIDE.md — The documentation standard, and how FieldTapeKit applies it
 docs/plans/adr-0002-implementation.md — The 24-step plan for building ADR 0002, each step committable
