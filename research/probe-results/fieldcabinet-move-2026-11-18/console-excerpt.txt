@@ -1,0 +1,93 @@
+FieldCabinet on an iPad, iPadOS 27, OP-1 Field firmware 1.7.3, 2026-11-18. Moving the OP-1's active tape to the
+cabinet: copyTape, then deleteTape(_:keeping: .archive). FieldTapeKit's mtp log in Console, with listing requests
+(getObjectHandles and getObjectInfo, each 0-14 ms, all 0x2001) left out. Times are -0500.
+
+08:19:18.4  Connected: firmware 1.7.3
+
+-- copyTape: each track, then tape.json, with one GetObject --
+info     08:19:26.313514  → getObject 0x36
+info     08:19:27.377912  ← getObject 0x2001, 21168044 bytes in, 1064 ms
+info     08:19:27.428329  → getObject 0x37
+info     08:19:28.357844  ← getObject 0x2001, 17992844 bytes in, 929 ms
+info     08:19:28.395349  → getObject 0x38
+info     08:19:29.337814  ← getObject 0x2001, 17992844 bytes in, 942 ms
+info     08:19:29.380239  → getObject 0x39
+info     08:19:30.453772  ← getObject 0x2001, 21172100 bytes in, 1073 ms
+info     08:19:30.500799  → getObject 0x34
+info     08:19:30.506989  ← getObject 0x2001, 1453 bytes in, 6 ms
+
+-- deleteTape(_:keeping:): listings, tape.json, then the second read of every track (safety rule 2) --
+info     08:19:30.753549  → getObject 0x36
+info     08:19:31.812463  ← getObject 0x2001, 21168044 bytes in, 1058 ms
+info     08:19:31.842658  → getObject 0x37
+info     08:19:32.761754  ← getObject 0x2001, 17992844 bytes in, 918 ms
+info     08:19:32.784389  → getObject 0x38
+info     08:19:33.712105  ← getObject 0x2001, 17992844 bytes in, 927 ms
+info     08:19:33.739110  → getObject 0x39
+default  08:20:04.449920  ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+error    08:20:35.091703  ✕ getObject: unreadable response
+info     08:20:35.095102  → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+error    08:20:49.196692  ✕ getObjectHandles: unreadable response
+info     08:20:49.215487  Disconnected
+info     08:20:51.364408  Found OP-1, opening a session
+info     08:20:51.755500  Connected: firmware 1.7.3
+-- after this, every listing and read answers in 0-6 ms, with new handles (0x3E, 0x53, 0x68, 0x77 at the root) --
+
+No DeleteObject was sent. FieldCabinet showed that the tape is still on the OP-1, and kept the archive.
+
+==== Second run, 08:26, one tape left on the OP-1, so it's the active tape. Moving it fails in copyTape. ====
+The tape folder is 0xE9: tape.json 0xEA (323 bytes), and tracks 0xEC to 0xEF. Listings left out, all 0x2001 in 0-7 ms.
+
+info     08:26:48.606880  Connected: firmware 1.7.3
+info     08:26:55.163487  → getObject 0xEA
+info     08:26:55.165234  ← getObject 0x2001, 323 bytes in, 1 ms
+-- copyTape: track 1, 2 and 3 are blank, the 44-byte header --
+info     08:26:55.268174  → getObject 0xEC
+info     08:26:55.285643  ← getObject 0x2001, 44 bytes in, 17 ms
+info     08:26:55.285761  → getObject 0xED
+info     08:26:55.299205  ← getObject 0x2001, 44 bytes in, 13 ms
+info     08:26:55.299276  → getObject 0xEE
+info     08:26:55.311846  ← getObject 0x2001, 44 bytes in, 12 ms
+info     08:26:55.311899  → getObject 0xEF
+default  08:27:25.342130  ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+error    08:27:56.654555  ✕ getObject: unreadable response
+info     08:27:56.659624  → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+error    08:28:01.997555  ✕ getObjectHandles: unreadable response
+info     08:28:02.005358  Disconnected
+info     08:28:03.993740  Found OP-1, opening a session
+-- after this, every request answers in 1-7 ms, with new handles --
+
+The owner reports this fails every time with one tape left, and that the OP-1 itself never freezes.
+
+==== Third run, 08:30, restoring a tape from the cabinet onto the OP-1 as a new tape (restoreTape). ====
+tapes/ is 0x11E. Listings left out, all 0x2001 in 0-9 ms.
+
+info     08:30:01.373014  → sendObjectInfo 0x10001 0x11E, 80 bytes out        (the new tape's folder, 0x12A)
+info     08:30:01.397604  ← sendObjectInfo 0x2001, 0 bytes in, 24 ms
+info     08:30:01.458574  → sendObject, 21168044 bytes out                    (track_1.wav, 0x12B)
+info     08:30:04.353643  ← sendObject 0x2001, 0 bytes in, 2894 ms
+info     08:30:04.353718  → getObject 0x12B
+info     08:30:05.438666  ← getObject 0x2001, 21168044 bytes in, 1085 ms
+info     08:30:05.516704  → sendObject, 17992844 bytes out                    (track_2.wav, 0x12C)
+info     08:30:07.990346  ← sendObject 0x2001, 0 bytes in, 2473 ms
+info     08:30:07.990485  → getObject 0x12C
+info     08:30:08.934595  ← getObject 0x2001, 17992844 bytes in, 944 ms
+info     08:30:09.022639  → sendObject, 17992844 bytes out                    (track_3.wav, 0x12D)
+info     08:30:11.504405  ← sendObject 0x2001, 0 bytes in, 2481 ms
+info     08:30:11.504601  → getObject 0x12D
+info     08:30:12.451859  ← getObject 0x2001, 17992844 bytes in, 947 ms
+info     08:30:12.540188  → sendObject, 21172100 bytes out                    (track_4.wav, 0x12E)
+info     08:30:15.440682  ← sendObject 0x2001, 0 bytes in, 2900 ms
+info     08:30:15.440768  → getObject 0x12E                                   (track 4's read-back)
+default  08:30:45.467019  ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+error    08:31:15.787785  ✕ getObject: unreadable response
+info     08:31:15.787987  → deleteObject 0x12E 0x0                            (deleting the unverified track 4)
+default  08:31:46.436136  ⋯ deleteObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+error    08:32:16.288278  ✕ deleteObject: unreadable response
+info     08:32:16.288440  → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+default  08:32:46.415472  ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+error    08:33:16.517493  ✕ getObjectHandles: unreadable response
+info     08:33:16.526077  → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+-- the pasted log ends here --
+
+21,172,100 bytes is the same size as the first run's track 4 (handle 0x39), whose second read stalled.

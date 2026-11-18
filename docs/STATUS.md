@@ -329,6 +329,21 @@ Where the project stands, so a new session can pick it up. Update this when the 
   - **Speed:** about 30 ms for a full 508 MB archive on a Mac, against 0.24 s for a full open. Reading an archive now skips the entries it doesn't need, which also speeds up `extractTrack` and restores.
   - **Tests:** 7 new tests check that the details match a full open under every compression and on the format 1 fixture. A damaged track still lists but won't open, and bad files are refused.
   - **Not done:** it hasn't been timed on an iPhone against a real cabinet. That run decides `1.0.0-beta.2`, and whether a cache is ever needed.
+- **Every MTP request is logged** (2026-11-17), to read FieldCabinet's stall on the iPad. FieldCabinet reported that moving the OP-1's active tape, or its last tape, stalls on an iPad, in its own `copyTape` then `deleteTape(_:keeping:)`.
+  - **What was found:**
+    - FieldCabinet's exact sequence works on the simulated OP-1 with one tape.
+    - No FieldTapeKit request waits more than 90 s.
+    - So the stall is either the iPad's known stall, or untested OP-1 behaviour when deleting the active tape or the last tape.
+  - **The logging:** decided by the owner, recorded in ADR 0002's change log. Every request and its answer go to the unified log, under `com.jnjosh.FieldTapeKit`, category `mtp`. Slow requests and failures are kept by the system. 2 tests read the lines back with `OSLogStore`, and the Integrating with Your App article shows how to read them. Reading the log is heavy, and made `transfersTakeAsLongAsTheirSpeedSays` fail once in four iOS simulator runs, so its listing bound is now 500 ms instead of 100. 479 tests pass on the Mac and 478 on the iOS simulator, twice.
+  - **The log caught it (2026-11-18, firmware 1.7.3; PROBE-NOTES.md):** it stalls reading track 4 of the OP-1's active tape, not deleting it.
+    - **First run:** `copyTape` read the active tape fine. `deleteTape(_:keeping:)`'s second read stalled on track 4.
+    - **Second run:** with one tape left, so it's the active one, `copyTape` stalls on track 4, the first large read, every time.
+    - **Both runs:** ImageCaptureCore answered empty at 61 s, then the device was removed and found again by itself. No DeleteObject was sent, and the archive and the tape were both kept.
+    - **Third run, a restore as a new tape:** tracks 1 to 3 were sent and read back. Track 4 (21,172,100 bytes, the same size as the first run's) was sent, but its read-back stalled. FieldTapeKit then sent a cleanup delete and listings on the stuck connection, each waiting about 60 s for an empty answer. A half-made tape is probably left on the OP-1, without `tape.json`.
+    - **So every stall is a whole-file read of a track 4,** twice of the same 21,172,100-byte recording. It may be about that file, not the active tape.
+  - **Still to find out:** whether that track stalls when read on its own on a fresh connection, whether the iPhone reads it, and the second run's track 4 size.
+  - **Proposed, for the owner to decide:** after an empty answer to a stalled request, treat the connection as gone. The call would stop at once with what it changed, instead of sending cleanup deletes and listings that each wait 60 s. The owner said not yet on 2026-11-17, before this run.
+  - **Possible next fixes:** run the full archive check off the device actor, and add FieldCheck checks for deleting the active tape and the last tape.
 
 ## Next steps
 

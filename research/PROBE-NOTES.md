@@ -582,6 +582,47 @@ When the OP-1 was in its normal mode (0x8102), FieldKit kept a user client open 
 
 So **another app holding the OP-1 can't reach FieldTapeKit through ImageCaptureCore.** The OP-1 just never appears. Image Capture shares it, and FieldKit hides it. Detecting FieldKit would take macOS-only IOKit code that finds an 0x0102 device with another exclusive owner, and `UsbExclusiveOwner` isn't a documented property.
 
+## FieldCabinet's moves and restores stall reading a tape's track 4 (FieldCabinet, iPad, iPadOS 27, 2026-11-18)
+
+FieldCabinet, the owner's app, reported that moving the OP-1's active tape, or its last tape, to its cabinet stalls on an iPad. Copying any tape, and moving other tapes, worked. It calls `copyTape`, then `deleteTape(_:keeping: .archive)`. The first run with FieldTapeKit's request log (`com.jnjosh.FieldTapeKit`, category `mtp`) caught it. Excerpt in `probe-results/fieldcabinet-move-2026-11-18/console-excerpt.txt`, firmware 1.7.3.
+
+- **`copyTape` worked.** It read the active tape's four tracks, 21, 18, 18 and 21 MB, with one GetObject each in about 1 s apiece, and `tape.json`. The archive is in the cabinet.
+- **`deleteTape(_:keeping:)` stalled on its second read,** before any delete. Tracks 1 to 3 read back in about 1 s each. Track 4's GetObject got no answer: noted slow at 30 s, then an empty answer from ImageCaptureCore 61 s after it was sent. So the call threw, no DeleteObject was sent, and FieldCabinet said the tape was still on the OP-1, with its archive kept.
+- **Then the device reset itself.** The next request, a GetObjectHandles, came back empty after 14 s. ImageCaptureCore then removed the device and found it again 2 s later, with new handles, and every request answered normally. Whether the owner unplugged anything isn't recorded. Earlier stalls on the iPad and the Mac needed a replug.
+
+The first run looked like the stall seen on the iPad and the Mac (2026-11-16 and 2026-11-17): a run of large back-to-back reads, here the 8th whole-track GetObject in a row. **The second run disproved that.**
+
+**The second run (08:26), with one tape left on the OP-1, so it's the active one.** The owner reports that moving it fails every time, in `copyTape`, and that the OP-1 itself never freezes.
+- `tape.json` and tracks 1 to 3, all blank (44 bytes), read in 1 to 17 ms.
+- **Track 4, the first large read of the run, stalled:** noted slow at 30 s, an empty answer at 61 s, then the next request empty after 5 s.
+- Then the device was removed and found again 2 s later, as in the first run.
+
+**What both runs share:** the same file, track 4 of the OP-1's active tape. In the first run it read once and stalled on the second read. In the second it stalls on the first. Every other tape's tracks read fine in both runs. So it's about that file, or the active tape, and not the number of reads before it. The owner's idea that the OP-1 must keep one tape isn't shown, since nothing was deleted.
+
+**Not known yet:**
+- **The iPad or the OP-1?** Whether the iPhone, which hasn't stalled yet, reads that track.
+- **The active tape?** Whether the same tape copies once another tape is active.
+- **Its size:** track 4's length. The log doesn't show object sizes.
+
+The safety rules held in both runs: nothing changed on the OP-1, and the error came back in about 75 s.
+
+**The third run (08:30), restoring a tape from the cabinet as a new tape.**
+- **What worked:** FieldTapeKit made the tape's folder, then sent tracks 1 to 3 (21, 18 and 18 MB, 2.5 to 2.9 s each) and read each back (about 1 s).
+- **Track 4 stalled:** it sent fine (21,172,100 bytes, 2.9 s), but its read-back GetObject got an empty answer at 60 s.
+- **FieldTapeKit kept going on a connection that no longer answered.** It tried to delete the unverified track 4, which came back empty after 60 s. Then the cleanup's listing came back empty after 60 s, and so on, a minute per request. The pasted log ends mid-wait.
+- **What's probably left on the OP-1:** a half-made tape with its folder and four tracks, but no `tape.json`, which a restore writes last, and with track 4 unverified. The tape is still in the cabinet.
+
+**What all three runs share:** every stall is a whole-file GetObject of a tape's track 4. Twice it's the same size, 21,172,100 bytes: the first run's second read, and this read-back. The first run read it once fine. Track 1, at 21,168,044 bytes, never stalled. So it may be this recording's track 4 itself, its size or its contents, more than the active tape or the number of reads. The second run's track 4 size isn't in its log.
+
+**A FieldTapeKit problem this shows:** after an empty answer, the session stays open. Every later request then waits about 60 s, and cleanup deletes are sent on a connection that doesn't answer. An empty answer to DeleteObject doesn't even say whether the delete happened.
+
+**What the OP-1 did with the half-made tape:** the owner left MTP mode, and the OP-1 reset by itself, without freezing. It wrote a `tape.json` with default values for the tape, which had four tracks but no `tape.json`. The tape plays, but the archived loop positions are lost, as expected with the archive's `tape.json` never written. So a tape folder without `tape.json` isn't fatal to the OP-1: it makes a default one once it leaves MTP mode. Whether it also rebuilds the clips from the tracks wasn't recorded. Restoring the archive again over this tape would put the loop back, once track 4 reads back.
+
+**Still to find out:**
+- Whether that track 4 stalls when it's read on its own, on a fresh connection.
+- Whether the iPhone reads it.
+- The second run's track 4 size.
+
 ## Entering MTP mode from the app (paused 2026-11-08: possible, a future feature)
 
 **Status:** paused by the user as too fragile for now, and kept as a possible future feature for the framework. What works: detecting a plugged-in OP-1 over USB MIDI, `greet`, and switching it into MTP mode with `mode`, from both the Mac and the iPad. What doesn't yet: on the iPad, ImageCaptureCore never saw the OP-1 after any switch in that session. Even MTP mode entered with the buttons failed until the OP-1 was restarted. Not tested: Leave MTP mode (closing the session), and a full app-triggered switch on a freshly restarted OP-1. To pick this up, start there, and restart the OP-1 whenever it shows connected but the app sees nothing. **The MIDI code was removed from the probe on 2026-11-08,** at the user's request, so it can't recreate the stuck state. That was `OP1MIDI.swift` (the `TESysEx` encoder and the CoreMIDI client), its tests, and the MIDI toggle and Enter and Leave MTP mode buttons. The format and bytes are kept below, and the Mac tools `tools/op1-midi-listen.swift` and `tools/op1-sysex.swift` remain. They only send when run by hand. The probe still logs each device's USB IDs.
