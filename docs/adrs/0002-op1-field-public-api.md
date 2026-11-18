@@ -788,3 +788,8 @@ These are possible later features, deliberately left out for now:
     - A new format that writes `reel.json` first isn't needed.
   - Skipping also means `extractTrack` and restores no longer read through the tracks they don't need.
   - It's new API, so it's a minor version.
+- **2026-11-17:** every MTP request goes to the unified log, decided by the owner after FieldCabinet reported moves of the active tape and the last tape stalling on an iPad. Until now only FieldCheck could see FieldTapeKit's requests, through a package-only trace, so an app couldn't tell which request a stall was waiting for.
+  - **Where:** the subsystem `com.jnjosh.FieldTapeKit`, category `mtp`, with the same lines FieldCheck's trace shows.
+  - **Levels:** a request and its answer are info, seen live in Console. A slow request or a late answer, and a refusal, are notices. A failure is an error. The system keeps notices and errors, so the stalled request is in the device's log afterwards.
+  - **Privacy:** every message is public. They name operations, object handles, offsets and sizes, never paths or contents.
+  - **No API change,** so it's a patch-sized change, shipping with `1.0.0-beta.2`.

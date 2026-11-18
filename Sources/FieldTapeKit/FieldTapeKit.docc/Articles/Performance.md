@@ -34,6 +34,7 @@ Repeatedly on an iPad Pro and on a Mac, though not yet on an iPhone, a request t
 - **When:** every stall so far came during a run of back-to-back partial reads of a large file, at a different point each time. Whole-file reads have stalled on the iPad, but not yet on the Mac.
 - **What happens:** after about 60 seconds the request comes back empty, as ``FieldError/Code/deviceRefused``, and every later request does the same until the OP-1 is unplugged and put back in MTP mode.
 - **What to do:** avoid long runs of ``FieldDevice/contents(of:range:)``, and if requests start failing this way, ask the person to reconnect the OP-1.
+- **To see which request stalled:** FieldTapeKit logs every request, and keeps a notice when one goes 30 seconds without an answer. <doc:IntegratingWithYourApp> shows how to read the log.
 
 The OP-1 itself is fine: FieldKit, which doesn't use ImageCaptureCore, copied the same tapes over the same cable with no stall. What causes it isn't known yet.
 

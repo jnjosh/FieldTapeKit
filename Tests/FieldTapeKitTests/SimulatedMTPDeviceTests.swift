@@ -184,7 +184,8 @@ import Testing
         let read = try await clock.measure { _ = try await session.object(handles.track) }
         #expect(read >= .milliseconds(100), "1,000 bytes at 10,000 bytes a second")
         let listing = try await clock.measure { _ = try await session.objectHandles(parent: handles.tape) }
-        #expect(listing < .milliseconds(100), "only data phases are slowed")
+        // Loose, since the tests run in parallel: under load in the iOS simulator, 100 ms wasn't always enough.
+        #expect(listing < .milliseconds(500), "only data phases are slowed")
         let dataset = PTPObjectInfo.dataset(storageID: SimulatedMTPDevice.storageID, format: PTPObjectFormat.wav,
                                             size: UInt32(track.count), parent: handles.tape, filename: "track_2.wav")
         _ = try await session.sendObjectInfo(storage: SimulatedMTPDevice.storageID, parent: handles.tape, dataset: dataset)

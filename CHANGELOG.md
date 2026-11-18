@@ -8,6 +8,8 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 - **`ReelArchive.details(contentsOf:)`,** to list archives quickly. It returns a `ReelArchive.Details`, read from the archive's own `tape.json` and `reel.json` while skipping its tracks: about 30 ms for a full 508 MB archive on a Mac, against 0.24 s to open one fully. Nothing is checked, so it's never a `ReelArchive`, and a damaged archive lists as if it were sound until it's opened fully.
 
+- **Every MTP request is logged** to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the category `mtp`, so a stall in an app shows which request it was. A request and its answer are info messages. A slow request or a late answer is a notice, and a failure is an error, both kept by the system. No file names or contents are logged.
+
 ### Changed
 
 - **Reading an archive skips the entries it doesn't need,** so `extractTrack(_:to:)` and restores no longer read through every track.

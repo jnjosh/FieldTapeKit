@@ -1,4 +1,5 @@
 import Foundation
+import os
 import Synchronization
 
 package enum MTPError: Error, Equatable {
@@ -29,6 +30,11 @@ package struct MTPReply: Sendable {
 /// time, so a ping waits behind the stalled request and can't tell it from a dead device. An unplug is noticed at
 /// once anyway, from ImageCaptureCore removing the device.
 ///
+/// Every request, and how it ended, goes to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the
+/// category `mtp`, so a stall in an app shows which request it was. A request sent and its answer are info messages,
+/// seen live in Console. A slow request, a late answer or a refusal is a notice, and a failure is an error, both
+/// kept by the system. Every message is public: they name operations, object handles, offsets and sizes, never paths or contents.
+///
 /// There's no OpenSession: ImageCaptureCore's session is enough (`session.implicit`), and OpenSession isn't in
 /// ADR 0002's rule 7. A Session Not Open response is reported like any other refusal.
 package actor MTPSession {
@@ -43,6 +49,7 @@ package actor MTPSession {
     private(set) var isDisconnected = false
     /// Told about every request and how it ended, when set, to find which one a device stops answering.
     private var trace: (@Sendable (String) -> Void)?
+    private static let log = Logger(subsystem: "com.jnjosh.FieldTapeKit", category: "mtp")
 
     init(transport: any MTPTransport, timeout: Duration = .seconds(90), slowAfter: Duration = .seconds(30)) {
         self.transport = transport
@@ -69,42 +76,44 @@ package actor MTPSession {
         let command = PTPContainer.command(operation, transactionID: takeTransactionID(), params: params)
         let clock = ContinuousClock()
         let start = clock.now
-        trace?("→ \(operation)" + params.map { String(format: " 0x%X", $0) }.joined()
-               + (dataOut.map { ", \($0.count) bytes out" } ?? ""))
+        Self.note(.info, "→ \(operation)" + params.map { String(format: " 0x%X", $0) }.joined()
+                  + (dataOut.map { ", \($0.count) bytes out" } ?? ""), trace)
         let transaction: MTPTransaction
         do {
             let trace = trace
             let (slowAfter, timeout) = (slowAfter, timeout)
             transaction = try await Self.withTimeout(timeout, slowAfter: slowAfter, slow: {
-                trace?("⋯ \(operation): no answer after \(slowAfter), waiting up to \(timeout) in all")
+                Self.note(.default, "⋯ \(operation): no answer after \(slowAfter), waiting up to \(timeout) in all", trace)
             }, late: { succeeded in
                 let elapsed = clock.now - start
-                trace?("← late: \(operation) " + (succeeded ? "answered" : "failed") + " after "
-                       + "\(elapsed.formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))), and was dropped")
+                Self.note(.default, "← late: \(operation) " + (succeeded ? "answered" : "failed") + " after "
+                          + "\(elapsed.formatted(.units(allowed: [.seconds, .milliseconds], width: .narrow))), and was dropped",
+                          trace)
             }) { [transport] in
                 try await transport.transact(command: command, dataOut: dataOut)
             }
         } catch is RequestTimeout {
-            trace?("✕ \(operation): no answer after \(timeout), so the session is disconnected")
+            Self.note(.error, "✕ \(operation): no answer after \(timeout), so the session is disconnected", trace)
             isDisconnected = true
             throw MTPError.disconnected
         } catch MTPError.disconnected {
             // The transport found the device gone, as ImageCaptureCore does once it's unplugged.
-            trace?("✕ \(operation): the device is gone, so the session is disconnected")
+            Self.note(.error, "✕ \(operation): the device is gone, so the session is disconnected", trace)
             isDisconnected = true
             throw MTPError.disconnected
         } catch {
-            trace?("✕ \(operation): \(error)")
+            Self.note(.error, "✕ \(operation): \(error)", trace)
             throw error
         }
 
         guard let code = PTPContainer.responseCode(transaction.response) else {
-            trace?("✕ \(operation): unreadable response")
+            Self.note(.error, "✕ \(operation): unreadable response", trace)
             throw MTPError.unreadableResponse(operation)
         }
         let elapsed = clock.now - start
-        trace?("← \(operation) " + String(format: "0x%04X", code) + ", \(transaction.data.count) bytes in, "
-               + "\(elapsed.components.seconds * 1_000 + elapsed.components.attoseconds / 1_000_000_000_000_000) ms")
+        Self.note(code == PTPResponseCode.ok ? .info : .default,
+                  "← \(operation) " + String(format: "0x%04X", code) + ", \(transaction.data.count) bytes in, "
+                  + "\(elapsed.components.seconds * 1_000 + elapsed.components.attoseconds / 1_000_000_000_000_000) ms", trace)
         guard code == PTPResponseCode.ok else { throw MTPError.refused(operation, responseCode: code) }
         return MTPReply(payload: PTPContainer.payload(transaction.data, for: operation),
                         params: PTPContainer.responseParams(transaction.response),
@@ -184,6 +193,15 @@ package actor MTPSession {
     private func takeTransactionID() -> UInt32 {
         defer { nextTransactionID = nextTransactionID == 0xFFFF_FFFE ? 1 : nextTransactionID + 1 }
         return nextTransactionID
+    }
+
+    // MARK: Logging
+
+    /// Writes one line about a request to the unified log, and tells `trace` when it's set. A refusal is a notice,
+    /// since it's often expected, such as a name a folder doesn't allow.
+    private nonisolated static func note(_ type: OSLogType, _ message: String, _ trace: (@Sendable (String) -> Void)?) {
+        log.log(level: type, "\(message, privacy: .public)")
+        trace?(message)
     }
 
     // MARK: Timeouts

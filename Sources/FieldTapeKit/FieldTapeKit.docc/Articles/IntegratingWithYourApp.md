@@ -144,6 +144,28 @@ The details aren't checked, so a damaged archive lists as if it were sound. Open
 
 A `.reelarchive` is an Apple Archive. On a Mac, Archive Utility and the `aa` command open it. iOS has no built-in way, so an app that shares archives should also offer the tracks as WAV files, with ``ReelArchive/extractTrack(_:to:)``.
 
+### Read FieldTapeKit's log
+
+Every request FieldTapeKit sends to the OP-1, and how it ended, goes to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the category `mtp`. When a call seems stuck, the log shows which request it's waiting for:
+
+| Message | Level | Kept by the system |
+| --- | --- | --- |
+| `→ getObject 0x32`: a request sent, with its object handle and other parameters | Info | Only while you're watching |
+| `← getObject 0x2001, 22056500 bytes in, 1131 ms`: its answer | Info | Only while you're watching |
+| `⋯ getObject: no answer after 30 seconds…`, a late answer, or a refusal such as `← sendObjectInfo 0x2002` | Notice | Yes |
+| `✕ getObject: unreadable response`, a timeout, or the OP-1 gone | Error | Yes |
+
+The messages name operations, handles, offsets and sizes, never file names or contents, so they're logged as public.
+
+- **To watch an iPhone or iPad live:** connect it to a Mac, open Console, choose the device, turn on **Action ▸ Include Info Messages**, and search for `subsystem:com.jnjosh.FieldTapeKit`.
+- **On a Mac:** stream the log in Terminal:
+
+  ```bash
+  log stream --info --predicate 'subsystem == "com.jnjosh.FieldTapeKit"'
+  ```
+
+- **After a stall:** the notices and errors are kept, so the stalled request is in the device's log afterwards, even if no one was watching. An app can also read its own log with `OSLogStore(scope: .currentProcessIdentifier)` and attach it to a bug report.
+
 ### Set up each platform
 
 - **iOS and iPadOS:** the first use of ``FieldDevice/connections`` asks the person for access to connected devices. FieldCheck, the app that checks FieldTapeKit on real OP-1s, declares `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription`, because ImageCaptureCore treats the OP-1 as a camera. Whether either is needed isn't known yet, so declare both. The iOS simulator has no USB devices, so there ``FieldDevice/connections`` never yields anything. Use ``FieldDevice/simulated(_:)`` there.
