@@ -28,6 +28,15 @@ for tape in tapes where tape.isSound && !tape.isEmpty {
 }
 // snippet.end
 
+// snippet.details
+let archives = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+    .filter { $0.pathExtension == "reelarchive" }
+for url in archives {
+    let details = try ReelArchive.details(contentsOf: url)
+    print(details.name, details.type, details.duration, "firmware \(details.firmware)")
+}
+// snippet.end
+
 // snippet.restore
 let url = folder.appending(path: "2026-220#01.reelarchive")
 let archive = try ReelArchive(contentsOf: url)

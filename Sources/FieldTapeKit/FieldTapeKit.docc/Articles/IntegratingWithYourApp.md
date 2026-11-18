@@ -134,6 +134,14 @@ A `.reelarchive` has the type ``UniformTypeIdentifiers/UTType/reelArchive``, `co
 }
 ```
 
+### List archives quickly
+
+Opening an archive with ``ReelArchive/init(contentsOf:)`` reads and hashes every file in it, so listing a folder of archives that way reads all of them, every time. To list them, read each one's ``ReelArchive/details(contentsOf:)`` instead. It reads only the archive's own records, skipping its tracks: about 30 ms for a full tape on a Mac.
+
+@Snippet(path: "CopyingTapes", slice: "details")
+
+The details aren't checked, so a damaged archive lists as if it were sound. Open the one a person picks with ``ReelArchive/init(contentsOf:)``, which checks everything, before restoring it.
+
 A `.reelarchive` is an Apple Archive. On a Mac, Archive Utility and the `aa` command open it. iOS has no built-in way, so an app that shares archives should also offer the tracks as WAV files, with ``ReelArchive/extractTrack(_:to:)``.
 
 ### Set up each platform

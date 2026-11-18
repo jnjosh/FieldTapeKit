@@ -6,16 +6,31 @@ Features FieldTapeKit doesn't have yet, and why each would be worth adding. An e
 
 ### A quick way to read an archive's details
 
-Requested 2026-11-17, by the owner's app, which keeps a cabinet of `.reelarchive` files.
+Requested 2026-11-17, by the owner's app, which keeps a cabinet of `.reelarchive` files. **Built on 2026-11-17 as `ReelArchive.details(contentsOf:)`, for `1.0.0-beta.2`** (ADR 0002's change log). What's left is the iPhone run against a real cabinet, which also decides whether a cache is ever needed. The entry stays until then.
 
 **The need:** to list the cabinet, the app needs each archive's details, such as its name, type, length, tracks, firmware and date. The only way to get them is `ReelArchive(contentsOf:)`, which reads and hashes every file in the archive, up to about 500 MB for a full tape. So every launch hashes the whole cabinet again.
+
+**Decided by the owner (2026-11-17), for `1.0.0-beta.2`:**
+- **Every archive gets its details read the first time a device sees it.** An app cache only knows what this device has read before, so a transferred, restored or purged archive is read again.
+- **That first read is details only:** `tape.json` and `reel.json`, skipping the tracks' data, with no hashing and no check of the files against `reel.json`. A damaged archive lists as if it were fine, until it's opened with `ReelArchive(contentsOf:)`, which every restore needs.
+- **No cache yet.** The quick read takes about 30 ms for a full archive on a Mac. A cache, in the app or in FieldTapeKit, waits until listing a real cabinet on an iPhone shows it's needed.
+- **A new type,** such as `ReelArchive.Details` from `ReelArchive.details(contentsOf:)`. It's never a `ReelArchive`, so an unchecked archive can't reach a restore.
+- The API, confirmed by the owner: `ReelArchive.details(contentsOf:)` returns `ReelArchive.Details`.
 
 **What a fix has to keep:**
 - **Restoring still needs a verified archive.** A quick read mustn't produce something that `restoreTape(from:as:conflict:progress:)` or `deleteTape(_:keeping:progress:)` accepts as checked. Either it returns a different type, or those calls check the archive again themselves. `deleteTape(_:keeping:)` already reads an archive again from disk before it deletes anything.
 - **It's clear the details are unchecked:** they come from the archive's own `reel.json`, and haven't been matched against its files.
 
 **Open questions:**
-- **Where `reel.json` is.** Format 1 writes it last, after the four tracks. How cheaply Apple Archive can skip past the tracks to reach it isn't known. If it can't, a new archive format could write `reel.json` first. Every later version must still read format 1, and before 1.0.0 a new format needs no major version.
+- **~~Where `reel.json` is.~~ Answered 2026-11-17: it's cheap to reach in format 1.** Format 1 writes it last, after the four tracks, but Apple Archive's decode stream skips an entry's data when it isn't read. These are times for a full-size archive (four 6-minute tracks, 508 MB), built from the simulated OP-1 and timed in a release build on a Mac with the file already in memory:
+
+  | Reading | Time |
+  | --- | --- |
+  | The whole file, plainly | 0.07 s |
+  | `ReelArchive(contentsOf:)`, reading and hashing everything | 0.24 s |
+  | Only the headers, then `reel.json` | 0.03 s |
+
+  Reading only the headers beats a plain read, so the tracks' data isn't read at all. No format change is needed. Not measured yet: an iPhone, reading cold from storage, where the full open will be several times slower.
 - **The API's shape.** A static `ReelArchive.details(contentsOf:)` returning a new type? A lazy `ReelArchive` that verifies later? Something else?
 - **Where the details are kept** once they've been read, so later launches don't read the archive at all. Each option has to cope with an archive that's moved, renamed, shared or replaced, so whatever is kept is a hint, checked against the archive's size and modification date before it's trusted:
   - **An app cache,** in Application Support, keyed by path, size and modification date. It's invisible to the person, and needs no change to FieldTapeKit. But every app would write the same cache, unless FieldTapeKit offers a helper.

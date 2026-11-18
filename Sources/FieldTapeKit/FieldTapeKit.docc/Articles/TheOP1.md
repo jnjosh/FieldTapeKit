@@ -42,7 +42,7 @@ When a track changes, the OP-1 rebuilds `tape.json`. So a restore writes the tra
 
 ``FieldDevice/copyTape(_:to:compression:progress:)`` writes a tape into one `.reelarchive` file: an Apple Archive of its four tracks and `tape.json`, exactly as they were on the OP-1, and a `reel.json` that records the tape and the size and SHA-256 of every file. It's one ordinary file, so it survives AirDrop, email and cloud storage unchanged.
 
-Opening one with ``ReelArchive/init(contentsOf:)`` checks all of it, so a ``ReelArchive`` is always complete and undamaged. ``ReelArchive/currentFormat`` is the format this version writes. Every later version of FieldTapeKit reads every earlier format.
+Opening one with ``ReelArchive/init(contentsOf:)`` checks all of it, so a ``ReelArchive`` is always complete and undamaged. That reads every file, so to list many archives, read each one's ``ReelArchive/details(contentsOf:)`` instead: what its own records say, read without its tracks and without checking them. ``ReelArchive/currentFormat`` is the format this version writes. Every later version of FieldTapeKit reads every earlier format.
 
 ### The album
 

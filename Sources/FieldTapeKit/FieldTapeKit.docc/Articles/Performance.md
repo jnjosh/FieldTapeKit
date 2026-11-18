@@ -39,7 +39,9 @@ The OP-1 itself is fine: FieldKit, which doesn't use ImageCaptureCore, copied th
 
 ### Listing
 
-``FieldDevice/tapes()`` lists each tape's folder and reads its small `tape.json`, a request or two per tape, so it takes a moment with 8 tapes. Every call reads the OP-1 fresh, so cache the result in your app if you show it often, and list again after a change.
+**Archives:** ``ReelArchive/details(contentsOf:)`` reads an archive's records and skips its tracks, about 30 ms for a full 508 MB archive on a Mac. ``ReelArchive/init(contentsOf:)`` reads and hashes all of it, about 0.24 s on a Mac and several times that on an iPhone, so use it for the archive you're about to restore, not to list them.
+
+**Tapes:** ``FieldDevice/tapes()`` lists each tape's folder and reads its small `tape.json`, a request or two per tape, so it takes a moment with 8 tapes. Every call reads the OP-1 fresh, so cache the result in your app if you show it often, and list again after a change.
 
 ## See Also
 

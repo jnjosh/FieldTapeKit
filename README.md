@@ -6,7 +6,7 @@ Take tapes and album sides off a Teenage Engineering OP-1 Field over USB, and pu
 
 FieldTapeKit talks to an OP-1 Field in MTP mode through ImageCaptureCore, and gives an app three layers on one `FieldDevice`:
 
-- **Tapes:** list them, copy one off into a `.reelarchive` file, move it off to free its slot, and restore it byte for byte.
+- **Tapes:** list them, copy one off into a `.reelarchive` file, move it off to free its slot, and restore it byte for byte. A folder of archives lists quickly, without reading each one whole.
 - **The album:** copy side A or B off as a WAV file, and tell whether it was recorded over since.
 - **Files:** list, read, write and delete files, shaped like `FileManager`.
 

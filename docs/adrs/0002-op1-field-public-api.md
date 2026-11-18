@@ -778,3 +778,13 @@ These are possible later features, deliberately left out for now:
   - **Two known limits on the Mac go in the beta's release notes:**
     - Quit FieldKit, or the OP-1 won't appear.
     - Another app, such as Image Capture, can talk to the OP-1 while FieldTapeKit does.
+- **2026-11-17:** a quick way to read an archive's details, for `1.0.0-beta.2`, decided by the owner. The owner's app lists a cabinet of `.reelarchive` files, and `ReelArchive(contentsOf:)` reads and hashes every file, so every launch hashed the whole cabinet again (docs/FUTURE.md).
+  - **`ReelArchive.details(contentsOf:)` returns a new type, `ReelArchive.Details`:** the tape's name, type, OP-1, firmware, date, `tape.json`, and its tracks' sizes and SHA-256s as recorded. It reads only `tape.json` and `reel.json`, skipping the tracks' data, which Apple Archive's decode stream moves past without reading. A full 508 MB archive takes about 30 ms on a Mac, against 0.24 s for a full open, so format 1 needs no change, even though it writes `reel.json` last.
+  - **Nothing is checked:** no hashing, and no match of the files against `reel.json`. A damaged archive lists as if it were sound until it's opened with `ReelArchive(contentsOf:)`. It's never a `ReelArchive`, so an unchecked archive can't reach a restore or `deleteTape(_:keeping:)`.
+  - **No cache.** An app cache only knows what its device has read, so every archive is read the first time a device sees it, and this read is quick enough to do on every launch. A cache waits until listing a real cabinet on an iPhone shows it's needed.
+  - **Rejected:**
+    - A sidecar JSON file next to each archive gives up the one-file archive this ADR chose so archives survive AirDrop, email and cloud storage, and the pair can come apart or go stale.
+    - A `ReelArchive` that's verified later would make every call that needs a checked archive remember to check.
+    - A new format that writes `reel.json` first isn't needed.
+  - Skipping also means `extractTrack` and restores no longer read through the tracks they don't need.
+  - It's new API, so it's a minor version.

@@ -43,7 +43,8 @@ extension UTType {
 /// The file is an Apple Archive of the tape's four tracks and `tape.json`, exactly as they were on the OP-1, and
 /// `reel.json`, which records the tape and the size and SHA-256 of every file (ADR 0002, section 4).
 ///
-/// Opening one checks all of it, so a `ReelArchive` is always one that was complete and undamaged when opened.
+/// Opening one checks all of it, so a `ReelArchive` is always one that was complete and undamaged when opened. To list
+/// archives without reading each one whole, use ``details(contentsOf:)``.
 public struct ReelArchive: Sendable, Hashable {
     /// The format this version writes. Every version reads every earlier format; writing one an earlier 1.x can't
     /// open is a major version (ADR 0002, section 11).
@@ -117,7 +118,9 @@ public struct ReelArchive: Sendable, Hashable {
     /// Opens a `.reelarchive` and checks all of it.
     ///
     /// It must hold exactly a tape's files and `reel.json`, every file's size and SHA-256 must match `reel.json`, and
-    /// `tape.json` must match the tracks' sizes. Every file is read once to check it, a little at a time.
+    /// `tape.json` must match the tracks' sizes. Every file is read once to check it, a little at a time: about
+    /// 0.24 s for a full 508 MB archive on a Mac. To list many archives, read each one's ``details(contentsOf:)``
+    /// instead, and open one fully when it's needed, such as to restore it.
     ///
     /// - Parameter url: The local `.reelarchive` file.
     /// - Throws: `FieldError` with `.invalidArchive`, `.archiveMismatch`, or `.localFileFailed` if the file can't be
@@ -141,17 +144,7 @@ public struct ReelArchive: Sendable, Hashable {
             return true
         }
 
-        guard let reel = small[ReelMetadata.fileName] else { throw FieldError(.invalidArchive, reason: "it has no reel.json") }
-        let metadata: ReelMetadata
-        do {
-            metadata = try ReelMetadata.decoder().decode(ReelMetadata.self, from: reel)
-        } catch {
-            throw FieldError(.invalidArchive, underlying: error, reason: "its reel.json can't be read")
-        }
-        guard metadata.format <= Self.currentFormat else {
-            throw FieldError(.invalidArchive, reason: "it's format \(metadata.format), from a newer FieldTapeKit than this one, "
-                                 + "which reads up to \(Self.currentFormat)")
-        }
+        let metadata = try Self.metadata(small[ReelMetadata.fileName])
         let missing = ReelArchiveWriter.tapeFiles.filter { found[$0] == nil }
         guard missing.isEmpty else { throw FieldError(.invalidArchive, reason: "it's missing " + missing.joined(separator: ", ")) }
         guard Set(metadata.files.map(\.name)) == Set(ReelArchiveWriter.tapeFiles), metadata.files.count == ReelArchiveWriter.tapeFiles.count else {
@@ -186,7 +179,70 @@ public struct ReelArchive: Sendable, Hashable {
         serialNumber = metadata.device.serialNumber
         firmware = metadata.device.firmware
         created = metadata.created
-        tracks = (1...4).map { number in
+        tracks = Self.tracks(metadata)
+    }
+
+    /// Reads what an archive's own `reel.json` and `tape.json` say, without checking its files.
+    ///
+    /// It reads only those two small files, and skips the tracks' data, so it's quick whatever the tape's length: about
+    /// 30 ms for a full 508 MB archive on a Mac. That makes it the way to list many archives. Nothing is hashed, and the
+    /// files aren't checked against `reel.json`, so a damaged archive can read as sound here. Open it with
+    /// ``init(contentsOf:)`` to check it, as every restore needs.
+    ///
+    /// - Parameter url: The local `.reelarchive` file.
+    /// - Returns: The archive's details, as its `reel.json` and `tape.json` record them.
+    /// - Throws: `FieldError` with `.invalidArchive` if it isn't an Apple Archive, if `reel.json` or `tape.json` is
+    ///   missing or can't be read, or if it's a format from a newer FieldTapeKit, or `.localFileFailed` if the file can't
+    ///   be read.
+    public static func details(contentsOf url: URL) throws(FieldError) -> Details {
+        var small: [String: Data] = [:]
+        try read(url) { name, size, chunks in
+            guard name == ReelMetadata.fileName || name == "tape.json" else { return false }
+            guard size <= smallFileLimit else {
+                throw FieldError(.invalidArchive, reason: "its \(name) is \(size) bytes, far larger than a tape's")
+            }
+            var kept = Data()
+            try chunks { kept.append($0) }
+            small[name] = kept
+            return true
+        }
+        let metadata = try metadata(small[ReelMetadata.fileName])
+        guard let json = small["tape.json"] else { throw FieldError(.invalidArchive, reason: "it's missing tape.json") }
+        let manifest: TapeManifest
+        do {
+            manifest = try TapeManifest(json)
+        } catch {
+            throw FieldError(.invalidArchive, reason: error.description)
+        }
+        let trackFiles = (1...4).map { "track_\($0).wav" }
+        guard trackFiles.allSatisfy({ name in metadata.files.contains { $0.name == name } }) else {
+            throw FieldError(.invalidArchive, reason: "its reel.json doesn't list a tape's four tracks")
+        }
+        return Details(url: url, format: metadata.format, name: TapeName(listed: metadata.tape.name),
+                       type: TapeType(rawValue: metadata.tape.type), model: metadata.device.model,
+                       serialNumber: metadata.device.serialNumber, firmware: metadata.device.firmware,
+                       created: metadata.created, manifest: manifest, tracks: tracks(metadata))
+    }
+
+    /// `reel.json` decoded, in a format this version reads.
+    private static func metadata(_ data: Data?) throws(FieldError) -> ReelMetadata {
+        guard let data else { throw FieldError(.invalidArchive, reason: "it has no reel.json") }
+        let metadata: ReelMetadata
+        do {
+            metadata = try ReelMetadata.decoder().decode(ReelMetadata.self, from: data)
+        } catch {
+            throw FieldError(.invalidArchive, underlying: error, reason: "its reel.json can't be read")
+        }
+        guard metadata.format <= currentFormat else {
+            throw FieldError(.invalidArchive, reason: "it's format \(metadata.format), from a newer FieldTapeKit than this one, "
+                                 + "which reads up to \(currentFormat)")
+        }
+        return metadata
+    }
+
+    /// The four tracks as `reel.json` records them. Each must be listed.
+    private static func tracks(_ metadata: ReelMetadata) -> [Track] {
+        (1...4).map { number in
             let file = metadata.files.first { $0.name == "track_\(number).wav" }!
             return Track(number: number, size: file.size, sha256: file.sha256)
         }
@@ -261,10 +317,13 @@ public struct ReelArchive: Sendable, Hashable {
     // MARK: Reading
 
     static let expected = Set(ReelArchiveWriter.tapeFiles + [ReelMetadata.fileName])
+    /// The most ``details(contentsOf:)`` reads of `tape.json` or `reel.json`. Both are about a kilobyte.
+    private static let smallFileLimit = 1 << 20
     private static let chunkSize = 1 << 20
 
     /// Reads the archive's entries in order. For each, `visit` gets its name, its size and a function that reads its
-    /// data in chunks, and returns whether it read them; data it skips is read past.
+    /// data in chunks, and returns whether it read them. Data it skips isn't read: Apple Archive moves past it when the
+    /// next header is read, so skipping the tracks of an uncompressed archive costs almost nothing.
     private static func read(_ url: URL, visit: (String, Int, (_ each: (Data) throws -> Void) throws -> Void) throws -> Bool)
         throws(FieldError) {
         // Apple Archive reports a missing or unreadable file only as an I/O error, so that's told apart first.
@@ -299,9 +358,7 @@ public struct ReelArchive: Sendable, Hashable {
                                     remaining -= count
                                 }
                             }
-                            if try !visit(name, size, chunks), size > 0 {
-                                try chunks { _ in }
-                            }
+                            _ = try visit(name, size, chunks)
                         }
                     }
                 }

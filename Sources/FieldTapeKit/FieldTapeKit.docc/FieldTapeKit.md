@@ -49,6 +49,8 @@ FieldTapeKit is tested on OP-1 firmware 1.7.3. It needs iOS, iPadOS or macOS 27,
 ### Tape Archives
 
 - ``ReelArchive``
+- ``ReelArchive/details(contentsOf:)``
+- ``ReelArchive/Details``
 - ``UniformTypeIdentifiers/UTType/reelArchive``
 
 ### The Album

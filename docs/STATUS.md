@@ -322,11 +322,19 @@ Where the project stands, so a new session can pick it up. Update this when the 
   - **README.md:** what it is, requirements, an example, installation, and where the docs are.
   - **CHANGELOG.md:** Keep a Changelog, back-filled for the four tags, with the docs work under Unreleased. RELEASING.md now puts release notes there.
   - 470 tests pass on the Mac and 469 on the iOS simulator. FieldCheck builds for iOS and macOS.
+- **`ReelArchive.details(contentsOf:)` is built, for `1.0.0-beta.2`** (2026-11-17), the first feature the owner's app asked for (docs/FUTURE.md). Decided by the owner, recorded in ADR 0002's change log:
+  - **What it does:** lists an archive by reading only its `tape.json` and `reel.json`, skipping the tracks, into a new `ReelArchive.Details`.
+  - **Not checked:** it never becomes a `ReelArchive`, so it can't reach a restore.
+  - **No cache.** Format 1 needs no change.
+  - **Speed:** about 30 ms for a full 508 MB archive on a Mac, against 0.24 s for a full open. Reading an archive now skips the entries it doesn't need, which also speeds up `extractTrack` and restores.
+  - **Tests:** 7 new tests check that the details match a full open under every compression and on the format 1 fixture. A damaged track still lists but won't open, and bad files are refused.
+  - **Not done:** it hasn't been timed on an iPhone against a real cabinet. That run decides `1.0.0-beta.2`, and whether a cache is ever needed.
 
 ## Next steps
 
 1. **Hardware checks run on the iPhone.** The chunked-read stall shows on the iPad Pro and the Mac, never on the iPhone (PROBE-NOTES.md, 2026-11-17).
-2. **All 24 steps of the plan are done.** What comes next is the owner's choice. Open items:
+2. **`1.0.0-beta.2`:** time `ReelArchive.details(contentsOf:)` against the owner's cabinet on the iPhone, then tag (RELEASING.md).
+3. **All 24 steps of the plan are done.** What comes next is the owner's choice. Open items:
    - **The stall:** treat an empty answer after a stall as a disconnect, so later requests don't each wait 60 s. The owner said not yet (2026-11-17).
    - **FieldCheck** writes a wrong draft ADR for a stall that ends in an empty answer.
    - **On the Mac:** the writing conformance and levels 2 and 3, and the entitlement a sandboxed app needs.

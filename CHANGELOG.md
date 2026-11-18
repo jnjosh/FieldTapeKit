@@ -4,6 +4,14 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+### Added
+
+- **`ReelArchive.details(contentsOf:)`,** to list archives quickly. It returns a `ReelArchive.Details`, read from the archive's own `tape.json` and `reel.json` while skipping its tracks: about 30 ms for a full 508 MB archive on a Mac, against 0.24 s to open one fully. Nothing is checked, so it's never a `ReelArchive`, and a damaged archive lists as if it were sound until it's opened fully.
+
+### Changed
+
+- **Reading an archive skips the entries it doesn't need,** so `extractTrack(_:to:)` and restores no longer read through every track.
+
 ### Documentation Diff
 
 - **Every public declaration has a doc comment,** with its parameters, return value and errors. The known limits are callouts, such as album writing being off on 1.7.3 and the stall in long runs of `contents(of:range:)`.
