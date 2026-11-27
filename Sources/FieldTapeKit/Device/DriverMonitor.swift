@@ -36,7 +36,7 @@ final class DriverWatch: @unchecked Sendable {
     }
 }
 
-/// Finds OP-1s through FieldTapeDriver and turns them into `FieldDevice`s, for `DeviceMonitor` on iOS and iPadOS,
+/// Finds OP-1s through FieldTapeDriver and turns them into `FieldDevice`s, for `ImageCaptureMonitor` on iOS and iPadOS,
 /// where the driver is the only transport (ADR 0004's change log, 2026-11-26).
 ///
 /// Each driver service that appears is opened, checked, and given a session. One that goes, as when the OP-1 is

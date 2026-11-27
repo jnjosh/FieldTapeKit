@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Steps 1 and 2 were built on 2026-11-27.
+**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27.
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -101,6 +101,18 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
      - `couldNotOpen` and `failed` reach every listener.
      - Watching starts with the first listener and stops with the last.
    - **Check:** tests pass on both, and the API check shows no change.
+   - **Built on 2026-11-27.** It's checked with the simulated route only.
+     - **`MTPRoute`, `RouteKey` and `RouteEvent`** are in `Sources/FieldTapeKit/Device/MTPRoute.swift`, as decision 2 sketched. A route also owns its transports: it marks one removed before it reports `removed`, so nothing more goes through it.
+     - **`DeviceMonitor(route:readPattern:timeout:slowAfter:)`** is now the generic monitor. It's the one place that calls `FieldDevice.connect(over:)`, and it keeps each OP-1's notes until it's connected. An OP-1 that goes while it's being connected is dropped quietly, not reported as `couldNotOpen`.
+     - **`SimulatedRoute`** plugs in, unplugs and reconnects `SimulatedMTPDevice`s, with a delay before they're ready if a test asks. It can also fail to open one, fail the route, and send notes. Each plug-in gets a new `SimulatedConnection`, so a `FieldDevice` from before an unplug stays disconnected. Plugging one in again first runs `leaveAndReenterMTPMode()`, as a real reconnect does.
+     - **Three things differ from the plan:**
+       - **The real routes aren't adapted yet,** so that steps 4 and 5 don't redo them. The ImageCaptureCore code is unchanged, but its class is renamed from `DeviceMonitor` to `ImageCaptureMonitor`, in `ImageCaptureMonitor.swift`. It still backs `FieldDevice.connections`, with `DriverMonitor` on iOS. Behavior is unchanged.
+       - **`FieldDevice.connections(through:)` is internal, not `package`.** `SimulatedMTPDevice` is internal, so a package `SimulatedRoute` can't take one. Step 6 adds what FieldCheck needs to choose a route.
+       - **The iOS simulator's default route** stays as it is until step 6, which makes the simulated route its default along with FieldCheck's `-Route simulated`.
+     - **The checks:**
+       - 12 new tests in `RouteTests` pass, three runs in a row.
+       - 395 tests pass on the Mac and 394 on the iOS simulator.
+       - The API check shows no change, and the documentation builds.
 4. **`DriverRoute` (decision 2).**
    - `DriverMonitor` becomes `DriverRoute`. It watches IOKit, opens the user client, sends OpenSession, and reports `found` and `removed`. Its connect and its bookkeeping move to `DeviceMonitor`.
    - **Tests:** the existing `FakeDriver` tests, plus a fake `DriverWatch` that adds and removes a service.
