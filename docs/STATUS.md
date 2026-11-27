@@ -356,6 +356,7 @@ Where the project stands, so a new session can pick it up. Update this when the 
    - **On the iPad:** level 1 passed through FieldTapeDriver, 21 of 21, twice. It also passed through ImageCaptureCore, chosen with `-Route imageCaptureCore` and the driver turned off: 18, with the driver's 3 checks not run.
    - **On the Mac:** it passed through ImageCaptureCore, its first level 1 run there since beta.1.
    - **The one public change:** the iOS simulator's `connections` now yields a simulated OP-1. It's in the CHANGELOG's Unreleased section.
+   - **Released as `1.0.0-beta.3`:** tagged on 2026-11-27, on `00303db`, with RELEASING's checks passing. It made route choice public: `FieldDevice.Route`, `connections(through:)` and `FieldDevice.route`, with the *Choosing a Route* article and `skills/upgrade-to-1.0.0-beta.3/`. The OP-1 runs were made before the public API was added, so no hardware run has used the release's exact code yet.
    - **Follow-ups are in FUTURE.md:** a public simulated route, level 1's driver checks through ImageCaptureCore, and longer ImageCaptureCore runs on the iPad and iPhone.
 2. **Open items,** each the owner's choice:
    - **FieldCheck's "Save as baseline"** with only some levels run would drop the others from the baseline. It should merge them, or warn.
