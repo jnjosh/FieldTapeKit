@@ -29,11 +29,14 @@ struct FieldCheckApp: App {
 }
 
 /// What to do when no OP-1 is connected. On a Mac, FieldKit holding the OP-1 hides it from ImageCaptureCore, with no
-/// error to report (ADR 0002, 2026-11-17).
+/// error to report (ADR 0002, 2026-11-17). On iOS and iPadOS the OP-1 is found only through FieldTapeDriver, which
+/// needs an M-series iPad and its switch turned on (ADR 0004).
 #if os(macOS)
 let connectPrompt = "Put the OP-1 in MTP mode and connect it with USB. Quit FieldKit first, or the OP-1 won't appear."
-#else
+#elseif targetEnvironment(simulator)
 let connectPrompt = "Put the OP-1 in MTP mode and connect it with USB."
+#else
+let connectPrompt = "Turn on FieldTapeDriver in Settings › Apps › FieldCheck › Drivers, then put the OP-1 in MTP mode and connect it with USB. It needs an iPad with an M-series chip."
 #endif
 
 extension URL {

@@ -1,6 +1,6 @@
 # Plan: the USB driver as FieldTapeKit's iPad transport
 
-**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only. Step 5 was built and passed on the iPad on 2026-11-26: level 1 passed, and 100 of 100 whole-file reads through FieldTapeKit (PROBE-NOTES.md).
+**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only. Step 5 was built and passed on the iPad on 2026-11-26: level 1 passed, and 100 of 100 whole-file reads through FieldTapeKit (PROBE-NOTES.md). Step 6 passed on the iPad the same day: both conformance suites and levels 2 and 3.
 **Date:** 2026-11-26
 
 ADR 0004's prototype, `research/OP1Driver/`, read the 22 MB track 300 times in 300 on the iPad with libmtp's whole pattern (mode 3), at 17.7 MB/s. The owner chose that pattern, and ADR 0002's safety rule 7 now lists its two property requests. ADR 0004's decision 2 is to add the driver as a second transport behind `MTPTransport`, on iPadOS only, with no change to the public API or the safety rules. This plan does that in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -78,6 +78,7 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
 6. **Writes through the driver, on the iPad.**
    - **The owner runs FieldCheck's write checks and conformance suite** through the driver. They back up and verify before they change anything, and they stop at the first failed check.
    - Then a whole tape is copied off and restored byte for byte, which is the project's first success criterion.
+   - **Passed on the iPad on 2026-11-26,** with only FieldCheck's empty-state prompt changed, to mention the driver. The conformance reads passed 19 of 19, the writing conformance 6 of 6, with an archive restored as a tape and over one, each matched by SHA-256, level 2 9 of 9 that ran, and level 3, after a reconnect through the driver, 6 of 6 (PROBE-NOTES.md).
 7. **Expectations and documentation.**
    - New ADR 0003 expectations for what the driver relies on:
      - the MTP interface is class 6/1/1, with its bulk endpoints,

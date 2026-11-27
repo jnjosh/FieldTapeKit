@@ -1,0 +1,89 @@
+[   0.00] FieldCheck 1.0 on iPad, iPadOS 27.2.1
+[   1.93] Watching for an OP-1 in MTP mode, through FieldTapeDriver. Turn it on in Settings › Apps › FieldCheck.
+[  27.12] Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through FieldTapeDriver
+[  27.12] Storage: 6429185024 bytes, 6290281472 free
+[  39.02] Conformance: running, copies go in conformance-2026-11-27T035803Z. Memory: 30.4 MB, peak 30.4 MB
+[  39.03] Conformance: pass: The root holds the four well-known folders
+[  39.03] Conformance: Memory: 30.7 MB, peak 30.7 MB
+[  39.04] Conformance: pass: Every listed item's path is its folder's path and its name
+[  39.04] Conformance: Memory: 30.7 MB, peak 30.7 MB
+[  39.05] Conformance: pass: Names are lowercase
+[  39.05] Conformance: Memory: 30.8 MB, peak 30.8 MB
+[  39.06] Conformance: pass: Lookups ignore case and answer with the OP-1's spelling
+[  39.06] Conformance: Memory: 30.6 MB, peak 30.8 MB
+[  39.07] Conformance: pass: item(at:) agrees with the listing
+[  39.07] Conformance: Memory: 30.6 MB, peak 30.8 MB
+[  39.08] Conformance: pass: The album sides are WAV files, and the readmes text
+[  39.08] Conformance: Memory: 30.7 MB, peak 30.8 MB
+[  39.09] Conformance: pass: A tape's tape.json is JSON and its tracks are WAV files
+[  39.09] Conformance: Memory: 30.7 MB, peak 30.8 MB
+[  39.10] Conformance: pass: Something missing is nil, and doesn't exist
+[  39.10] Conformance: Memory: 30.7 MB, peak 30.8 MB
+[  39.11] Conformance: pass: Listing a missing folder is notFound
+[  39.11] Conformance: Memory: 30.7 MB, peak 30.8 MB
+[  39.11] Conformance: pass: Listing a file is notADirectory
+[  39.11] Conformance: Memory: 30.7 MB, peak 30.8 MB
+[  39.15] Conformance: pass: Tapes list every tape folder, and the slots count them
+[  39.15] Conformance: Memory: 30.8 MB, peak 30.8 MB
+[  39.24] Conformance: pass: A tape's details agree with its files. 2026-220#01: Studio, 1:03, tracks 4. 2026-276#01: Studio, 1:00, tracks 1, 2, 3, 4
+[  39.24] Conformance: Memory: 30.9 MB, peak 30.9 MB
+[  43.99] Conformance: pass: Copying the largest tape off makes an archive that matches the OP-1. 2026-276#01.reelarchive: 78327574 bytes. track_1 d47bbe1d4eadbce02a8e5101dcf3e0340bde891741bbf77af788820b262f6b97, track_2 46d0b9bea155addcd1ca1689c0be96534089a647b1a3dd823b2a8b8a5da91d04, track_3 4daf143eff22043d4872176098d76b81e7d4e5be2a6e647ac1140a7f3ab21075, track_4 714da5edb9b3687dd7b24fc396c4614209dfa961f008ace8821262146594f67a
+[  43.99] Conformance: Memory: 92.0 MB, peak 92.0 MB
+[  44.01] Conformance: pass: A whole read matches a range read of the same file
+[  44.01] Conformance: Memory: 92.0 MB, peak 92.0 MB
+[  44.02] Conformance: pass: A range past the end gives what's there
+[  44.02] Conformance: Memory: 92.0 MB, peak 92.0 MB
+[  44.02] Conformance: pass: Reads refuse a file over the limit, and a folder
+[  44.02] Conformance: Memory: 92.1 MB, peak 92.1 MB
+[  45.47] Conformance: pass: Copying album side A off matches the OP-1. mixdown/side_a.wav: 12235308 bytes, SHA-256 65c9af35e997d6ea44e3370b90a0ff0473bb967862c275af494d68a0138aeb1a, copied to side_a.wav
+[  45.47] Conformance: Memory: 91.0 MB, peak 92.1 MB
+[  47.21] Conformance: pass: Copying the album off makes WAVs that match the OP-1, and each matches its side. Side A 12235308 bytes, 1m 9s, SHA-256 65c9af35e997d6ea44e3370b90a0ff0473bb967862c275af494d68a0138aeb1a; Side B 2435116 bytes, 14s, SHA-256 6b0494539c6ab2d004ecbdef33fa4c77af0476c2d107e7b3c102826a4ace0d95
+[  47.21] Conformance: Memory: 98.1 MB, peak 98.1 MB
+[  49.88] Conformance: pass: Copying the largest tape track off matches the OP-1. tapes/2026-220#01/track_4.wav: 22056500 bytes, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497, copied to 2026-220#01 track_4.wav
+[  49.88] Conformance: Memory: 122.1 MB, peak 143.2 MB
+[  49.88] Conformance: 19 of 19 without a failure
+[  78.83] Conformance: running, writing checks, making and deleting tapes/conformance. Memory: 45.6 MB, peak 158.9 MB
+[  79.25] Conformance: pass: Creating a tape makes an empty, sound tape, and deleting it frees its slot. tapes/conformance: Studio, 4 blank tracks, tape.json 250 bytes
+[  79.25] Conformance: Memory: 35.0 MB, peak 158.9 MB
+[  87.16] Conformance: pass: Duplicating the smallest tape makes a copy that matches it. 2026-220#01 to conformance, 22056632 bytes. track_1 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_2 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_3 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_4 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+[  87.16] Conformance: Memory: 76.5 MB, peak 158.9 MB
+[  93.84] Conformance: pass: Restoring an archive of the smallest tape makes a tape that matches the archive. 2026-220#01.reelarchive to tapes/conformance. track_1 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_2 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_3 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_4 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+[  93.84] Conformance: Memory: 99.1 MB, peak 158.9 MB
+[ 103.32] Conformance: pass: Moving a duplicate of the smallest tape off makes an archive that matches it, and frees its slot. tapes/conformance to conformance.reelarchive, 22056632 bytes. track_1 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_2 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_3 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_4 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+[ 103.32] Conformance: Memory: 77.6 MB, peak 158.9 MB
+[ 111.20] Conformance: pass: Deleting a duplicate, keeping the smallest tape as its copy, frees its slot. tapes/conformance, keeping tapes/2026-220#01: 22056632 bytes matched by SHA-256 in 2.7 s
+[ 111.20] Conformance: Memory: 78.2 MB, peak 158.9 MB
+[ 118.42] Conformance: pass: Restoring over the scratch tape, archiving it first and then with a confirmation, matches each archive. 2026-220#01.reelarchive over tapes/conformance, archived first, 22056632 bytes; then the empty tape back with a confirmation. track_1 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_2 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_3 c86932482c16a0f1a88141536e916b4d91d7764f80645aa9a32cf75dbd20309e, track_4 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+[ 118.42] Conformance: Memory: 100.2 MB, peak 158.9 MB
+[ 118.42] Conformance: 6 of 6 without a failure
+[ 132.13] Level 2: looking at the OP-1 to plan it
+[ 134.07] Level 2: running, copies go in level2-2026-11-27T035938Z
+[ 144.18] Level 2: compared with the baseline for firmware 1.7.3, level 2, from the run started 2026-11-15T16:16:35Z
+[ 144.23] Level 3 is waiting: leave MTP mode on the OP-1, then enter it again. You can play the scratch tape on the OP-1 in between.
+[ 144.26] Level 2: names.maximum pass: The OP-1 took FIELDCK #1-2, 12 characters, as fieldck #1-2, and FIELDCK #2-13, 13 characters, as fieldck #2-13. What it keeps after a reconnect is level 3.
+[ 144.26] Level 2: write.folder pass: SendObjectInfo alone made the tape, a folder (0x3001, association type 1) with 0 items in it.
+[ 144.26] Level 2: write.exact pass: 5 files, 2,822,826 bytes, each read back byte for byte, again after the write's own check.
+[ 144.26] Level 2: write.refused-name pass: track_5.wav was refused with 0x2002, before any data was sent.
+[ 144.26] Level 2: rebuild.tape-json pass: After the tracks were written, tape.json read back different from the one written before them.
+[ 144.26] Level 2: rebuild.stale-size pass: The rebuilt tape.json is still listed and read at the 250 bytes written. Then track_1.wav was replaced, keeping a copy, and the generated tape.json replaced the stale one, last. Both read back exactly.
+[ 144.26] Level 2: tape.track-limit not run: The long check wasn't asked for.
+[ 144.26] Level 2: write.preset-converted pass: Both came back as AIFC under the same name, with the samples sent; of 25 s, drum/user/ kept 20.000 s, synth/user/ kept 6.000 s.
+[ 144.26] Level 2: write.speed pass: Sent 2.8 MB in 4 writes in 0.7 s, 4.2 MB/s, timed as each write less a read of the same file. On 1.7.3 the probe saw about 7 MB/s.
+[ 144.26] Level 2: device.storage pass: Free space fell 10,238,976 bytes for 10,237,744 written, and after the presets were deleted it was 5,646,336 below the start, for the tapes' 5,645,976.
+[ 144.26] Level 2: album.write-exact not run: Album writing is off on firmware 1.7.3, so the album wasn't touched.
+[ 144.26] Level 2: 9 pass, 0 changed, 0 fail, 2 not run
+[ 144.26] Saved fieldcheck-2026-11-27T035938Z.json and fieldcheck-2026-11-27T035938Z.md
+[ 149.79] Disconnected
+[ 152.17] Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through FieldTapeDriver
+[ 152.17] Storage: 6429185024 bytes, 6284634112 free
+[ 152.17] Level 3 is waiting, and can run now
+[ 157.03] Level 3: running, after level 2 at 2026-11-27T03:59:38Z
+[ 157.71] Level 3: compared with the baseline for firmware 1.7.3, level 3, from the run started 2026-11-15T16:17:28Z
+[ 157.71] Level 3: reconnect.handles pass: 6 of the scratch tape's 6 objects have new handles since level 2.
+[ 157.71] Level 3: names.maximum pass: After the reconnect, FIELDCK #1-2, 12 characters, is still listed as fieldck #1-2, and FIELDCK #2-13, 13 characters, was cut to fieldck #2-1.
+[ 157.71] Level 3: reconnect.renamed pass: The tape is listed lowercase, as fieldck #1-2, and the OP-1 added a 104-byte readme.txt.
+[ 157.71] Level 3: reconnect.kept pass: After the reconnect, all 4 tracks read back byte for byte, and tape.json is unchanged.
+[ 157.71] Level 3: delete.folder-with-files pass: One DeleteObject on the folder deleted it and its 6 files.
+[ 157.71] Level 3: delete.files-then-folder pass: Deleted fieldck #2-1's 6 files, each tape's files and then its folder, and it's gone.
+[ 157.71] Level 3: 6 pass, 0 changed, 0 fail, 0 not run
+[ 157.71] Saved fieldcheck-2026-11-27T040001Z.json and fieldcheck-2026-11-27T040001Z.md
