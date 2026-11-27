@@ -2,17 +2,16 @@ import Foundation
 @preconcurrency import ImageCaptureCore
 import os
 
-/// Finds OP-1s and turns them into `FieldDevice`s for `FieldDevice.connections`: through FieldTapeDriver on iOS and
-/// iPadOS (`DriverMonitor`), and with ImageCaptureCore on macOS, as carried over from the probe's device lifecycle.
+/// Finds OP-1s with ImageCaptureCore and turns them into `FieldDevice`s for `FieldDevice.connections` on macOS, as
+/// carried over from the probe's device lifecycle. On iOS and iPadOS, `connections` uses FieldTapeDriver's route
+/// instead, and this isn't used.
 ///
-/// It's what `connections` uses until FieldTapeDriver and ImageCaptureCore are each an `MTPRoute`, in steps 4 and 5 of
-/// docs/plans/mtp-routes.md. Then `DeviceMonitor`, with the platform's route, takes its place.
+/// It becomes an `MTPRoute` in step 5 of docs/plans/mtp-routes.md, and then `DeviceMonitor` takes its place.
 @MainActor
 final class ImageCaptureMonitor: NSObject {
     static let shared = ImageCaptureMonitor()
 
     let hub = ConnectionHub()
-    private lazy var driver = DriverMonitor(hub: hub)
     private let log = Logger(subsystem: "com.jnjosh.FieldTapeKit", category: "connections")
     private lazy var browser: ICDeviceBrowser = {
         let browser = ICDeviceBrowser()
@@ -48,18 +47,15 @@ final class ImageCaptureMonitor: NSObject {
         // The iOS 27.2 simulator's ICDeviceBrowser has no authorization method and crashes (PROBE-NOTES.md).
         log.info("The simulator has no USB devices")
         #elseif os(iOS)
-        // FieldTapeDriver is the only transport on iOS and iPadOS (ADR 0004's change log, 2026-11-26), so there's no
-        // ImageCaptureCore browsing and no authorization to ask for. `authorize()` stays for when it's used again.
-        driver.start()
+        // FieldTapeDriver is the only transport on iOS and iPadOS (ADR 0004's change log, 2026-11-26), through
+        // `DeviceMonitor`, so this isn't used there. `authorize()` stays for when ImageCaptureCore is used again.
+        log.info("ImageCaptureCore isn't used on iOS")
         #else
         browser.start()
         #endif
     }
 
     private func stop() {
-        #if os(iOS) && !targetEnvironment(simulator)
-        driver.stop()
-        #endif
         guard browser.isBrowsing else { return }
         browser.stop()
     }

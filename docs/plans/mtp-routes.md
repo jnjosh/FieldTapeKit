@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27.
+**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day.
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -117,6 +117,19 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
    - `DriverMonitor` becomes `DriverRoute`. It watches IOKit, opens the user client, sends OpenSession, and reports `found` and `removed`. Its connect and its bookkeeping move to `DeviceMonitor`.
    - **Tests:** the existing `FakeDriver` tests, plus a fake `DriverWatch` that adds and removes a service.
    - **On the iPad, the owner runs FieldCheck level 1** against the 1.7.3 baseline. Plug the OP-1 into the iPad, enter MTP mode, then run it. It must pass as before.
+   - **Built on 2026-11-27,** and not run on hardware yet.
+     - **`DriverMonitor` is now `DriverRoute`,** in `DriverRoute.swift`. It watches IOKit, opens the driver, checks its interface version and sends OpenSession. Then it reports `found`, and `removed` once the service goes, after marking the transport removed. Its connecting and bookkeeping moved to `DeviceMonitor`.
+     - **It takes its watch and its driver connection as two functions,** IOKit's by default, so tests can pass fakes. `DriverWatching` is the watch's one method, `stop()`.
+     - **On iOS and iPadOS, `FieldDevice.connections` now goes through `DeviceMonitor(route: DriverRoute())`.** `ImageCaptureMonitor` no longer holds the driver, and is used only on macOS and in the iOS simulator, as before.
+     - **What's the same:** the log messages, OpenSession as transaction 0, an already-open session being used, and each failure's `couldNotOpen` with the same code and underlying error.
+     - **The checks:**
+       - 9 new tests in `DriverRouteTests` pass, three runs in a row. They cover a service appearing, going and appearing twice, a driver that can't be opened, another interface version, a refused session, a watch that can't start, and watching stopping with the last listener.
+       - 404 tests pass on the Mac and 403 on the iOS simulator.
+       - The API check shows no change, the documentation builds, and FieldCheck builds for iOS.
+   - **Passed on the iPad on 2026-11-27** (`firmware/1.7.3/runs/fieldcheck-2026-11-27T160132Z.txt` and the level 1 report from 16:02:04Z):
+     - FieldCheck connected through FieldTapeDriver, and level 1 passed 21 of 21 against the 1.7.3 baseline, with nothing changed.
+     - Its 10 whole reads of track 4 had no stall, at 1.2 to 1.3 s each, as before the change.
+     - Unplugging the OP-1 was reported as `Disconnected`. Plugging it in again and entering MTP mode connected it again, and the second unplug was reported too, so `found` and `removed` work through the new route on hardware.
 5. **`ImageCaptureRoute` (decision 2).**
    - The ImageCaptureCore half of `DeviceMonitor` becomes `ImageCaptureRoute`: browsing, authorization, the session, the catalog fallback, and its delegate notes as `note` events.
    - On iOS it's built, but it's the default only on macOS.
