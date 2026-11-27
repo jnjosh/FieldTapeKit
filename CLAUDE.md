@@ -333,6 +333,7 @@ Snippets/                   — The documentation's code examples, compiled by e
 scripts/build-docs.sh       — Builds and checks the documentation, with its Snippets
 scripts/check-api.sh        — Fails if FieldTapeKit's public API differs from api/FieldTapeKit.swiftinterface
 api/                        — The checked-in public API; changed only with the owner's yes
+skills/                     — Agent skills for apps: upgrade-to-<version>/SKILL.md moves an app up from the previous release
 docs/STATUS.md              — Where the project stands and the next steps; keep it current
 docs/FUTURE.md              — Future features, including requests from apps; each still needs a decision
 docs/RELEASING.md           — The checks before tagging a release, and how versions are chosen

@@ -73,6 +73,13 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 
 8. **The OP-1 run the plan asks for has passed,** if the step has one, and its log is in `firmware/<version>/runs/`. Use an M-series iPad, through FieldTapeDriver, since iOS has no other transport (ADR 0004). A Mac run checks ImageCaptureCore's path.
 
+9. **The upgrade skill is written,** at `skills/upgrade-to-<version>/SKILL.md`. It's an agent skill, a Markdown file with `name` and `description` front matter, that an app's coding agent follows to move that app from the previous release to this one. An app copies the folder into its own `.claude/skills/`. It's written from:
+   - `git diff <previous tag> -- api/FieldTapeKit.swiftinterface`, for every public addition, change and removal, each with what an app does about it.
+   - The release notes, for each change in behavior an app might rely on: errors, what's found on which platform, and what's refused.
+   - Every change to how an app is set up: the dependency's version rule, targets, entitlements, Info.plist keys and settings.
+
+   It says which steps apply to which platform, what only the person can do (signing, Settings, hardware), and how to verify the upgrade. It never tells the agent to delete a file or touch an OP-1. Each skill covers one step, from the previous tag to this one. Earlier skills stay, so an app further behind follows them in order. `skills/upgrade-to-1.0.0-beta.2/` is the first, and the model for the next one.
+
 ## The version
 
 FieldTapeKit follows Semantic Versioning 2.0.0 (ADR 0002, section 11):

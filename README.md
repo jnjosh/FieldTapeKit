@@ -67,6 +67,10 @@ The code examples are in [`Snippets/`](Snippets), and every build compiles them.
 
 Why FieldTapeKit is shaped as it is lives in its decision records, [`docs/adrs/`](docs/adrs), and where the work stands is in [`docs/STATUS.md`](docs/STATUS.md).
 
+## Upgrading
+
+Each release from `1.0.0-beta.2` on comes with an agent skill that moves an app up from the release before it: [`skills/upgrade-to-<version>/SKILL.md`](skills). Copy its folder into your app's `.claude/skills/`, and ask your coding agent to upgrade FieldTapeKit. To skip releases, follow each one's skill in order. Its steps work just as well read by a person.
+
 ## Status
 
 FieldTapeKit is a personal project for now, and isn't open source yet. It's in beta: pre-releases make no promise about compatibility, and each one's notes list what broke.
