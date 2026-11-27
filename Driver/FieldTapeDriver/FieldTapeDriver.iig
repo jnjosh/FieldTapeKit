@@ -1,0 +1,28 @@
+// FieldTapeDriver: a USBDriverKit driver for the OP-1 Field in MTP mode, for FieldTapeKit's iPadOS transport
+// (ADR 0004). It claims the OP-1's USB device and its MTP interface, and carries MTP transactions for the app over a
+// user client (FieldTapeDriverInterface.h). It sends nothing to the OP-1 by itself.
+
+#ifndef FieldTapeDriver_h
+#define FieldTapeDriver_h
+
+#include <Availability.h>
+#include <DriverKit/IOService.iig>
+
+class FieldTapeDriver: public IOService
+{
+public:
+    virtual bool init() override;
+    virtual kern_return_t Start(IOService * provider) override;
+    virtual kern_return_t Stop(IOService * provider) override;
+    virtual void free() override;
+    virtual kern_return_t NewUserClient(uint32_t type, IOUserClient ** userClient) override;
+
+    // Copies a FieldTapeDriverInfo into `info`.
+    void CopyInfo(void * info) LOCALONLY;
+
+    // One MTP transaction. `request` holds a FieldTapeDriverRequest and any data going out, `requestLength` bytes in
+    // all. Writes a FieldTapeDriverReply and the data that came back to `reply`, which holds `replyCapacity` bytes.
+    kern_return_t Transact(const uint8_t * request, uint64_t requestLength, uint8_t * reply, uint64_t replyCapacity) LOCALONLY;
+};
+
+#endif

@@ -1,6 +1,6 @@
 # Plan: the USB driver as FieldTapeKit's iPad transport
 
-**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md).
+**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet.
 **Date:** 2026-11-26
 
 ADR 0004's prototype, `research/OP1Driver/`, read the 22 MB track 300 times in 300 on the iPad with libmtp's whole pattern (mode 3), at 17.7 MB/s. The owner chose that pattern, and ADR 0002's safety rule 7 now lists its two property requests. ADR 0004's decision 2 is to add the driver as a second transport behind `MTPTransport`, on iPadOS only, with no change to the public API or the safety rules. This plan does that in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -43,6 +43,12 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
    - Add the interface header to a C target, `FieldTapeDriverInterface`.
    - If the data is larger than the buffer, the driver reads the rest and drops it, then reports the size it needed, so the pipe is left clean.
    - **Check:** the driver builds on its own in FieldCheck's project, and the package's tests pass.
+   - **Built on 2026-11-26.** `Driver/FieldTapeDriver/` has the driver, its user client, its Info.plist and its entitlements. `Sources/FieldTapeDriverInterface/` has the header, interface version 1.
+     - **Two selectors:** 0 copies out what the driver claimed and its interface version, and 1 is one transaction, with or without data going out.
+     - **It always reads as mode 3 does,** 512 bytes at the start of each container and 16 KiB after. The setting for that, and recovery, are gone.
+     - **It sends nothing by itself,** not even the prototype's GetDeviceInfo, and it publishes its service only once its pipes are ready.
+     - **Its waits:** 30 s for the OP-1 to start answering, as after data going out, and 5 s for each read once the answer is under way, which is decision 4's stall. After 16 zero-length packets in a row the answer counts as broken.
+     - FieldCheck's project builds it as the target `FieldTapeDriver`, with the bundle ID `com.jnjosh.FieldCheck.Driver`, but doesn't embed it yet, so FieldCheck still uses ImageCaptureCore until step 5.
 3. **`DriverTransport`,** in Swift, iPadOS only.
    - It opens the user client and implements `transact(command:dataOut:)`, rebuilding the response container that `MTPSession` reads. It sends each call on its own serial queue, not on Swift's thread pool, since a call blocks for a second or more.
    - **Buffer size:** `MTPTransport` gains an internal hint, the size expected back, which `FieldDevice` already has from the fresh object info it fetches before reading. If the hint is too small, the transport sends the read again, once, with the size the driver reported. That's allowed because a read changes nothing.

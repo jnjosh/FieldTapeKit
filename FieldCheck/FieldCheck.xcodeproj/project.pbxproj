@@ -3,23 +3,32 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 63;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0F2674ED6CE8A35D68FF81EC /* FieldTapeDriverUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AE30E2583C13F3243CE698EB /* FieldTapeDriverUserClient.cpp */; };
 		29FBE7BF46F2FC0B9E045BD2 /* FieldTapeKit in Frameworks */ = {isa = PBXBuildFile; productRef = 82861AB0DF7A10F9E864E8F3 /* FieldTapeKit */; };
 		4B9D8C155CC0B9F259F5A1BB /* FieldTapeConformance in Frameworks */ = {isa = PBXBuildFile; productRef = 3C2C04026209AA0B97AC9311 /* FieldTapeConformance */; };
+		92B2AF0DFFBCFFF9438F9F66 /* FieldTapeDriverUserClient.iig in Sources */ = {isa = PBXBuildFile; fileRef = E3252B9E401EB4B14CFFE6EB /* FieldTapeDriverUserClient.iig */; };
 		9312C00F56B2605AD88899E0 /* FieldCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76CDF7A8E2BF2BBEBAEE7CD /* FieldCheckApp.swift */; };
 		98346D22D9D48FC72B877E24 /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31FE80819780667FCC473FC /* ExploreView.swift */; };
 		9D34A752DBC1E09DB278C4D6 /* FieldCheckKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8F76C4B889171786FB3C1310 /* FieldCheckKit */; };
+		A83783DB69AC5E5611E7AD84 /* FieldTapeDriver.iig in Sources */ = {isa = PBXBuildFile; fileRef = DF6B03F046E007CA0E65F946 /* FieldTapeDriver.iig */; };
+		EC733E411BF35F7BC7261B1C /* FieldTapeDriver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D3A40405DDBA7F6F374B01FD /* FieldTapeDriver.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		40FE766552186C294B0AD807 /* FieldCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FieldCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		40FE766552186C294B0AD807 /* FieldCheck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FieldCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		73874BF9378C59223B6E937F /* FieldTapeKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FieldTapeKit; path = ..; sourceTree = SOURCE_ROOT; };
+		AE30E2583C13F3243CE698EB /* FieldTapeDriverUserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FieldTapeDriverUserClient.cpp; sourceTree = "<group>"; };
 		B31FE80819780667FCC473FC /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
 		B3FB15055FF91A688746BA5C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B9FBA86C5A369C251D7B5438 /* FieldTapeDriver.dext */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.driver-extension"; path = FieldTapeDriver.dext; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3A40405DDBA7F6F374B01FD /* FieldTapeDriver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FieldTapeDriver.cpp; sourceTree = "<group>"; };
 		D76CDF7A8E2BF2BBEBAEE7CD /* FieldCheckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldCheckApp.swift; sourceTree = "<group>"; };
+		DF6B03F046E007CA0E65F946 /* FieldTapeDriver.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = FieldTapeDriver.iig; sourceTree = "<group>"; };
+		E3252B9E401EB4B14CFFE6EB /* FieldTapeDriverUserClient.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = FieldTapeDriverUserClient.iig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -40,6 +49,7 @@
 			isa = PBXGroup;
 			children = (
 				620AA5184E559D6365F29E14 /* FieldCheck */,
+				BD2EB72656506CAC68C6111A /* FieldTapeDriver */,
 				88F69D3F8274DD6BCFFE86D1 /* Packages */,
 				3414F8CCEB6CEAB638243C7E /* Products */,
 			);
@@ -49,6 +59,7 @@
 			isa = PBXGroup;
 			children = (
 				40FE766552186C294B0AD807 /* FieldCheck.app */,
+				B9FBA86C5A369C251D7B5438 /* FieldTapeDriver.dext */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,9 +82,38 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
+		BD2EB72656506CAC68C6111A /* FieldTapeDriver */ = {
+			isa = PBXGroup;
+			children = (
+				D3A40405DDBA7F6F374B01FD /* FieldTapeDriver.cpp */,
+				DF6B03F046E007CA0E65F946 /* FieldTapeDriver.iig */,
+				AE30E2583C13F3243CE698EB /* FieldTapeDriverUserClient.cpp */,
+				E3252B9E401EB4B14CFFE6EB /* FieldTapeDriverUserClient.iig */,
+			);
+			name = FieldTapeDriver;
+			path = ../Driver/FieldTapeDriver;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		33C7A70688E0507D5FCCCF50 /* FieldTapeDriver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2A7CF0D54C59EAD562A2BA77 /* Build configuration list for PBXNativeTarget "FieldTapeDriver" */;
+			buildPhases = (
+				EEEC8B15B609A45AD3715B8E /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FieldTapeDriver;
+			packageProductDependencies = (
+			);
+			productName = FieldTapeDriver;
+			productReference = B9FBA86C5A369C251D7B5438 /* FieldTapeDriver.dext */;
+			productType = "com.apple.product-type.driver-extension";
+		};
 		CA2D6C61BE57D1FF5740DBDE /* FieldCheck */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8C74FDE4599F295286A14A4C /* Build configuration list for PBXNativeTarget "FieldCheck" */;
@@ -104,7 +144,12 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					33C7A70688E0507D5FCCCF50 = {
+						DevelopmentTeam = Q285243259;
+						ProvisioningStyle = Automatic;
+					};
 					CA2D6C61BE57D1FF5740DBDE = {
+						DevelopmentTeam = Q285243259;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -122,15 +167,28 @@
 			packageReferences = (
 				CC1AD66A6EBB38C00594172B /* XCLocalSwiftPackageReference ".." */,
 			);
+			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				CA2D6C61BE57D1FF5740DBDE /* FieldCheck */,
+				33C7A70688E0507D5FCCCF50 /* FieldTapeDriver */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXSourcesBuildPhase section */
+		EEEC8B15B609A45AD3715B8E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EC733E411BF35F7BC7261B1C /* FieldTapeDriver.cpp in Sources */,
+				A83783DB69AC5E5611E7AD84 /* FieldTapeDriver.iig in Sources */,
+				0F2674ED6CE8A35D68FF81EC /* FieldTapeDriverUserClient.cpp in Sources */,
+				92B2AF0DFFBCFFF9438F9F66 /* FieldTapeDriverUserClient.iig in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EF41AFCDDAB93D72FE7B9A35 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -195,7 +253,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
@@ -208,7 +265,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = Q285243259;
 				INFOPLIST_FILE = FieldCheck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -229,7 +285,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = Q285243259;
 				INFOPLIST_FILE = FieldCheck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -244,6 +299,26 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
+		};
+		9268A274F777E7CBF2011D19 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CODE_SIGN_ENTITLEMENTS = ../Driver/FieldTapeDriver/FieldTapeDriver.entitlements;
+				DRIVERKIT_DEPLOYMENT_TARGET = 27.0;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/../Sources/FieldTapeDriverInterface/include";
+				INFOPLIST_FILE = ../Driver/FieldTapeDriver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-framework DriverKit -framework USBDriverKit";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jnjosh.FieldCheck.Driver;
+				SDKROOT = driverkit;
+				SUPPORTED_PLATFORMS = driverkit;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		BEE265C58EF02A8C47019B67 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -304,7 +379,6 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = auto;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
@@ -312,9 +386,38 @@
 			};
 			name = Debug;
 		};
+		F2653EECF2B8634FED4E9F89 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CODE_SIGN_ENTITLEMENTS = ../Driver/FieldTapeDriver/FieldTapeDriver.entitlements;
+				DRIVERKIT_DEPLOYMENT_TARGET = 27.0;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/../Sources/FieldTapeDriverInterface/include";
+				INFOPLIST_FILE = ../Driver/FieldTapeDriver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-framework DriverKit -framework USBDriverKit";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jnjosh.FieldCheck.Driver;
+				SDKROOT = driverkit;
+				SUPPORTED_PLATFORMS = driverkit;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		2A7CF0D54C59EAD562A2BA77 /* Build configuration list for PBXNativeTarget "FieldTapeDriver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F2653EECF2B8634FED4E9F89 /* Debug */,
+				9268A274F777E7CBF2011D19 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		8C74FDE4599F295286A14A4C /* Build configuration list for PBXNativeTarget "FieldCheck" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

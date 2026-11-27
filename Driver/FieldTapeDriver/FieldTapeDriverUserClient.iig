@@ -1,0 +1,21 @@
+// The app's connection to FieldTapeDriver. Its selectors are in FieldTapeDriverInterface.h.
+
+#ifndef FieldTapeDriverUserClient_h
+#define FieldTapeDriverUserClient_h
+
+#include <Availability.h>
+#include <DriverKit/IOUserClient.iig>
+
+class FieldTapeDriverUserClient: public IOUserClient
+{
+public:
+    virtual bool init() override;
+    virtual kern_return_t Start(IOService * provider) override;
+    virtual kern_return_t Stop(IOService * provider) override;
+    virtual void free() override;
+    virtual kern_return_t ExternalMethod(uint64_t selector, IOUserClientMethodArguments * arguments,
+                                         const IOUserClientMethodDispatch * dispatch, OSObject * target,
+                                         void * reference) override;
+};
+
+#endif

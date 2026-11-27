@@ -48,3 +48,22 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+  # FieldTapeKit's USB driver (ADR 0004, docs/plans/driver-transport.md, step 2). Built here, but not embedded in the
+  # app until step 5, so FieldCheck still finds the OP-1 through ImageCaptureCore.
+  FieldTapeDriver:
+    type: driver-extension
+    platform: iOS
+    sources:
+      - path: ../Driver/FieldTapeDriver
+        excludes: [Info.plist, FieldTapeDriver.entitlements]
+    settings:
+      base:
+        SDKROOT: driverkit
+        SUPPORTED_PLATFORMS: driverkit
+        DRIVERKIT_DEPLOYMENT_TARGET: "27.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jnjosh.FieldCheck.Driver
+        INFOPLIST_FILE: ../Driver/FieldTapeDriver/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ../Driver/FieldTapeDriver/FieldTapeDriver.entitlements
+        HEADER_SEARCH_PATHS: $(SRCROOT)/../Sources/FieldTapeDriverInterface/include
+        OTHER_LDFLAGS: -framework DriverKit -framework USBDriverKit
+        CLANG_CXX_LANGUAGE_STANDARD: c++17

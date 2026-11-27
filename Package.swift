@@ -16,6 +16,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "FieldTapeKit"),
+        // The C interface FieldTapeDriver shares with FieldTapeKit's transport for it (ADR 0004). The driver itself is in
+        // Driver/FieldTapeDriver/, since SwiftPM can't build a DriverKit extension: an app's Xcode project builds it.
+        .target(name: "FieldTapeDriverInterface"),
         // Baselines/ holds a copy of each firmware/<version>/baseline.json, so FieldCheck can compare a run on the
         // iPad. A test keeps the copies the same as the repository's (ADR 0003, section 4).
         .target(name: "FieldCheckKit", dependencies: ["FieldTapeKit"], resources: [.copy("Baselines")]),

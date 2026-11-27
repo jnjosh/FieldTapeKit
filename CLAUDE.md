@@ -77,6 +77,12 @@ Build FieldTapeKit's documentation from the root, with its Snippets, and with Do
 ./scripts/build-docs.sh
 ```
 
+**FieldTapeDriver,** the USB driver for the iPad (ADR 0004), is in `Driver/FieldTapeDriver/`, with its interface in the package's C target `FieldTapeDriverInterface`. SwiftPM can't build a DriverKit extension, so FieldCheck's project builds it as the target `FieldTapeDriver`. Run this from `FieldCheck/`:
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer xcodebuild -project FieldCheck.xcodeproj -scheme FieldTapeDriver -destination 'generic/platform=DriverKit' -allowProvisioningUpdates build
+```
+
 **The USB driver prototype** (ADR 0004) is generated with XcodeGen from `research/OP1Driver/project.yml`, and built like the probe, from `research/OP1Driver/`, with `-project OP1Driver.xcodeproj -scheme OP1Driver`. It needs an active paid Apple Developer Program team to sign, which `Q285243259` is again since its renewal on 2026-11-26.
 
 There's no linter or formatter yet. The package's tests use Swift Testing. The probe's 21 XCTest tests in `research/OP1ProbeTests` stay as they are. Commands for installing on a device and pulling logs off it are in [research/PROBE-NOTES.md](research/PROBE-NOTES.md).
@@ -315,6 +321,8 @@ proto/short-kebab-description
 README.md                   — What FieldTapeKit is, how to add it, and where its documentation is
 CHANGELOG.md                — Release notes, newest first; add to Unreleased as changes land
 Sources/FieldTapeKit/FieldTapeKit.docc/ — The DocC catalog: landing page, Topics and articles
+Sources/FieldTapeDriverInterface/ — The C interface between FieldTapeDriver and FieldTapeKit (ADR 0004)
+Driver/FieldTapeDriver/     — FieldTapeDriver, the USBDriverKit driver for the iPad; each app's project builds it
 Snippets/                   — The documentation's code examples, compiled by every build
 scripts/build-docs.sh       — Builds and checks the documentation, with its Snippets
 docs/STATUS.md              — Where the project stands and the next steps; keep it current
