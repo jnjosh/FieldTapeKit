@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Nothing is built yet.
+**Status:** Accepted by the owner on 2026-11-27. Step 1 was built on 2026-11-27.
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -64,6 +64,14 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
    - First, check that the interface comes out the same on two clean builds. If it doesn't, use the API digester's `-dump-sdk` JSON instead, filtered to public declarations.
    - RELEASING.md and CLAUDE.md say to run it, and CLAUDE.md says a change to `api/` needs the owner's yes.
    - **Check:** it passes on `main`, and a public declaration added in a scratch edit makes it fail.
+   - **Built on 2026-11-27.**
+     - The interface came out the same on two clean builds. The macOS and iOS interfaces differ only in the compiler's `// swift-module-flags` line, so one copy checks both, and the script fails if the two ever differ.
+     - The script leaves out the `// swift-` header lines. The imports stay in, since a public import is part of what an app sees.
+     - **The copy, `api/FieldTapeKit.swiftinterface`,** is 619 lines, and matches `1.0.0-beta.2`, since only documentation has changed since the tag.
+     - **The checks:**
+       - A public property added in a scratch edit failed, with the diff.
+       - The same property as `package` passed.
+       - A full check takes about 20 s.
 2. **Transports describe themselves, and the read pattern moves to the session (decisions 5 and 6).**
    - `MTPTransport` gains a description: its kind, its USB identity, and the driver's details where there are any. `TransportKind` and `DriverConnectionInfo` are filled in from it.
    - `sendsObjectPropertyRequests` moves from the transport to a session setting, with each transport's default for now.

@@ -1,0 +1,619 @@
+import AppleArchive
+import CryptoKit
+import Foundation
+@preconcurrency import ImageCaptureCore
+import Swift
+import Synchronization
+import System
+import UniformTypeIdentifiers
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+import os
+public struct Album : Swift::Sendable, Swift::Hashable {
+  public enum Side : Swift::String, Swift::Sendable, Swift::Hashable, Swift::CaseIterable, Swift::Codable, Swift::CustomStringConvertible {
+    case a, b
+    public var description: Swift::String {
+      get
+    }
+    public init?(rawValue: Swift::String)
+    public typealias AllCases = [FieldTapeKit::Album.FieldTapeKit::Side]
+    public typealias RawValue = Swift::String
+    nonisolated public static var allCases: [FieldTapeKit::Album.FieldTapeKit::Side] {
+      get
+    }
+    public var rawValue: Swift::String {
+      get
+    }
+  }
+  public let a: FieldTapeKit::AlbumSide
+  public let b: FieldTapeKit::AlbumSide
+  public subscript(side: FieldTapeKit::Album.FieldTapeKit::Side) -> FieldTapeKit::AlbumSide {
+    get
+  }
+  public var sides: [FieldTapeKit::AlbumSide] {
+    get
+  }
+  public static func == (a: FieldTapeKit::Album, b: FieldTapeKit::Album) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct AlbumSide : Swift::Sendable, Swift::Hashable {
+  public let side: FieldTapeKit::Album.FieldTapeKit::Side
+  public let path: System::FilePath
+  public let size: Swift::Int
+  public let format: FieldTapeKit::AudioFormat?
+  public let problems: [Swift::String]
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public var isSound: Swift::Bool {
+    get
+  }
+  public var duration: Swift::Duration {
+    get
+  }
+  public static func == (a: FieldTapeKit::AlbumSide, b: FieldTapeKit::AlbumSide) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct AudioFormat : Swift::Sendable, Swift::Hashable, Swift::CustomStringConvertible {
+  public var isPCM: Swift::Bool {
+    get
+  }
+  public var sampleRate: Swift::Int {
+    get
+  }
+  public var bitDepth: Swift::Int {
+    get
+  }
+  public var channels: Swift::Int {
+    get
+  }
+  public var description: Swift::String {
+    get
+  }
+  public static func == (a: FieldTapeKit::AudioFormat, b: FieldTapeKit::AudioFormat) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct AlbumSideCopy : Swift::Sendable, Swift::Hashable, Swift::Codable {
+  public let side: FieldTapeKit::Album.FieldTapeKit::Side
+  public let url: Foundation::URL
+  public let size: Swift::Int
+  public let sha256: Swift::String
+  public let copiedAt: Foundation::Date
+  public static func == (a: FieldTapeKit::AlbumSideCopy, b: FieldTapeKit::AlbumSideCopy) -> Swift::Bool
+  public func encode(to encoder: any Swift::Encoder) throws
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+  public init(from decoder: any Swift::Decoder) throws
+}
+extension FieldTapeKit::FieldDevice {
+  public func album() async throws -> FieldTapeKit::Album
+  public func copySide(_ side: FieldTapeKit::Album.FieldTapeKit::Side, to folder: Foundation::URL, progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::AlbumSideCopy
+  public func copyAlbum(to folder: Foundation::URL, progress: consuming Foundation::Subprogress? = nil) async throws -> [FieldTapeKit::AlbumSideCopy]
+  public func side(_ side: FieldTapeKit::Album.FieldTapeKit::Side, matches copy: FieldTapeKit::AlbumSideCopy) async throws -> Swift::Bool
+}
+public struct SideConflict : Swift::Sendable, Swift::Hashable {
+  public static let fail: FieldTapeKit::SideConflict
+  public static func replace(copyingExistingTo copy: Foundation::URL) -> FieldTapeKit::SideConflict
+  public static func replace(confirmed replacement: FieldTapeKit::SideReplacement) -> FieldTapeKit::SideConflict
+  public static func == (a: FieldTapeKit::SideConflict, b: FieldTapeKit::SideConflict) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct SideReplacement : Swift::Sendable, Swift::Hashable, Swift::Identifiable {
+  public let id: Foundation::UUID
+  public let side: FieldTapeKit::AlbumSide
+  public var audio: Swift::Duration {
+    get
+  }
+  public var losesNothing: Swift::Bool {
+    get
+  }
+  public static func == (a: FieldTapeKit::SideReplacement, b: FieldTapeKit::SideReplacement) -> Swift::Bool
+  public typealias ID = Foundation::UUID
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public func prepareToReplace(_ side: FieldTapeKit::Album.FieldTapeKit::Side) async throws -> FieldTapeKit::SideReplacement
+  public func restoreSide(_ side: FieldTapeKit::Album.FieldTapeKit::Side, from file: Foundation::URL, conflict: FieldTapeKit::SideConflict = .fail, progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::AlbumSide
+}
+extension FieldTapeKit::ReelArchive {
+  public struct Details : Swift::Sendable, Swift::Hashable {
+    public let url: Foundation::URL
+    public let format: Swift::Int
+    public let name: FieldTapeKit::TapeName
+    public let type: FieldTapeKit::TapeType
+    public let model: Swift::String
+    public let serialNumber: Swift::String
+    public let firmware: Swift::String
+    public let created: Foundation::Date
+    public let manifest: FieldTapeKit::TapeManifest
+    public let tracks: [FieldTapeKit::ReelArchive.FieldTapeKit::Track]
+    public var duration: Swift::Duration {
+      get
+    }
+    public var recordedTracks: [Swift::Int] {
+      get
+    }
+    public static func == (a: FieldTapeKit::ReelArchive.FieldTapeKit::Details, b: FieldTapeKit::ReelArchive.FieldTapeKit::Details) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+}
+extension UniformTypeIdentifiers::UTType {
+  public static let reelArchive: UniformTypeIdentifiers::UTType
+}
+public struct ReelArchive : Swift::Sendable, Swift::Hashable {
+  public static let currentFormat: Swift::Int
+  public enum Compression : Swift::Sendable, Swift::Hashable {
+    case none
+    case lz4
+    case lzfse
+    case zlib
+    case lzma
+    public static func == (a: FieldTapeKit::ReelArchive.FieldTapeKit::Compression, b: FieldTapeKit::ReelArchive.FieldTapeKit::Compression) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public struct Track : Swift::Sendable, Swift::Hashable {
+    public let number: Swift::Int
+    public let size: Swift::Int
+    public let sha256: Swift::String
+    public var isBlank: Swift::Bool {
+      get
+    }
+    public var duration: Swift::Duration {
+      get
+    }
+    public static func == (a: FieldTapeKit::ReelArchive.FieldTapeKit::Track, b: FieldTapeKit::ReelArchive.FieldTapeKit::Track) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public var url: Foundation::URL {
+    get
+  }
+  public let format: Swift::Int
+  public let name: FieldTapeKit::TapeName
+  public let type: FieldTapeKit::TapeType
+  public let model: Swift::String
+  public let serialNumber: Swift::String
+  public let firmware: Swift::String
+  public let created: Foundation::Date
+  public let manifest: FieldTapeKit::TapeManifest
+  public let tracks: [FieldTapeKit::ReelArchive.FieldTapeKit::Track]
+  public var duration: Swift::Duration {
+    get
+  }
+  public init(contentsOf url: Foundation::URL) throws(FieldTapeKit::FieldError)
+  public static func details(contentsOf url: Foundation::URL) throws(FieldTapeKit::FieldError) -> FieldTapeKit::ReelArchive.FieldTapeKit::Details
+  public func extractTrack(_ number: Swift::Int, to folder: Foundation::URL) throws(FieldTapeKit::FieldError) -> Foundation::URL
+  public static func == (a: FieldTapeKit::ReelArchive, b: FieldTapeKit::ReelArchive) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public static var connections: some _Concurrency::AsyncSequence<FieldTapeKit::FieldDevice.FieldTapeKit::ConnectionEvent, any Swift::Error> {
+    get
+  }
+}
+@_hasMissingDesignatedInitializers public actor FieldDevice : Swift::Identifiable {
+  public struct ID : Swift::Hashable, Swift::Sendable {
+    public static func == (a: FieldTapeKit::FieldDevice.FieldTapeKit::ID, b: FieldTapeKit::FieldDevice.FieldTapeKit::ID) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public enum ConnectionEvent : Swift::Sendable {
+    case connected(FieldTapeKit::FieldDevice)
+    case disconnected(FieldTapeKit::FieldDevice.FieldTapeKit::ID)
+    case couldNotOpen(FieldTapeKit::FieldError)
+  }
+  nonisolated final public let id: FieldTapeKit::FieldDevice.FieldTapeKit::ID
+  nonisolated final public let info: FieldTapeKit::FieldDeviceInfo
+  public var isConnected: Swift::Bool {
+    get async
+  }
+  @objc deinit
+  @_semantics("defaultActor") nonisolated final public var unownedExecutor: _Concurrency::UnownedSerialExecutor {
+    get
+  }
+}
+public struct FieldDeviceInfo : Swift::Sendable, Swift::Hashable {
+  public let model: Swift::String
+  public let firmware: Swift::String
+  public let isFirmwareTested: Swift::Bool
+  public let serialNumber: Swift::String
+  public let storage: FieldTapeKit::FieldStorage
+  public static func == (a: FieldTapeKit::FieldDeviceInfo, b: FieldTapeKit::FieldDeviceInfo) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct FieldStorage : Swift::Sendable, Swift::Hashable {
+  public let capacity: Swift::Int
+  public let freeSpace: Swift::Int
+  public static func == (a: FieldTapeKit::FieldStorage, b: FieldTapeKit::FieldStorage) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct FieldError : Swift::Error, Swift::Sendable, Foundation::LocalizedError {
+  public let code: FieldTapeKit::FieldError.FieldTapeKit::Code
+  public let path: System::FilePath?
+  public let responseCode: Swift::UInt16?
+  public let changed: [System::FilePath]
+  public let underlying: (any Swift::Error)?
+  public struct Code : Swift::Sendable, Swift::Hashable, Swift::CustomStringConvertible {
+    public let description: Swift::String
+    public static let disconnected: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let timedOut: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let notAuthorized: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let deviceInUse: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let deviceRefused: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let notFound: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let notADirectory: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let ambiguousPath: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let isADirectory: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let tooLarge: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let verificationFailed: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let localFileFailed: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let notAllowed: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let changedSinceConfirmation: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let confirmationAlreadyUsed: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let alreadyExists: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let invalidName: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let tapeLimitReached: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let tapeTooLong: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let insufficientSpace: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let invalidArchive: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static let archiveMismatch: FieldTapeKit::FieldError.FieldTapeKit::Code
+    public static func == (a: FieldTapeKit::FieldError.FieldTapeKit::Code, b: FieldTapeKit::FieldError.FieldTapeKit::Code) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public var errorDescription: Swift::String? {
+    get
+  }
+  public var recoverySuggestion: Swift::String? {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public func contentsOfDirectory(at path: System::FilePath) async throws -> [FieldTapeKit::FieldItem]
+  public func item(at path: System::FilePath) async throws -> FieldTapeKit::FieldItem?
+  public func fileExists(at path: System::FilePath) async throws -> Swift::Bool
+}
+extension FieldTapeKit::FieldDevice {
+  public func contents(of path: System::FilePath, maximumSize: Swift::Int = 32 << 20) async throws -> Foundation::Data
+  public func contents(of path: System::FilePath, range: Swift::Range<Swift::Int>) async throws -> Foundation::Data
+  @discardableResult
+  public func copyItem(at source: System::FilePath, to destination: Foundation::URL, progress: consuming Foundation::Subprogress? = nil) async throws -> Foundation::URL
+}
+public struct FileDeletion : Swift::Sendable, Swift::Hashable, Swift::Identifiable {
+  public let id: Foundation::UUID
+  public let item: FieldTapeKit::FieldItem
+  public let contents: [FieldTapeKit::FieldItem]
+  public var size: Swift::Int {
+    get
+  }
+  public var losesNothing: Swift::Bool {
+    get
+  }
+  public static func == (a: FieldTapeKit::FileDeletion, b: FieldTapeKit::FileDeletion) -> Swift::Bool
+  public typealias ID = Foundation::UUID
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  @discardableResult
+  public func removeItem(at path: System::FilePath, keepingCopyAt backup: Foundation::URL) async throws -> Foundation::URL
+  public func prepareToRemove(at path: System::FilePath) async throws -> FieldTapeKit::FileDeletion
+  public func removeItem(_ deletion: FieldTapeKit::FileDeletion) async throws
+}
+public struct ExistingFile : Swift::Sendable, Swift::Hashable {
+  public static let fail: FieldTapeKit::ExistingFile
+  public static func replace(keepingCopyAt backup: Foundation::URL) -> FieldTapeKit::ExistingFile
+  public static func replace(confirmed deletion: FieldTapeKit::FileDeletion) -> FieldTapeKit::ExistingFile
+  public static func == (a: FieldTapeKit::ExistingFile, b: FieldTapeKit::ExistingFile) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct UploadOptions : Swift::Sendable {
+  public var existing: FieldTapeKit::ExistingFile
+  public var verify: Swift::Bool
+  public init(existing: FieldTapeKit::ExistingFile = .fail, verify: Swift::Bool = true)
+}
+extension FieldTapeKit::FieldDevice {
+  public func write(_ data: Foundation::Data, to path: System::FilePath, options: FieldTapeKit::UploadOptions = .init()) async throws -> FieldTapeKit::FieldItem
+  public func copyItem(at source: Foundation::URL, to destination: System::FilePath, options: FieldTapeKit::UploadOptions = .init(), progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::FieldItem
+  public func createDirectory(at path: System::FilePath) async throws -> FieldTapeKit::FieldItem
+}
+extension System::FilePath {
+  public static let op1Tapes: System::FilePath
+  public static let op1Mixdown: System::FilePath
+  public static let op1Synth: System::FilePath
+  public static let op1Drum: System::FilePath
+}
+public struct FieldItem : Swift::Sendable, Swift::Hashable, Swift::Identifiable {
+  public let path: System::FilePath
+  public let name: Swift::String
+  public let isDirectory: Swift::Bool
+  public let size: Swift::Int
+  public let format: FieldTapeKit::FieldFormat
+  public var id: System::FilePath {
+    get
+  }
+  public static func == (a: FieldTapeKit::FieldItem, b: FieldTapeKit::FieldItem) -> Swift::Bool
+  public typealias ID = System::FilePath
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public enum FieldFormat : Swift::Sendable, Swift::Hashable {
+  case folder
+  case wav
+  case aiff
+  case json
+  case text
+  case other(Swift::UInt16)
+  public static func == (a: FieldTapeKit::FieldFormat, b: FieldTapeKit::FieldFormat) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public static func simulated(@FieldTapeKit::SimulatedContentsBuilder _ contents: () -> FieldTapeKit::SimulatedContents = { SimulatedContents() }) -> FieldTapeKit::FieldDevice
+}
+public struct SimulatedContents : Swift::Sendable {
+  public init()
+}
+public struct Directory : Swift::Sendable {
+  public init(_ name: Swift::String, @FieldTapeKit::SimulatedContentsBuilder _ contents: () -> FieldTapeKit::SimulatedContents = { SimulatedContents() })
+}
+public struct File : Swift::Sendable {
+  public init(_ name: Swift::String, data: Foundation::Data)
+  public init(_ name: Swift::String, seconds: Swift::Double)
+}
+public struct SimulatedTape : Swift::Sendable {
+  public init(_ name: Swift::String, type: FieldTapeKit::TapeType = .studio, seconds: [Swift::Double] = [])
+}
+@_functionBuilder public enum SimulatedContentsBuilder {
+  public static func buildExpression(_ directory: FieldTapeKit::Directory) -> FieldTapeKit::SimulatedContents
+  public static func buildExpression(_ file: FieldTapeKit::File) -> FieldTapeKit::SimulatedContents
+  public static func buildExpression(_ tape: FieldTapeKit::SimulatedTape) -> FieldTapeKit::SimulatedContents
+  public static func buildBlock(_ parts: FieldTapeKit::SimulatedContents...) -> FieldTapeKit::SimulatedContents
+  public static func buildArray(_ parts: [FieldTapeKit::SimulatedContents]) -> FieldTapeKit::SimulatedContents
+  public static func buildOptional(_ part: FieldTapeKit::SimulatedContents?) -> FieldTapeKit::SimulatedContents
+  public static func buildEither(first part: FieldTapeKit::SimulatedContents) -> FieldTapeKit::SimulatedContents
+  public static func buildEither(second part: FieldTapeKit::SimulatedContents) -> FieldTapeKit::SimulatedContents
+}
+extension FieldTapeKit::FieldDevice {
+  public func copyTape(_ tape: FieldTapeKit::Tape, to folder: Foundation::URL, compression: FieldTapeKit::ReelArchive.FieldTapeKit::Compression = .none, progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::ReelArchive
+}
+public enum TapeCopy : Swift::Sendable, Swift::Hashable {
+  case archive(FieldTapeKit::ReelArchive)
+  case tape(FieldTapeKit::Tape)
+  public static func == (a: FieldTapeKit::TapeCopy, b: FieldTapeKit::TapeCopy) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TapeDeletion : Swift::Sendable, Swift::Hashable, Swift::Identifiable {
+  public let id: Foundation::UUID
+  public let tape: FieldTapeKit::Tape
+  public let contents: [FieldTapeKit::FieldItem]
+  public var audio: Swift::Duration {
+    get
+  }
+  public var clipCount: Swift::Int {
+    get
+  }
+  public var losesNothing: Swift::Bool {
+    get
+  }
+  public static func == (a: FieldTapeKit::TapeDeletion, b: FieldTapeKit::TapeDeletion) -> Swift::Bool
+  public typealias ID = Foundation::UUID
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public func moveTape(_ tape: FieldTapeKit::Tape, to folder: Foundation::URL, progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::ReelArchive
+  public func deleteTape(_ tape: FieldTapeKit::Tape, keeping copy: FieldTapeKit::TapeCopy, progress: consuming Foundation::Subprogress? = nil) async throws
+  public func prepareToDelete(_ tape: FieldTapeKit::Tape) async throws -> FieldTapeKit::TapeDeletion
+  public func deleteTape(_ deletion: FieldTapeKit::TapeDeletion) async throws
+}
+extension FieldTapeKit::FieldDevice {
+  public func createTape(named name: FieldTapeKit::TapeName, type: FieldTapeKit::TapeType = .studio) async throws -> FieldTapeKit::Tape
+  public func duplicateTape(_ tape: FieldTapeKit::Tape, as name: FieldTapeKit::TapeName, progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::Tape
+}
+public struct TapeConflict : Swift::Sendable, Swift::Hashable {
+  public static let fail: FieldTapeKit::TapeConflict
+  public static func replace(archivingExistingTo archive: Foundation::URL) -> FieldTapeKit::TapeConflict
+  public static func replace(confirmed deletion: FieldTapeKit::TapeDeletion) -> FieldTapeKit::TapeConflict
+  public static func == (a: FieldTapeKit::TapeConflict, b: FieldTapeKit::TapeConflict) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public func restoreTape(from archive: FieldTapeKit::ReelArchive, as name: FieldTapeKit::TapeName? = nil, conflict: FieldTapeKit::TapeConflict = .fail, progress: consuming Foundation::Subprogress? = nil) async throws -> FieldTapeKit::Tape
+}
+extension FieldTapeKit::FieldDevice {
+  public func tapes() async throws -> [FieldTapeKit::Tape]
+  public func tape(named name: FieldTapeKit::TapeName) async throws -> FieldTapeKit::Tape?
+  public func tapeSlots() async throws -> FieldTapeKit::TapeSlots
+}
+public struct Tape : Swift::Sendable, Swift::Identifiable, Swift::Hashable {
+  public let name: FieldTapeKit::TapeName
+  public let path: System::FilePath
+  public let tracks: [FieldTapeKit::TapeTrack]
+  public let manifest: FieldTapeKit::TapeManifest?
+  public let problems: [Swift::String]
+  public var id: FieldTapeKit::TapeName {
+    get
+  }
+  public var type: FieldTapeKit::TapeType? {
+    get
+  }
+  public var duration: Swift::Duration {
+    get
+  }
+  public var isEmpty: Swift::Bool {
+    get
+  }
+  public var recordedTracks: [Swift::Int] {
+    get
+  }
+  public var isSound: Swift::Bool {
+    get
+  }
+  public static func == (a: FieldTapeKit::Tape, b: FieldTapeKit::Tape) -> Swift::Bool
+  public typealias ID = FieldTapeKit::TapeName
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TapeTrack : Swift::Sendable, Swift::Hashable {
+  public let number: Swift::Int
+  public let path: System::FilePath
+  public let size: Swift::Int
+  public var isBlank: Swift::Bool {
+    get
+  }
+  public var frames: Swift::Int {
+    get
+  }
+  public var duration: Swift::Duration {
+    get
+  }
+  public static func == (a: FieldTapeKit::TapeTrack, b: FieldTapeKit::TapeTrack) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TapeSlots : Swift::Sendable, Swift::Hashable {
+  public let used: Swift::Int
+  public let limit: Swift::Int
+  public var available: Swift::Int {
+    get
+  }
+  public static func == (a: FieldTapeKit::TapeSlots, b: FieldTapeKit::TapeSlots) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TapeType : Swift::Sendable, Swift::Hashable, Swift::RawRepresentable, Swift::CustomStringConvertible {
+  public let rawValue: Swift::Int
+  public init(rawValue: Swift::Int)
+  public static let studio: FieldTapeKit::TapeType
+  public static let vintage: FieldTapeKit::TapeType
+  public static let porta: FieldTapeKit::TapeType
+  public static let diskMini: FieldTapeKit::TapeType
+  public var description: Swift::String {
+    get
+  }
+  public typealias RawValue = Swift::Int
+}
+public struct TapeManifest : Swift::Sendable, Swift::Hashable {
+  public struct Clip : Swift::Sendable, Swift::Hashable {
+    public let id: Swift::Int
+    public let track: Swift::Int
+    public let start: Swift::Int
+    public let end: Swift::Int
+    public static func == (a: FieldTapeKit::TapeManifest.FieldTapeKit::Clip, b: FieldTapeKit::TapeManifest.FieldTapeKit::Clip) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public struct Loop : Swift::Sendable, Swift::Hashable {
+    public let isOn: Swift::Bool
+    public let start: Swift::Int
+    public let end: Swift::Int
+    public static func == (a: FieldTapeKit::TapeManifest.FieldTapeKit::Loop, b: FieldTapeKit::TapeManifest.FieldTapeKit::Loop) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public let data: Foundation::Data
+  public let clips: [FieldTapeKit::TapeManifest.FieldTapeKit::Clip]
+  public let loop: FieldTapeKit::TapeManifest.FieldTapeKit::Loop
+  public let tempo: Swift::Double
+  public let mixerParameters: [Swift::Double]
+  public let type: FieldTapeKit::TapeType
+  public struct Problem : Swift::Error, Swift::Sendable, Swift::Hashable, Swift::CustomStringConvertible {
+    public let description: Swift::String
+    public static func == (a: FieldTapeKit::TapeManifest.FieldTapeKit::Problem, b: FieldTapeKit::TapeManifest.FieldTapeKit::Problem) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  public init(_ data: Foundation::Data) throws(FieldTapeKit::TapeManifest.FieldTapeKit::Problem)
+  public var endFrame: Swift::Int {
+    get
+  }
+  public static func == (a: FieldTapeKit::TapeManifest, b: FieldTapeKit::TapeManifest) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+public struct TapeName : Swift::Sendable, Swift::Hashable, Swift::Comparable, Swift::CustomStringConvertible {
+  public static let maximumLength: Swift::Int
+  public let string: Swift::String
+  public init(_ string: Swift::String) throws(FieldTapeKit::FieldError)
+  public var description: Swift::String {
+    get
+  }
+  public static func < (lhs: FieldTapeKit::TapeName, rhs: FieldTapeKit::TapeName) -> Swift::Bool
+  public static func == (a: FieldTapeKit::TapeName, b: FieldTapeKit::TapeName) -> Swift::Bool
+  public func hash(into hasher: inout Swift::Hasher)
+  public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::Album.FieldTapeKit::Side : Swift::RawRepresentable {}

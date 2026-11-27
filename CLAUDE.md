@@ -77,6 +77,12 @@ Build FieldTapeKit's documentation from the root, with its Snippets, and with Do
 ./scripts/build-docs.sh
 ```
 
+Check FieldTapeKit's public API against the checked-in copy, `api/FieldTapeKit.swiftinterface`, after any change to `Sources/FieldTapeKit/`. It builds the library for macOS and iOS and fails if the public API changed. Change the public API only with the owner's yes, then run it with `--update` and commit the copy with the change:
+
+```bash
+./scripts/check-api.sh
+```
+
 **FieldTapeDriver,** the USB driver for the iPad (ADR 0004), is in `Driver/FieldTapeDriver/`, with its interface in the package's C target `FieldTapeDriverInterface`. SwiftPM can't build a DriverKit extension, so FieldCheck's project builds it as the target `FieldTapeDriver`. Run this from `FieldCheck/`:
 
 ```bash
@@ -247,7 +253,7 @@ The agent may investigate, edit local files, and run appropriate local validatio
 - Prefer clear, conventional code over clever code.
 - Preserve type safety and use repository-standard error handling.
 - Surface failures explicitly; do not convert errors into success-shaped defaults.
-- Keep public APIs deliberate and minimal.
+- Keep public APIs deliberate and minimal. `./scripts/check-api.sh` must pass, or show only a change the owner agreed to.
 - Avoid speculative abstraction. Extract shared behavior when there is demonstrated reuse or a clear architectural boundary.
 - Comment only when the reasoning cannot be made clear through names and structure.
 - Update directly related documentation when behavior or setup changes.
@@ -325,6 +331,8 @@ Sources/FieldTapeDriverInterface/ — The C interface between FieldTapeDriver an
 Driver/FieldTapeDriver/     — FieldTapeDriver, the USBDriverKit driver for the iPad; each app's project builds it
 Snippets/                   — The documentation's code examples, compiled by every build
 scripts/build-docs.sh       — Builds and checks the documentation, with its Snippets
+scripts/check-api.sh        — Fails if FieldTapeKit's public API differs from api/FieldTapeKit.swiftinterface
+api/                        — The checked-in public API; changed only with the owner's yes
 docs/STATUS.md              — Where the project stands and the next steps; keep it current
 docs/FUTURE.md              — Future features, including requests from apps; each still needs a decision
 docs/RELEASING.md           — The checks before tagging a release, and how versions are chosen

@@ -20,6 +20,13 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
 
    Pre-releases make no promises about compatibility, but the release notes list every break this finds. From `1.0.0` on, any break needs a new major version.
 
+   **The checked-in public API matches the build,** and its history since the previous tag matches the release notes. Additions are listed too, not only breaks:
+
+   ```bash
+   ./scripts/check-api.sh
+   git diff <previous tag> -- api/FieldTapeKit.swiftinterface
+   ```
+
 3. **The archive fixtures still open.** `Tests/FieldTapeKitTests/Fixtures` holds one `.reelarchive` for every format version, and the tests open each one:
 
    ```bash
