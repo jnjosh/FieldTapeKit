@@ -62,7 +62,7 @@ import Testing
 
     @Test func operations() async throws {
         let pass = try await Self.run("device.operations", on: FieldDevice.simulated(await OP1Fixture.device()))
-        #expect(pass.summary == "21 operations listed, including all 10 that FieldTapeKit sends.")
+        #expect(pass.summary == "21 operations listed, including all 11 that FieldTapeKit sends.")
         guard case .record(let observed) = pass.observed, case .list(let listed) = observed["operations"] else {
             Issue.record("no operation list")
             return

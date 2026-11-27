@@ -17,6 +17,9 @@
 
 #include <stdint.h>
 
+// The app's side, which only FieldTapeKit uses. It declares plain C functions, so the driver can include it too.
+#include "FieldTapeDriverClient.h"
+
 /// Changes whenever the layout or meaning of anything here does, so a transport can refuse a driver it doesn't match.
 #define FIELD_TAPE_DRIVER_INTERFACE_VERSION 1
 /// The name the driver's service is published under, for IOServiceNameMatching.

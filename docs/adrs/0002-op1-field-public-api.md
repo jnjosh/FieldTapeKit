@@ -446,6 +446,7 @@ These hold across both layers. The tests check each one against the simulator.
 7. **It sends only the standard MTP operations it uses:**
    - Reads: GetDeviceInfo, GetStorageIDs, GetStorageInfo, GetObjectHandles, GetObjectInfo, GetObject, GetPartialObject, and MTP's GetObjectPropsSupported and GetObjectPropValue. The last two are sent before each GetObject, as libmtp does (Change Log, 2026-11-26).
    - Writes: SendObjectInfo, SendObject, DeleteObject.
+   - The session: OpenSession, sent once by the driver transport when it connects, as ImageCaptureCore sends it by itself. No CloseSession (Change Log, 2026-11-26).
    - Nothing vendor-specific, and no MIDI.
 
 ### 7. Errors
@@ -811,3 +812,7 @@ These are possible later features, deliberately left out for now:
   - **Both only read,** both are in the MTP specification, and the OP-1 lists both among its operations. Nothing vendor-specific is added, and no write.
   - **Where they're sent:** by the driver transport, when it's built (ADR 0004). Whether ImageCaptureCore's transport sends them too is decided with that work.
   - It adds no public API and changes no behavior yet, so it needs no version change by itself.
+- **2026-11-26:** Decided by the owner: **safety rule 7 adds OpenSession (0x1002).** ImageCaptureCore opened the MTP session by itself, so FieldTapeKit never sent it. The driver transport has to (ADR 0004, `docs/plans/driver-transport.md`, step 3).
+  - **It's sent once a connection,** as transaction 0, by the driver transport only. A session that's already open (0x201E), as when the driver kept the OP-1 while the app relaunched, is used as it is.
+  - **No CloseSession.** The prototype never sent it, and the OP-1 left MTP mode cleanly anyway (PROBE-NOTES.md, 2026-11-26).
+  - **The OP-1 lists it** among its operations, so `device.operations` still passes. It changes no data on the OP-1 and no public API.

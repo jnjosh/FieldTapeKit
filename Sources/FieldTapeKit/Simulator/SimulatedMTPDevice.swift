@@ -361,6 +361,7 @@ actor SimulatedMTPDevice: MTPTransport {
     private enum Response {
         static let ok = PTPResponseCode.ok
         static let operationNotSupported: UInt16 = 0x2005
+        static let sessionAlreadyOpen: UInt16 = 0x201E
         static let invalidStorageID: UInt16 = 0x2008
         static let invalidObjectHandle: UInt16 = 0x2009
         static let invalidParentObject: UInt16 = 0x201A
@@ -371,6 +372,10 @@ actor SimulatedMTPDevice: MTPTransport {
     private func answer(_ code: UInt16, _ params: [UInt32], _ dataOut: Data?) -> (Data, UInt16, [UInt32]) {
         let none = Data()
         switch PTPOperation(rawValue: code) {
+        case .openSession:
+            // The simulated OP-1 is always in a session, as ImageCaptureCore leaves the real one.
+            return (none, Response.sessionAlreadyOpen, [])
+
         case .getDeviceInfo:
             return (deviceInfo(), Response.ok, [])
 

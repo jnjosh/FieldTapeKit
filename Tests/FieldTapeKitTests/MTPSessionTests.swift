@@ -206,7 +206,8 @@ private let getDeviceInfo = PTPOperation.getDeviceInfo.rawValue
         let transport = ScriptedTransport { request, _ in
             request == 1 ? MTPTransaction(data: Data(), response: Data()) : ScriptedTransport.reply(Bytes.le32(0))
         }
-        let session = MTPSession(transport: transport, timeout: .seconds(5), slowAfter: .seconds(1))
+        // The answer is instant, but a loaded iOS simulator has taken 1.4 s to deliver it, so the line is well clear.
+        let session = MTPSession(transport: transport, timeout: .seconds(30), slowAfter: .seconds(10))
         await #expect(throws: MTPError.unreadableResponse(.getStorageIDs)) { try await session.storageIDs() }
         #expect(await session.isDisconnected == false)
         #expect(try await session.storageIDs() == [])

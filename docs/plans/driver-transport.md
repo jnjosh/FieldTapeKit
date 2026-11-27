@@ -1,6 +1,6 @@
 # Plan: the USB driver as FieldTapeKit's iPad transport
 
-**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet.
+**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Step 3 was built on 2026-11-26 and is checked with a fake driver only.
 **Date:** 2026-11-26
 
 ADR 0004's prototype, `research/OP1Driver/`, read the 22 MB track 300 times in 300 on the iPad with libmtp's whole pattern (mode 3), at 17.7 MB/s. The owner chose that pattern, and ADR 0002's safety rule 7 now lists its two property requests. ADR 0004's decision 2 is to add the driver as a second transport behind `MTPTransport`, on iPadOS only, with no change to the public API or the safety rules. This plan does that in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -54,6 +54,10 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
    - **Buffer size:** `MTPTransport` gains an internal hint, the size expected back, which `FieldDevice` already has from the fresh object info it fetches before reading. If the hint is too small, the transport sends the read again, once, with the size the driver reported. That's allowed because a read changes nothing.
    - It maps a stalled read to `disconnected` (decision 4).
    - **Tests:** unit tests with a fake user-client connection, covering containers, the hint, the second read and the error mapping.
+   - **Built on 2026-11-26,** as `DriverTransport` in `Sources/FieldTapeKit/Device/`, with 15 tests against a fake driver. Not run on hardware. Three things differ from the plan:
+     - **No hint in `MTPTransport`.** The transport learns each object's size from the GetObjectInfo answers it carries, which `FieldDevice` fetches fresh before every read, so neither the protocol nor its callers change. A GetPartialObject gets room for its length, and anything else 256 KiB. A read that still doesn't fit is sent once more with room for it, as planned.
+     - **It opens the session and numbers the transactions,** which ImageCaptureCore did by itself. OpenSession wasn't in ADR 0002's safety rule 7, so the owner added it on 2026-11-26 (ADR 0002's change log). It's sent once, as transaction 0, and an already-open session is used as it is.
+     - **IOKit goes through C.** Swift can't import IOKit on iOS, so three small C functions in `FieldTapeDriverInterface` open the driver's user client, call it and close it, and the package links IOKit.
 4. **The two property requests.**
    - `PTPOperation` gains GetObjectPropsSupported and GetObjectPropValue.
    - `MTPSession.object(_:)` sends both before GetObject when its transport asks for them. Only `DriverTransport` asks.

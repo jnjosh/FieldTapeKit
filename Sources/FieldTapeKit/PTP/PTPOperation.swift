@@ -1,5 +1,8 @@
 /// The MTP operations FieldTapeKit sends. Nothing outside this list can be sent: it's ADR 0002, safety rule 7.
 package enum PTPOperation: UInt16, Sendable, CaseIterable {
+    // The session. Only `DriverTransport` sends it, since ImageCaptureCore opens its own (Change Log, 2026-11-26).
+    case openSession = 0x1002
+
     // Reads
     case getDeviceInfo = 0x1001
     case getStorageIDs = 0x1004
@@ -17,6 +20,8 @@ package enum PTPOperation: UInt16, Sendable, CaseIterable {
 
 package enum PTPResponseCode {
     package static let ok: UInt16 = 0x2001
+    /// OpenSession's answer when a session is already open, which is used as it is.
+    static let sessionAlreadyOpen: UInt16 = 0x201E
     /// What the OP-1 answers when a folder doesn't allow a name.
     package static let generalError: UInt16 = 0x2002
     static let storeFull: UInt16 = 0x200C

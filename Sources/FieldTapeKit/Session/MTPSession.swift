@@ -44,8 +44,8 @@ package struct MTPReply: Sendable {
 /// connection (`hostNote(_:)`). Every message is public: they name operations, object handles, offsets and sizes,
 /// never paths or contents.
 ///
-/// There's no OpenSession: ImageCaptureCore's session is enough (`session.implicit`), and OpenSession isn't in
-/// ADR 0002's rule 7. A Session Not Open response is reported like any other refusal.
+/// The session never sends OpenSession. ImageCaptureCore opens its own (`session.implicit`), and `DriverTransport`
+/// opens one when it connects. A Session Not Open response is reported like any other refusal.
 package actor MTPSession {
     private let transport: any MTPTransport
     private let slowAfter: Duration
