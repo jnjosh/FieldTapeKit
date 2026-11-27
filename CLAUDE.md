@@ -332,6 +332,7 @@ docs/DOCUMENTATION_GUIDE.md — The documentation standard, and how FieldTapeKit
 docs/plans/adr-0002-implementation.md — The 24-step plan for building ADR 0002, each step committable
 docs/plans/read-stall-investigation.md — The plan for finding and fixing the read stall, from FieldCheck
 docs/plans/driver-transport.md — The plan for the USB driver as the only iOS and iPadOS transport (ADR 0004); accepted
+docs/plans/mtp-routes.md      — The plan for interchangeable routes to the OP-1 behind a fixed public API; accepted
 docs/swift-disk-access-guide.md — Research on Swift file APIs, an input to ADR 0002
 docs/adrs/                  — Architecture decisions: 0001 transport, 0002 public API and
                               0003 firmware check tool (all accepted), 0004 USB driver on the

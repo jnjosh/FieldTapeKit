@@ -1,0 +1,114 @@
+# Plan: interchangeable MTP routes behind a fixed public API
+
+**Status:** Accepted by the owner on 2026-11-27. Nothing is built yet.
+**Date:** 2026-11-27
+
+The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
+
+## What's known
+
+- **Sending a transaction is already abstracted.** `MTPTransport` (`Sources/FieldTapeKit/Session/MTPTransport.swift`) is one internal method, `transact(command:dataOut:)`. It has three conformers: `ImageCaptureTransport`, `DriverTransport` and `SimulatedMTPDevice`. `MTPSession`, and everything public on `FieldDevice` above it, don't know which one they're on.
+- **Finding devices isn't abstracted.** `DeviceMonitor` picks a route with `#if`:
+  - In the iOS simulator, nothing.
+  - On iOS and iPadOS, `DriverMonitor`.
+  - On macOS, its own ImageCaptureCore code, which sits in the same class.
+  - Both real routes repeat the same work: open, call `FieldDevice.connect(over:)`, handle a removal during opening, mark the transport and the device gone, and tell `ConnectionHub`.
+- **The session looks at concrete types.** `FieldDevice.connect` uses `is` and `as?` on the transport to fill in `TransportKind` and `DriverConnectionInfo`.
+- **The read pattern is tied to a transport.** `sendsObjectPropertyRequests`, libmtp's two property requests before each GetObject, is a property of the transport, and only `DriverTransport` turns it on. The other half of libmtp's pattern, reading 512 bytes and then 16 KiB, is in the driver itself, and ImageCaptureCore doesn't let an app choose it.
+- **The simulated OP-1 doesn't go through `connections`.** In the iOS simulator, FieldCheck's `-SimulatedOP1` adds a `FieldDevice.simulated` by hand (`FieldCheck/FieldCheck/FieldCheckApp.swift`). So a reconnect, or an OP-1 that can't be opened, can't be tested without hardware.
+- **The public signatures have barely moved.** The driver work changed behavior and documentation: what's found on iOS, and a stall becoming `disconnected`. beta.2's four API breaks were all `package` enum cases. The public `ConnectionEvent.couldNotOpen` is documented in ImageCaptureCore's terms.
+- **API changes are only checked when releasing.** RELEASING.md runs `swift package diagnose-api-breaking-changes` against the previous tag. That finds breaks, not additions, and only at release time.
+
+## Decisions
+
+1. **No public API change.** `FieldDevice.connections` stays as it is, and each platform's default route stays as today:
+   - FieldTapeDriver on iOS and iPadOS.
+   - ImageCaptureCore on macOS.
+   - The simulated route in the iOS simulator. There, `connections` yields nothing today, so this changes what it yields, and the CHANGELOG says so.
+
+   Everything new is `package` or internal.
+2. **A route finds OP-1s and gives a transport for each one. `DeviceMonitor` does the rest.** The protocol is roughly:
+
+   ```swift
+   @MainActor protocol MTPRoute: AnyObject {
+       func start(_ report: @escaping @MainActor (RouteEvent) -> Void)
+       func stop()
+   }
+
+   enum RouteEvent {
+       case found(RouteKey, any MTPTransport, USBIdentity?)  // ready for PTP
+       case removed(RouteKey)
+       case note(RouteKey, String)                           // what ImageCaptureCore reports by itself
+       case couldNotOpen(FieldError)
+       case failed(FieldError)                               // such as .notAuthorized: ends every stream
+   }
+   ```
+
+   - **What a route does:** whatever its platform needs before PTP can be sent. ImageCaptureCore asks for authorization, opens its session and waits for the catalog. The driver opens its service and sends OpenSession.
+   - **What `DeviceMonitor` does:** calls `FieldDevice.connect(over:)` for every route alike, handles a removal during the connect, marks things gone, passes notes to the session, and feeds `ConnectionHub`.
+   - **The name:** "route" rather than "engine", since the session above it is the engine and this is only the way to the device. The owner may prefer another name.
+3. **The route is injected.** `DeviceMonitor` takes one route when it's made.
+   - `FieldDevice.connections` uses a shared monitor with the platform's default.
+   - A `package` entry point, `FieldDevice.connections(through:)`, makes its own monitor and hub, for FieldCheck and tests. There's no global setting to change, so tests can run in parallel, each with its own route.
+4. **One route at a time per monitor.** On the iPad the driver claims the OP-1's interface, so ImageCaptureCore wouldn't see it. Two routes on one monitor would report one OP-1 twice.
+5. **Transports describe themselves.** Each one reports its kind, its USB identity, and any details of its own, such as what the driver claimed and how OpenSession answered. `FieldDevice.connect` no longer checks types.
+6. **The read pattern is a session setting, not a transport property.** Each route gives a default: the property requests on for the driver, off for ImageCaptureCore and the simulator. FieldCheck can change it, so ImageCaptureCore can be tried with the property requests too. The 512-byte and 16 KiB USB reads stay in the driver.
+7. **The simulated route is `package` for now.** It plugs in, unplugs and reconnects simulated OP-1s, opens them slowly, or fails to open them, as a test asks. A public version for apps' previews and tests would add to the public API, so it goes in `docs/FUTURE.md` as a candidate.
+8. **The public API is checked on every change, not only at release.** A checked-in copy of the public interface, and a script that fails when the build's interface differs from it. Changing the public API then means updating that file in the same commit, where it shows in review.
+9. **No new ADR.** The public API stays fixed, and ADR 0001 and ADR 0004 already decided the transports. Their change logs get a note when the routes land. Making the route choice public would need an ADR of its own.
+
+## Steps
+
+1. **The public API guard (decision 8).**
+   - `scripts/check-api.sh` builds FieldTapeKit with library evolution, writes its public `.swiftinterface`, and compares it with `api/FieldTapeKit.swiftinterface`. It filters out compiler-version lines and anything else that changes between builds. `--update` rewrites the file.
+   - First, check that the interface comes out the same on two clean builds. If it doesn't, use the API digester's `-dump-sdk` JSON instead, filtered to public declarations.
+   - RELEASING.md and CLAUDE.md say to run it, and CLAUDE.md says a change to `api/` needs the owner's yes.
+   - **Check:** it passes on `main`, and a public declaration added in a scratch edit makes it fail.
+2. **Transports describe themselves, and the read pattern moves to the session (decisions 5 and 6).**
+   - `MTPTransport` gains a description: its kind, its USB identity, and the driver's details where there are any. `TransportKind` and `DriverConnectionInfo` are filled in from it.
+   - `sendsObjectPropertyRequests` moves from the transport to a session setting, with each transport's default for now.
+   - **Check:** the package's tests pass on the Mac and the iOS simulator, and `scripts/check-api.sh` shows no change.
+3. **The route protocol, `DeviceMonitor` as the one place that connects, and the simulated route (decisions 2, 3, 4 and 7).**
+   - `MTPRoute`, `RouteEvent`, and `DeviceMonitor(route:)` built on `ConnectionHub`.
+   - `SimulatedRoute`, with `plugIn`, `unplug`, a delay before `found`, and a failure to open.
+   - `FieldDevice.connections(through:)`, `package`.
+   - The two real routes stay as they are in this step, adapted to `MTPRoute`, so behavior doesn't change yet.
+   - **Tests:** against the simulated route:
+     - A listener hears every OP-1 already connected.
+     - A reconnect makes a new `FieldDevice` with new handles.
+     - An unplug during connecting reports nothing.
+     - `couldNotOpen` and `failed` reach every listener.
+     - Watching starts with the first listener and stops with the last.
+   - **Check:** tests pass on both, and the API check shows no change.
+4. **`DriverRoute` (decision 2).**
+   - `DriverMonitor` becomes `DriverRoute`. It watches IOKit, opens the user client, sends OpenSession, and reports `found` and `removed`. Its connect and its bookkeeping move to `DeviceMonitor`.
+   - **Tests:** the existing `FakeDriver` tests, plus a fake `DriverWatch` that adds and removes a service.
+   - **On the iPad, the owner runs FieldCheck level 1** against the 1.7.3 baseline. Plug the OP-1 into the iPad, enter MTP mode, then run it. It must pass as before.
+5. **`ImageCaptureRoute` (decision 2).**
+   - The ImageCaptureCore half of `DeviceMonitor` becomes `ImageCaptureRoute`: browsing, authorization, the session, the catalog fallback, and its delegate notes as `note` events.
+   - On iOS it's built, but it's the default only on macOS.
+   - **On the Mac, the owner runs FieldCheck level 1.** Plug the OP-1 into the Mac, enter MTP mode, and quit FieldKit first. It must find the OP-1 and pass as it did before the split. Level 1 hasn't run on the Mac since beta.1, so a difference that isn't the split's may show.
+6. **Choosing a route in FieldCheck.**
+   - FieldCheck takes `-Route driver`, `-Route imageCaptureCore` or `-Route simulated` at launch, and `-PropertyRequests YES|NO`. It logs both choices.
+   - On iOS, ImageCaptureCore asks for camera access only when it's chosen. `NSCameraUsageDescription` stays in FieldCheck's iOS Info.plist for that.
+   - `-SimulatedOP1` becomes `-Route simulated`, through `connections` like real hardware.
+   - **Apps don't change on iOS:** without the driver, they still find nothing.
+   - **On the iPad, the owner runs level 1 twice:**
+     1. With `-Route imageCaptureCore`. Turn the driver off in Settings, or ImageCaptureCore won't see the OP-1. Plug the OP-1 in and enter MTP mode, then run it.
+     2. With `-Route driver`. Turn the driver back on, leave and re-enter MTP mode on the OP-1, then run it.
+
+     An iPhone run of level 1 through ImageCaptureCore is optional.
+7. **Documentation.**
+   - ADR 0001's and ADR 0004's change logs.
+   - The CHANGELOG: the iOS simulator's `connections` now yields the simulated OP-1, and nothing else public changes.
+   - `couldNotOpen`'s documentation, written for any route.
+   - STATUS.md.
+   - FUTURE.md: a public simulated route, and the iPhone entry pointing to the new route choice.
+
+## Risks
+
+- **Step 5 changes code that hasn't run on the Mac since beta.1.** A Mac run before step 5 gives something to compare against. If the owner wants that, it goes first.
+- **The interface file may not be stable across builds.** If it isn't, step 1 falls back to the digester's dump, which is noisier to read.
+- **ImageCaptureCore and the driver on one iPad.** Switching routes needs the driver turned off in Settings, which hasn't been tried with the driver installed. If ImageCaptureCore can't see the OP-1 even then, step 6's iPad comparison needs an iPhone or an iPad without the driver.
+- **A route that's never the default can rot.** On iOS, ImageCaptureCore would only run when FieldCheck chooses it. The simulated route keeps `DeviceMonitor`'s rules tested, but not ImageCaptureCore itself.
+- **Size:** steps 3 to 5 move about 400 lines between files. Each step keeps behavior the same, so a step can be reviewed by its tests and its hardware run.

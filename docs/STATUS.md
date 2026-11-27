@@ -352,14 +352,22 @@ Where the project stands, so a new session can pick it up. Update this when the 
 
 ## Next steps
 
-1. **The read stall shows on the iPhone, the iPad Pro and the Mac** (PROBE-NOTES.md, 2026-11-25), so no host is clear for hardware checks. Reads in 16,000-byte pieces didn't stall on the Mac or the iPad (2026-11-25 and 2026-11-26), but each piece costs more the further into the file it starts, so they're far too slow for a tape. Follow [plans/read-stall-investigation.md](plans/read-stall-investigation.md).
-2. **`1.0.0-beta.2`:** time `ReelArchive.details(contentsOf:)` against the owner's cabinet on the iPhone, then tag (RELEASING.md).
-3. **All 24 steps of the plan are done.** What comes next is the owner's choice. Open items:
-   - **The stall:** treat an empty answer after a stall as a disconnect, so later requests don't each wait 60 s. Accepted by the owner on 2026-11-18, the plan's step 4, and not built.
-   - **FieldCheck** writes a wrong draft ADR for a stall that ends in an empty answer.
-   - **On the Mac:** the writing conformance and levels 2 and 3, and the entitlement a sandboxed app needs.
-   - The owner's own app, on top of FieldTapeKit.
+1. **Interchangeable MTP routes:** [plans/mtp-routes.md](plans/mtp-routes.md), accepted by the owner on 2026-11-27. It puts FieldTapeDriver, ImageCaptureCore and the simulated OP-1 behind one injectable route, so they can be tested side by side, and it brings ImageCaptureCore back to iOS as a choice in FieldCheck. The public API stays fixed, and step 1 adds a checked-in copy of it that's compared on every change. Nothing is built yet. Start with step 1.
+2. **Open items,** each the owner's choice:
+   - **FieldCheck's "Save as baseline"** with only some levels run would drop the others from the baseline. It should merge them, or warn.
+   - **Telling an app why no OP-1 shows up** on iOS: no driver, the driver off, or a device that can't load it (FUTURE.md).
+   - **The iPhone, and iPads without M-series,** through ImageCaptureCore again, with its stall. The routes plan makes that testable. Reel, on the App Store, reaches the OP-1 this way (FUTURE.md).
+   - **Embedding the driver** in an app that adds FieldTapeKit as a package dependency. It's been tried only in FieldCheck, which uses FieldTapeKit by local path.
+   - **A faster test loop** for device experiments, starting with a Mac tool that the agent can run itself (FUTURE.md).
+   - **On the Mac:** the writing conformance and levels 2 and 3, and the entitlement a sandboxed app needs. Level 1 hasn't run on the Mac since beta.1.
+   - **FieldCheck's wrong draft ADR for a stall that ended in an empty answer** (PROBE-NOTES.md, 2026-11-25). A stall now ends as `disconnected`, which may fix it, but that hasn't been checked.
    - **Overlapping calls on one device:** only single MTP requests are serialized, so two calls that change the OP-1 can interleave between one's checks and its change. The Concurrency article says to run them one after another.
+   - The owner's own app, on top of FieldTapeKit.
+
+Done since the last tidy:
+- The read stall's investigation ended in [ADR 0004](adrs/0004-usb-driver-transport-on-ipad.md) and [the driver transport plan](plans/driver-transport.md). Every step of the plan passed on the iPad.
+- Failing fast after a stall (2026-11-25).
+- `1.0.0-beta.2`, tagged on 2026-11-26 and pushed on 2026-11-27. Timing `ReelArchive.details(contentsOf:)` against the owner's cabinet on the iPhone is still open, in FUTURE.md.
 
 ## Future improvements
 
@@ -369,5 +377,5 @@ In [FUTURE.md](FUTURE.md).
 
 - Firmware 1.7.3, with 3 of the 8 tape slots used: 2026-220#01, 2026-276#01 and 2026-286#01 (2026-11-16). The owner copied all three to the Mac with the macOS companion app on 2026-11-16. Both album sides have audio, and side B is the owner's recording from 2026-11-16. No FieldCheck content is left on it after the iPhone's level 3. FieldCheck's level 2 needs two free slots. The owner deleted `tapes/fieldcheck #`, left from the first level 3 run, on the OP-1, and level 3 then deleted everything FieldCheck made.
 - Which 3 tapes are left isn't recorded, so don't assume the probe's blank tape `tapes/2026-312#01` is still there.
-- Paired test devices: an iPad Pro 11-inch (M4), now iPadOS 27.2.1, and an iPhone 17 Pro, now iOS 27.2. **The iPad has stalled on MTP requests since 2026-11-15's evening, and the iPhone stalled on 2026-11-25,** so neither is clear. Their IDs and the commands for pulling logs are in PROBE-NOTES.md.
+- Paired test devices: an iPad Pro 11-inch (M4), now iPadOS 27.2.1, and an iPhone 17 Pro, now iOS 27.2. **Through ImageCaptureCore, both have stalled:** the iPad since 2026-11-15's evening, the iPhone on 2026-11-25. **Through FieldTapeDriver, the iPad hasn't stalled** (2026-11-26 and 2026-11-27), so it's the host for hardware checks. The iPhone can't load the driver. Their IDs and the commands for pulling logs are in PROBE-NOTES.md.
 - Paused: switching into MTP mode over MIDI. Its code was removed. The bytes and the Mac tools are kept in `research/`.
