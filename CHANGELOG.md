@@ -10,8 +10,11 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 - **Every MTP request is logged** to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the category `mtp`, so a stall in an app shows which request it was. A request and its answer are info messages. A slow request or a late answer is a notice, and a failure is an error, both kept by the system. No file names or contents are logged. It also logs each object's format and size, how much came back with an unreadable response, and what ImageCaptureCore reports by itself, such as PTP events from the OP-1.
 
+- **FieldTapeDriver, a USB driver for the OP-1 on iPadOS** (ADR 0004), in `Driver/FieldTapeDriver/`. An app embeds it in its own Xcode project, and the person turns it on in Settings. It reads the way libmtp does, which read a 22 MB track 300 times in 300 on an iPad Pro without a stall, against about one stall in three through ImageCaptureCore, and writes about a third faster.
+
 ### Changed
 
+- **Breaking: on iOS and iPadOS, `FieldDevice.connections` finds the OP-1 only through FieldTapeDriver.** ImageCaptureCore isn't used there any more, so there's no authorization prompt, but an app without the driver, an iPhone, an iPad without an M-series chip, or an iPad with the driver off finds no OP-1, and nothing says why. macOS still uses ImageCaptureCore.
 - **A stall ends the connection at once.** On firmware 1.7.3 a stalled request comes back empty after about 60 seconds, and the OP-1 answers nothing more until it leaves MTP mode. FieldTapeKit now treats that as `disconnected`, as it does a timeout, and sends nothing more: no cleanup and no listings, each of which used to wait another 60 seconds. A half-made new tape or file is left in place and listed in `FieldError.changed`. Before, the stalled request threw `deviceRefused`.
 - **`FieldError.changed` lists a file whose state isn't known,** when the connection was lost during its write or delete. Before, a delete that got no answer wasn't listed. A restore over an existing tape also no longer drops a new file its cleanup couldn't delete.
 - **`disconnected`'s recovery suggestion** says to leave MTP mode on the OP-1 and enter it again.

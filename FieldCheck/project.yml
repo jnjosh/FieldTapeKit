@@ -20,6 +20,10 @@ targets:
     supportedDestinations: [iOS, macOS]
     sources: [FieldCheck]
     dependencies:
+      # The USB driver, on iOS only: FieldTapeKit finds the OP-1 through it there (ADR 0004).
+      - target: FieldTapeDriver
+        embed: true
+        platformFilter: iOS
       - package: FieldTapeKit
         product: FieldTapeKit
       - package: FieldTapeKit
@@ -29,6 +33,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jnjosh.FieldCheck
+        # To open FieldTapeDriver's user client. The Mac build has no entitlements (step 24a).
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": FieldCheck/FieldCheck-iOS.entitlements
     info:
       path: FieldCheck/Info.plist
       properties:
@@ -48,8 +54,7 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-  # FieldTapeKit's USB driver (ADR 0004, docs/plans/driver-transport.md, step 2). Built here, but not embedded in the
-  # app until step 5, so FieldCheck still finds the OP-1 through ImageCaptureCore.
+  # FieldTapeKit's USB driver (ADR 0004, docs/plans/driver-transport.md), embedded in the iOS app.
   FieldTapeDriver:
     type: driver-extension
     platform: iOS

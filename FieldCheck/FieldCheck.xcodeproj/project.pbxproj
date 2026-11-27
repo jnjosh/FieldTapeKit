@@ -8,8 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		0F2674ED6CE8A35D68FF81EC /* FieldTapeDriverUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AE30E2583C13F3243CE698EB /* FieldTapeDriverUserClient.cpp */; };
+		14D902C39230797230A8A8E2 /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = AA7B6E8295681FA7A28F2B84 /* Settings.bundle */; };
 		29FBE7BF46F2FC0B9E045BD2 /* FieldTapeKit in Frameworks */ = {isa = PBXBuildFile; productRef = 82861AB0DF7A10F9E864E8F3 /* FieldTapeKit */; };
 		4B9D8C155CC0B9F259F5A1BB /* FieldTapeConformance in Frameworks */ = {isa = PBXBuildFile; productRef = 3C2C04026209AA0B97AC9311 /* FieldTapeConformance */; };
+		60CA686D64F6D47CFF3E5FD0 /* FieldTapeDriver.dext in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = B9FBA86C5A369C251D7B5438 /* FieldTapeDriver.dext */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		92B2AF0DFFBCFFF9438F9F66 /* FieldTapeDriverUserClient.iig in Sources */ = {isa = PBXBuildFile; fileRef = E3252B9E401EB4B14CFFE6EB /* FieldTapeDriverUserClient.iig */; };
 		9312C00F56B2605AD88899E0 /* FieldCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76CDF7A8E2BF2BBEBAEE7CD /* FieldCheckApp.swift */; };
 		98346D22D9D48FC72B877E24 /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B31FE80819780667FCC473FC /* ExploreView.swift */; };
@@ -18,9 +20,34 @@
 		EC733E411BF35F7BC7261B1C /* FieldTapeDriver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D3A40405DDBA7F6F374B01FD /* FieldTapeDriver.cpp */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		04C0F4F84284C44F6E6D9044 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4BC9BEF1D15D78953CF37450 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 33C7A70688E0507D5FCCCF50;
+			remoteInfo = FieldTapeDriver;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		75DCB79EF0914A7A3C2ACFD4 /* Embed System Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				60CA686D64F6D47CFF3E5FD0 /* FieldTapeDriver.dext in Embed System Extensions */,
+			);
+			name = "Embed System Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		40FE766552186C294B0AD807 /* FieldCheck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FieldCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		73874BF9378C59223B6E937F /* FieldTapeKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FieldTapeKit; path = ..; sourceTree = SOURCE_ROOT; };
+		AA7B6E8295681FA7A28F2B84 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; path = Settings.bundle; sourceTree = "<group>"; };
 		AE30E2583C13F3243CE698EB /* FieldTapeDriverUserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FieldTapeDriverUserClient.cpp; sourceTree = "<group>"; };
 		B31FE80819780667FCC473FC /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
 		B3FB15055FF91A688746BA5C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -29,6 +56,7 @@
 		D76CDF7A8E2BF2BBEBAEE7CD /* FieldCheckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldCheckApp.swift; sourceTree = "<group>"; };
 		DF6B03F046E007CA0E65F946 /* FieldTapeDriver.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = FieldTapeDriver.iig; sourceTree = "<group>"; };
 		E3252B9E401EB4B14CFFE6EB /* FieldTapeDriverUserClient.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = FieldTapeDriverUserClient.iig; sourceTree = "<group>"; };
+		E8601079F13430473D62FC39 /* FieldCheck-iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "FieldCheck-iOS.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,8 +96,10 @@
 			isa = PBXGroup;
 			children = (
 				B31FE80819780667FCC473FC /* ExploreView.swift */,
+				E8601079F13430473D62FC39 /* FieldCheck-iOS.entitlements */,
 				D76CDF7A8E2BF2BBEBAEE7CD /* FieldCheckApp.swift */,
 				B3FB15055FF91A688746BA5C /* Info.plist */,
+				AA7B6E8295681FA7A28F2B84 /* Settings.bundle */,
 			);
 			path = FieldCheck;
 			sourceTree = "<group>";
@@ -119,11 +149,14 @@
 			buildConfigurationList = 8C74FDE4599F295286A14A4C /* Build configuration list for PBXNativeTarget "FieldCheck" */;
 			buildPhases = (
 				EF41AFCDDAB93D72FE7B9A35 /* Sources */,
+				D7950DB02EDB7E440A7464B1 /* Resources */,
 				21FF8AE33A39573A5EF2E50C /* Frameworks */,
+				75DCB79EF0914A7A3C2ACFD4 /* Embed System Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				3DE28E4390D5A9D3BC748E27 /* PBXTargetDependency */,
 			);
 			name = FieldCheck;
 			packageProductDependencies = (
@@ -177,6 +210,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		D7950DB02EDB7E440A7464B1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				14D902C39230797230A8A8E2 /* Settings.bundle in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		EEEC8B15B609A45AD3715B8E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -199,6 +243,15 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3DE28E4390D5A9D3BC748E27 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 33C7A70688E0507D5FCCCF50 /* FieldTapeDriver */;
+			targetProxy = 04C0F4F84284C44F6E6D9044 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		7CD4608BEE4AFAAF7A4F3E61 /* Release */ = {
@@ -264,6 +317,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "FieldCheck/FieldCheck-iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = FieldCheck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -284,6 +338,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = "FieldCheck/FieldCheck-iOS.entitlements";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				INFOPLIST_FILE = FieldCheck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (

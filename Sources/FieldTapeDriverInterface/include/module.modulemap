@@ -1,0 +1,6 @@
+// Both headers, for FieldTapeKit. FieldTapeDriver includes only FieldTapeDriverInterface.h.
+module FieldTapeDriverInterface {
+    header "FieldTapeDriverInterface.h"
+    header "FieldTapeDriverClient.h"
+    export *
+}

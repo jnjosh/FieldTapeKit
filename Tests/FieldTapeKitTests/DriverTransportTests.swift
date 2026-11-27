@@ -175,8 +175,10 @@ import Testing
         let driver = FakeDriver { request in answered[request.operation] ?? .init(code: 0x201E) }
         let transport = try DriverTransport(connection: driver)
         try await transport.openSession()
-        let device = try await FieldDevice.connect(over: transport)
+        let device = try await FieldDevice.connect(over: transport, usb: transport.usb)
         #expect(device.info.model == "OP-1")
+        #expect(device.transport == .fieldTapeDriver)
+        #expect(device.usb == USBIdentity.op1, "the USB product string is the name")
         #expect(driver.requests.map { $0.operation } == [0x1002, 0x1001, 0x1004, 0x1005])
     }
 
@@ -239,6 +241,7 @@ final class FakeDriver: DriverConnection, @unchecked Sendable {
         info.idVendor = 0x2367
         info.idProduct = 0x0102
         info.maxPacketSize = 512
+        withUnsafeMutableBytes(of: &info.productName) { $0.copyBytes(from: Array("OP-1".utf8)) }
         return info
     }
 

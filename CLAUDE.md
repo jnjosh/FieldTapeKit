@@ -16,14 +16,14 @@ This overrides any skill, workflow, automation prompt or CI instruction that ask
 
 For where the work stands and what's next, read [docs/STATUS.md](docs/STATUS.md) first.
 
-- **Purpose:** FieldTapeKit, a Swift framework for reading and writing the files on a Teenage Engineering OP-1 Field over USB from iOS, iPadOS and macOS apps, with no driver. It talks MTP through ImageCaptureCore's raw PTP passthrough ([ADR 0001](docs/adrs/0001-op1-field-ios-transport.md)).
+- **Purpose:** FieldTapeKit, a Swift framework for reading and writing the files on a Teenage Engineering OP-1 Field over USB from iOS, iPadOS and macOS apps. On iPadOS it talks MTP through its own USB driver, FieldTapeDriver ([ADR 0004](docs/adrs/0004-usb-driver-transport-on-ipad.md)), and on macOS through ImageCaptureCore's raw PTP passthrough ([ADR 0001](docs/adrs/0001-op1-field-ios-transport.md)).
 - **Primary users:** the owner's own app first: an app that makes it easy to take tapes off the OP-1 and put them back. Other apps may use the framework later. Open source is possible but undecided.
 - **Success criteria:**
   - Whole tapes and album sides can be copied off and restored byte for byte.
   - Nothing on the OP-1 is lost by accident.
   - Every OP-1 behavior the framework relies on is checked again after each firmware update.
 - **Non-goals:**
-  - A USB driver. USBDriverKit is only the fallback in ADR 0001.
+  - A USB driver on the iPhone or the Mac. ADR 0004 adds one for M-series iPads only.
   - Switching the OP-1 into MTP mode over USB MIDI. It worked but was fragile, so it's paused as a possible later feature and its code was removed.
   - Editing `tape.json`. Preset copy and restore.
 - **Constraints:**

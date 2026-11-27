@@ -1028,6 +1028,18 @@ The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-27T022950Z.tx
 
 **What it means for ADR 0004:** question 4 has a working answer. SendObjectInfo, SendObject and DeleteObject work through the driver, for a folder and a full-size track, and the OP-1 leaves MTP mode cleanly. All four of its questions now have working answers on the iPad. Not tried: replacing a file that's there, `tape.json`, and a whole tape restore, which steps 5 and 6 of the plan cover through FieldTapeKit.
 
+## FieldTapeKit through the driver: level 1 passes, and 100 of 100 reads (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-26)
+
+Step 5 of `docs/plans/driver-transport.md`, the first run of FieldTapeKit itself through FieldTapeDriver. The log is `firmware/1.7.3/runs/fieldcheck-2026-11-27T034420Z.txt`, and level 1's report is `fieldcheck-2026-11-27T034521Z.json` and `.md`. FieldCheck embedded the driver, and the prototype's was off.
+
+- **FieldCheck found the OP-1 through the driver** 38 s after launch, once the OP-1 was plugged in and in MTP mode: "Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through FieldTapeDriver". There was no authorization prompt, and none of ImageCaptureCore's own reports, such as its catalog or PTP events, which it logged before.
+- **Level 1: 18 pass, 0 changed, 0 fail,** against the 1.7.3 baseline. `device.identity` passed with the driver's USB product string as the name: it's "OP-1", as ImageCaptureCore reported. `device.operations` says all 13 operations FieldTapeKit sends are listed.
+- **The repeated read of track 4, whole: 50 of 50, twice,** 100 reads and 2.2 GB, each with the recorded SHA-256 (`9aecf102…ecb69497`), 1.17 to 1.30 s a read, about 17.5 MB/s. With the property requests and GetObjectInfo before each read, that's as fast as the prototype's.
+- **Partial reads cost the same as before:** `read.speed` read 1 MiB chunks at 1.9 MB/s, about 58 ms more for each MiB of offset, as through ImageCaptureCore. That's the OP-1, not the transport, so whole-file reads stay the way to read.
+- **`session.implicit` passed, but it no longer tests what it says** through the driver. It checks that a listing works with no OpenSession from the session, which is still true, but `DriverTransport` opened the session first. Its expectation needs rewording for the driver, with step 7's expectations.
+
+**Totals through the driver on this iPad:** whole-file reads of the 22 MB track, with libmtp's whole pattern, 400 of 400 (300 in the prototype, 100 through FieldTapeKit), and none stalled.
+
 ## Entering MTP mode from the app (paused 2026-11-08: possible, a future feature)
 
 **Status:** paused by the user as too fragile for now, and kept as a possible future feature for the framework. What works: detecting a plugged-in OP-1 over USB MIDI, `greet`, and switching it into MTP mode with `mode`, from both the Mac and the iPad. What doesn't yet: on the iPad, ImageCaptureCore never saw the OP-1 after any switch in that session. Even MTP mode entered with the buttons failed until the OP-1 was restarted. Not tested: Leave MTP mode (closing the session), and a full app-triggered switch on a freshly restarted OP-1. To pick this up, start there, and restart the OP-1 whenever it shows connected but the app sees nothing. **The MIDI code was removed from the probe on 2026-11-08,** at the user's request, so it can't recreate the stuck state. That was `OP1MIDI.swift` (the `TESysEx` encoder and the CoreMIDI client), its tests, and the MIDI toggle and Enter and Leave MTP mode buttons. The format and bytes are kept below, and the Mac tools `tools/op1-midi-listen.swift` and `tools/op1-sysex.swift` remain. They only send when run by hand. The probe still logs each device's USB IDs.

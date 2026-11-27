@@ -17,9 +17,6 @@
 
 #include <stdint.h>
 
-// The app's side, which only FieldTapeKit uses. It declares plain C functions, so the driver can include it too.
-#include "FieldTapeDriverClient.h"
-
 /// Changes whenever the layout or meaning of anything here does, so a transport can refuse a driver it doesn't match.
 #define FIELD_TAPE_DRIVER_INTERFACE_VERSION 1
 /// The name the driver's service is published under, for IOServiceNameMatching.
@@ -45,6 +42,7 @@ typedef struct {
     uint8_t reserved;
     uint16_t maxPacketSize;    // the bulk pipes' packet size
     uint16_t reserved2;
+    char productName[64];      // the device's USB product string, as UTF-8, or empty if it has none
 } FieldTapeDriverInfo;
 
 /// One MTP transaction, at the start of selector 1's input.

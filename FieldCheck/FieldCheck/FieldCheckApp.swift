@@ -482,7 +482,11 @@ final class ConnectionLog {
             record("Connected: a simulated OP-1, firmware \(device.info.firmware)")
         }
         #endif
+        #if os(iOS) && !targetEnvironment(simulator)
+        record("Watching for an OP-1 in MTP mode, through FieldTapeDriver. Turn it on in Settings › Apps › FieldCheck.")
+        #else
         record("Watching for an OP-1 in MTP mode")
+        #endif
         do {
             for try await event in FieldDevice.connections {
                 switch event {
@@ -493,7 +497,7 @@ final class ConnectionLog {
                     }
                     let info = device.info
                     record("Connected: \(info.model), firmware \(info.firmware)\(info.isFirmwareTested ? "" : " (untested)"), "
-                        + "serial \(info.serialNumber)")
+                        + "serial \(info.serialNumber), through \(device.transportName)")
                     record("Storage: \(info.storage.capacity) bytes, \(info.storage.freeSpace) free")
                     if isLevelThreePending(for: device), !isLevelTwoConnection(device) {
                         record("Level 3 is waiting, and can run now")

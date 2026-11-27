@@ -28,8 +28,10 @@ public actor FieldDevice: Identifiable {
     public nonisolated let info: FieldDeviceInfo
     package nonisolated let session: MTPSession
     package nonisolated let profile: FirmwareProfile
-    /// What ImageCaptureCore reported about the USB device, or nil if it wasn't asked (`device.identity`).
+    /// What the transport reported about the USB device, or nil if it wasn't asked (`device.identity`).
     package nonisolated let usb: USBIdentity?
+    /// What this connection goes through, for FieldCheck's log.
+    package nonisolated let transport: TransportKind
     /// The OP-1's one storage, which new objects go into (`device.storage`).
     package nonisolated let storageID: UInt32
     private var wasRemoved = false
@@ -48,8 +50,9 @@ public actor FieldDevice: Identifiable {
     }
 
     init(session: MTPSession, info: FieldDeviceInfo, profile: FirmwareProfile, usb: USBIdentity?,
-         storageID: UInt32 = SimulatedMTPDevice.storageID) {
+         storageID: UInt32 = SimulatedMTPDevice.storageID, transport: TransportKind = .simulated) {
         self.session = session
+        self.transport = transport
         self.info = info
         self.profile = profile
         self.usb = usb
@@ -64,7 +67,7 @@ public actor FieldDevice: Identifiable {
         }
     }
 
-    /// Called when ImageCaptureCore reports the device gone.
+    /// Called when the transport reports the device gone.
     func markRemoved() {
         wasRemoved = true
     }
@@ -85,7 +88,13 @@ public actor FieldDevice: Identifiable {
                                        isFirmwareTested: isTested, serialNumber: deviceInfo.serialNumber,
                                        storage: FieldStorage(capacity: Int(clamping: storage.maxCapacity),
                                                              freeSpace: Int(clamping: storage.freeSpaceInBytes)))
-            return FieldDevice(session: session, info: info, profile: profile, usb: usb, storageID: storageID)
+            let kind: TransportKind = switch transport {
+            case is DriverTransport: .fieldTapeDriver
+            case is ImageCaptureTransport: .imageCaptureCore
+            case is SimulatedMTPDevice: .simulated
+            default: .other
+            }
+            return FieldDevice(session: session, info: info, profile: profile, usb: usb, storageID: storageID, transport: kind)
         } catch {
             throw FieldError.wrapping(error)
         }
@@ -94,7 +103,16 @@ public actor FieldDevice: Identifiable {
 
 // MARK: - Info
 
-/// The USB identity of a device as ImageCaptureCore reports it.
+/// What a `FieldDevice`'s connection goes through.
+package enum TransportKind: String, Sendable {
+    case fieldTapeDriver = "FieldTapeDriver"
+    case imageCaptureCore = "ImageCaptureCore"
+    case simulated = "the simulated OP-1"
+    case other = "another transport"
+}
+
+/// The USB identity of a device as its transport reports it: ImageCaptureCore, or FieldTapeDriver with the USB product
+/// string as its name.
 package struct USBIdentity: Sendable, Hashable {
     package let vendorID: Int
     package let productID: Int

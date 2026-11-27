@@ -60,7 +60,7 @@ public enum LevelOne {
     // MARK: device.identity
 
     static func identity(_ usb: USBIdentity?) -> Finding {
-        guard let usb else { return .notRun("ImageCaptureCore didn't report a USB device, so there's nothing to check.") }
+        guard let usb else { return .notRun("The transport didn't report a USB device, so there's nothing to check.") }
         let expected = USBIdentity.op1
         let observed: CheckValue = ["vendorID": .string(hex(usb.vendorID)), "productID": .string(hex(usb.productID)),
                                     "name": usb.name.map(CheckValue.string) ?? "(none)"]

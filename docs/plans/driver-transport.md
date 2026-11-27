@@ -1,6 +1,6 @@
 # Plan: the USB driver as FieldTapeKit's iPad transport
 
-**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only.
+**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only. Step 5 was built and passed on the iPad on 2026-11-26: level 1 passed, and 100 of 100 whole-file reads through FieldTapeKit (PROBE-NOTES.md).
 **Date:** 2026-11-26
 
 ADR 0004's prototype, `research/OP1Driver/`, read the 22 MB track 300 times in 300 on the iPad with libmtp's whole pattern (mode 3), at 17.7 MB/s. The owner chose that pattern, and ADR 0002's safety rule 7 now lists its two property requests. ADR 0004's decision 2 is to add the driver as a second transport behind `MTPTransport`, on iPadOS only, with no change to the public API or the safety rules. This plan does that in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -71,6 +71,10 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
    - `FieldDevice` records which transport it uses, package-only, for FieldCheck's log.
    - FieldCheck embeds the driver.
    - **The owner runs it on the iPad:** FieldCheck's read checks, Explore, and the repeated read of track 4, 100 times, through FieldTapeKit this time.
+   - **Built on 2026-11-26.** `DriverMonitor` watches for the driver's service with IOKit's notifications, through the C shim, then opens it, checks its interface version, opens the session and connects a `FieldDevice`. A service that goes is reported disconnected. On iOS, `DeviceMonitor` uses it in place of ImageCaptureCore, so there's no authorization prompt. The driver now also reports the USB product string, as the device's name for `device.identity`.
+     - FieldCheck embeds the driver on iOS only, with the `communicates-with-drivers` entitlement and a Settings bundle, and its log says which transport each connection goes through. Its Mac build is unchanged.
+     - `DriverMonitor` itself needs IOKit and a real driver, so it isn't unit-tested. The transport under it is.
+   - **Passed on the iPad on 2026-11-26:** FieldCheck connected through the driver, level 1 passed 18 of 18 against the 1.7.3 baseline, and the repeated whole read of track 4 worked 100 of 100 at about 17.5 MB/s. `session.implicit` passed but no longer tests what it says, since the transport opens the session: step 7 rewords it.
 6. **Writes through the driver, on the iPad.**
    - **The owner runs FieldCheck's write checks and conformance suite** through the driver. They back up and verify before they change anything, and they stop at the first failed check.
    - Then a whole tape is copied off and restored byte for byte, which is the project's first success criterion.

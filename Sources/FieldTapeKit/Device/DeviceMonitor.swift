@@ -6,26 +6,31 @@ extension FieldDevice {
     /// Connect and disconnect events for every OP-1 in MTP mode.
     ///
     /// Each iteration starts with a `.connected` event for every OP-1 already attached. Watching starts when
-    /// something iterates and stops when the last iterating task is cancelled. Several listeners share one
-    /// `ICDeviceBrowser`. The first use asks for ImageCaptureCore authorization on iOS.
+    /// something iterates and stops when the last iterating task is cancelled. Several listeners share one watch.
+    ///
+    /// On iOS and iPadOS, OP-1s are found only through FieldTapeDriver, FieldTapeKit's USB driver, which the app embeds
+    /// and the person turns on in Settings. It runs on iPads with an M-series chip. With no driver, or with it off,
+    /// nothing is found, and nothing says why. On macOS, OP-1s are found with ImageCaptureCore.
     ///
     /// An OP-1 that's found but can't be opened, such as when another app holds it, is a `.couldNotOpen` event
-    /// with `.deviceRefused` and ImageCaptureCore's error as `underlying`, and watching goes on.
+    /// with `.deviceRefused` and the system's error as `underlying`, and watching goes on.
     ///
-    /// - Throws: `FieldError` with `.notAuthorized` if the person denies access. The iOS simulator has no
-    ///   USB devices, so there it never yields anything.
+    /// - Throws: `FieldError` with `.notAuthorized` if the system denies access to connected devices. Neither
+    ///   FieldTapeDriver nor ImageCaptureCore on macOS asks for it today. The iOS simulator has no USB devices, so
+    ///   there it never yields anything.
     public static var connections: some AsyncSequence<ConnectionEvent, any Error> {
         ConnectionHub.stream { DeviceMonitor.shared.hub }
     }
 }
 
-/// Finds OP-1s with ImageCaptureCore and turns them into `FieldDevice`s. Carried over from the probe's
-/// device lifecycle, which worked on iPad and iPhone with firmware 1.7.3.
+/// Finds OP-1s and turns them into `FieldDevice`s: through FieldTapeDriver on iOS and iPadOS (`DriverMonitor`), and
+/// with ImageCaptureCore on macOS, as carried over from the probe's device lifecycle.
 @MainActor
 final class DeviceMonitor: NSObject {
     static let shared = DeviceMonitor()
 
     let hub = ConnectionHub()
+    private lazy var driver = DriverMonitor(hub: hub)
     private let log = Logger(subsystem: "com.jnjosh.FieldTapeKit", category: "connections")
     private lazy var browser: ICDeviceBrowser = {
         let browser = ICDeviceBrowser()
@@ -61,14 +66,18 @@ final class DeviceMonitor: NSObject {
         // The iOS 27.2 simulator's ICDeviceBrowser has no authorization method and crashes (PROBE-NOTES.md).
         log.info("The simulator has no USB devices")
         #elseif os(iOS)
-        guard isAuthorized else { return authorize() }
-        browser.start()
+        // FieldTapeDriver is the only transport on iOS and iPadOS (ADR 0004's change log, 2026-11-26), so there's no
+        // ImageCaptureCore browsing and no authorization to ask for. `authorize()` stays for when it's used again.
+        driver.start()
         #else
         browser.start()
         #endif
     }
 
     private func stop() {
+        #if os(iOS) && !targetEnvironment(simulator)
+        driver.stop()
+        #endif
         guard browser.isBrowsing else { return }
         browser.stop()
     }

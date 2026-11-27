@@ -4,7 +4,7 @@ Take tapes and album sides off a Teenage Engineering OP-1 Field over USB, and pu
 
 ## Overview
 
-FieldTapeKit reads and writes the files on an OP-1 Field in MTP mode, with no driver. It talks to the OP-1 through ImageCaptureCore's raw PTP passthrough, and gives an app three layers on one type, ``FieldDevice``:
+FieldTapeKit reads and writes the files on an OP-1 Field in MTP mode. On iPadOS it talks to the OP-1 through FieldTapeDriver, its own USB driver, which an app embeds, and on macOS through ImageCaptureCore's raw PTP passthrough. It gives an app three layers on one type, ``FieldDevice``:
 
 - **Tapes:** list the OP-1's tapes, copy one off into a `.reelarchive` file, move it off to free its slot, and restore it byte for byte.
 - **The album:** copy side A or B off as a WAV file, and tell whether a side was recorded over since.

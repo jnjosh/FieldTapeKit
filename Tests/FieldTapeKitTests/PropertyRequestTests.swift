@@ -100,6 +100,10 @@ import Testing
         }
     }
 
+    @Test func aSimulatedConnectionSaysSo() async {
+        #expect(FieldDevice.simulated().transport == .simulated)
+    }
+
     @Test func theDriverTransportAsksForThem() throws {
         #expect(try DriverTransport(connection: FakeDriver { _ in .init() }).sendsObjectPropertyRequests)
     }

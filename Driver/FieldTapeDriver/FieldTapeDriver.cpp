@@ -107,6 +107,29 @@ static kern_return_t findInterface(FieldTapeDriver_IVars * iv)
     return iv->interface != nullptr ? kIOReturnSuccess : kIOReturnNotFound;
 }
 
+// The USB product string, from UTF-16LE to UTF-8, into `name`, which holds `capacity` bytes. Empty if there's none.
+static void copyProductName(IOUSBHostDevice * device, uint8_t index, char * name, size_t capacity)
+{
+    memset(name, 0, capacity);
+    if (index == 0) return;
+    const IOUSBStringDescriptor * descriptor = device->CopyStringDescriptor(index);
+    if (descriptor == nullptr) return;
+    size_t out = 0;
+    for (size_t i = 2; i + 1 < descriptor->bLength; i += 2) {
+        uint16_t unit = (uint16_t)(((const uint8_t *)descriptor)[i] | (((const uint8_t *)descriptor)[i + 1] << 8));
+        uint8_t bytes[3];
+        size_t count;
+        if (unit < 0x80) { bytes[0] = (uint8_t)unit; count = 1; }
+        else if (unit < 0x800) { bytes[0] = (uint8_t)(0xC0 | (unit >> 6)); bytes[1] = (uint8_t)(0x80 | (unit & 0x3F)); count = 2; }
+        else if (unit >= 0xD800 && unit < 0xE000) { bytes[0] = '?'; count = 1; }   // surrogates aren't expected here
+        else { bytes[0] = (uint8_t)(0xE0 | (unit >> 12)); bytes[1] = (uint8_t)(0x80 | ((unit >> 6) & 0x3F)); bytes[2] = (uint8_t)(0x80 | (unit & 0x3F)); count = 3; }
+        if (out + count >= capacity) break;
+        memcpy(name + out, bytes, count);
+        out += count;
+    }
+    IOUSBHostFreeDescriptor(descriptor);
+}
+
 // Opens the device and its MTP interface, and copies the pipes. Sends nothing to the OP-1.
 static kern_return_t claim(FieldTapeDriver * driver, FieldTapeDriver_IVars * iv)
 {
@@ -114,6 +137,7 @@ static kern_return_t claim(FieldTapeDriver * driver, FieldTapeDriver_IVars * iv)
     if (deviceDescriptor != nullptr) {
         iv->info.idVendor = deviceDescriptor->idVendor;
         iv->info.idProduct = deviceDescriptor->idProduct;
+        copyProductName(iv->device, deviceDescriptor->iProduct, iv->info.productName, sizeof(iv->info.productName));
         IOUSBHostFreeDescriptor(deviceDescriptor);
     }
     kern_return_t ret = iv->device->Open(driver, 0, 0);

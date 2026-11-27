@@ -55,6 +55,14 @@ final class DriverTransport: MTPTransport, @unchecked Sendable {
     /// What the driver claimed.
     let info: FieldTapeDriverInfo
 
+    /// The device's USB identity, with its USB product string as its name.
+    var usb: USBIdentity {
+        let name = withUnsafeBytes(of: info.productName) { raw in
+            String(decoding: raw.prefix { $0 != 0 }, as: UTF8.self)
+        }
+        return USBIdentity(vendorID: Int(info.idVendor), productID: Int(info.idProduct), name: name.isEmpty ? nil : name)
+    }
+
     /// Checks that the driver speaks this interface version.
     init(connection: any DriverConnection) throws {
         let info: FieldTapeDriverInfo
@@ -222,12 +230,12 @@ enum DriverTransportError: Error, Equatable {
 final class IOKitDriverConnection: DriverConnection, @unchecked Sendable {
     private let connection: FieldTapeDriverConnection
 
-    /// Opens the driver's user client.
+    /// Opens the user client of the driver's service with this registry ID, from `DriverWatch`.
     ///
-    /// - Throws: `DriverConnectionError`, with kIOReturnNotFound if there's no driver service.
-    init() throws(DriverConnectionError) {
+    /// - Throws: `DriverConnectionError`, with kIOReturnNotFound if the service is gone.
+    init(registryID: UInt64) throws(DriverConnectionError) {
         var connection: FieldTapeDriverConnection = 0
-        let result = FieldTapeDriverOpen(&connection)
+        let result = FieldTapeDriverOpenService(registryID, &connection)
         guard result == 0 else { throw DriverConnectionError(code: result) }
         self.connection = connection
     }

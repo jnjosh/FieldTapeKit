@@ -12,3 +12,4 @@
 [ 703.09] Repeated read: 2 of 3: 4194304 bytes in 303s 384ms, the same bytes, from offset 17862196, 1,038ms a piece in the first 10, 1,263ms a piece in the last 10
 [1006.38] Repeated read: 3 of 3: 4194304 bytes in 303s 288ms, the same bytes, from offset 17862196, 1,037ms a piece in the first 10, 1,267ms a piece in the last 10
 [1006.38] Repeated read: 3 of 3 worked
+[1038.11] Disconnected
