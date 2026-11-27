@@ -1,8 +1,11 @@
 // Explore: a plain browser of a connected OP-1, built only on FieldTapeKit's public API, the way an app would use it.
 // It lists folders, shows each item's details, and copies a file, or a whole tape as a .reelarchive, to this device.
+// For the read stall, a file's page can also read it over and over, whole or in pieces, and after a failure close and
+// reopen the session. Those are FieldCheckKit's, and the pieces and reopening go past the public API.
 // It never changes the OP-1: ADR 0003 keeps FieldCheck's writes to its own scratch content, and the owner decided on
 // read-only (2026-11-14).
 
+import FieldCheckKit
 import FieldTapeKit
 import SwiftUI
 import System
@@ -192,6 +195,12 @@ struct ItemView: View {
     @State private var copying = false
     @State private var copy: URL?
     @State private var failure: String?
+    @State private var times = 20
+    @State private var pause = 0
+    @State private var method = RepeatedRead.Method.whole
+    @State private var repeated: RepeatedRead.Outcome?
+    @State private var recovery: StallRecovery.Outcome?
+    @State private var confirmingRecovery = false
 
     var body: some View {
         List {
@@ -204,7 +213,7 @@ struct ItemView: View {
                 Button(copying ? "Copying…" : "Copy to this device") {
                     Task { await copyOff() }
                 }
-                .disabled(copying)
+                .disabled(copying || log?.running != nil)
                 if let copy {
                     LabeledContent("Copied to", value: "Documents/explore/\(copy.lastPathComponent)")
                     ShareLink(item: copy)
@@ -215,8 +224,54 @@ struct ItemView: View {
             } footer: {
                 Text("Reads the file with one GetObject, saves it under a new name if one's taken, and checks the copy by SHA-256.")
             }
+            if let log {
+                Section {
+                    Picker("Read", selection: $method) {
+                        ForEach(RepeatedRead.Method.allCases, id: \.self) { Text($0.label).tag($0) }
+                    }
+                    Picker("Reads", selection: $times) {
+                        ForEach([1, 3, 5, 10, 20, 50], id: \.self) { Text($0 == 1 ? "Once" : "\($0) times").tag($0) }
+                    }
+                    Picker("Pause between reads", selection: $pause) {
+                        ForEach([0, 2, 10], id: \.self) { Text($0 == 0 ? "None" : "\($0) s").tag($0) }
+                    }
+                    Button(log.running == device.id ? "Reading…" : "Read repeatedly") {
+                        Task {
+                            repeated = nil
+                            recovery = nil
+                            repeated = await log.runRepeatedRead(of: item.path, times: times, pause: .seconds(pause),
+                                                                 method: method, on: device)
+                        }
+                    }
+                    .disabled(copying || log.running != nil)
+                    if let repeated {
+                        LabeledContent("Worked", value: "\(repeated.succeeded)")
+                        if let failure = repeated.failure {
+                            Text(failure).foregroundStyle(.red)
+                            Button("Close and reopen the session…") { confirmingRecovery = true }
+                                .disabled(log.running != nil)
+                        }
+                    }
+                    if let recovery {
+                        Text(recovery.summary).foregroundStyle(recovery.answered ? .green : .red)
+                    }
+                } header: {
+                    Text("Repeated read")
+                } footer: {
+                    Text("Only reads, and keeps nothing. Stops at the first read that fails. Validate's log has each read.")
+                }
+            }
         }
         .navigationTitle(item.name)
+        .confirmationDialog("Close and reopen the session?", isPresented: $confirmingRecovery, titleVisibility: .visible) {
+            Button("Close and reopen") {
+                Task { recovery = await log?.runStallRecovery(on: device) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Asks ImageCaptureCore to close its session with the OP-1 and open it again, then lists the root. It writes "
+                 + "nothing. The OP-1 may leave MTP mode, or need a restart.")
+        }
     }
 
     private func copyOff() async {

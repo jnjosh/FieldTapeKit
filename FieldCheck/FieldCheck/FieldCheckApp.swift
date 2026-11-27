@@ -6,7 +6,8 @@
 // scratch tape and deletes it. FieldCheck offers to delete content left by a run that didn't finish, and to put back an
 // album side left holding its tone, from level 2's copy, logging every MTP request.
 // It also runs FieldTapeKit's conformance suite, the checks the simulator passes too, and logs the results.
-// Explore (ExploreView.swift) browses the OP-1 through FieldTapeKit's public API, as an app would. It only reads.
+// Explore (ExploreView.swift) browses the OP-1 through FieldTapeKit's public API, as an app would. It only reads. A file's
+// page can also read it over and over, to see how often a read stalls.
 
 import FieldCheckKit
 import FieldTapeConformance
@@ -393,6 +394,34 @@ final class ConnectionLog {
         record("Conformance: \(results.count - failed) of \(results.count) without a failure")
     }
 
+    /// Reads one file over and over, only when a person asks, to see how often a read stalls. It keeps nothing, and
+    /// stops at the first read that fails.
+    func runRepeatedRead(of path: FilePath, times: Int, pause: Duration, method: RepeatedRead.Method,
+                         on device: FieldDevice) async -> RepeatedRead.Outcome? {
+        guard running == nil else { return nil }
+        running = device.id
+        defer { running = nil }
+        record("Repeated read: \(path), up to \(times) times, \(method.label), "
+            + "\(pause.formatted(.units(allowed: [.seconds], width: .narrow))) between reads")
+        let outcome = await RepeatedRead.run(path, times: times, pause: pause, method: method, on: device) { record("Repeated read: \($0)") }
+        logIfStopped(device)
+        record("Repeated read: \(outcome.succeeded) of \(times) worked\(outcome.failure == nil ? "" : ", then it stopped")")
+        return outcome
+    }
+
+    /// After a stall, closes ImageCaptureCore's session and opens it again, once a person confirms, to see whether that
+    /// brings the connection back without a replug.
+    func runStallRecovery(on device: FieldDevice) async -> StallRecovery.Outcome? {
+        guard running == nil else { return nil }
+        running = device.id
+        defer { running = nil }
+        record("Stall recovery: closing the session and opening it again")
+        let outcome = await StallRecovery.run(on: device)
+        logIfStopped(device)
+        record("Stall recovery: \(outcome.summary)")
+        return outcome
+    }
+
     /// FieldCheck's memory now, and its highest since launch, to see what each check costs.
     private func memory() -> String {
         guard let use = MemoryUse.now() else { return "Memory: unknown" }
@@ -527,6 +556,19 @@ final class ConnectionLog {
             try? handle.write(contentsOf: data)
         } else {
             try? data.write(to: fileURL)
+        }
+    }
+}
+
+extension RepeatedRead.Method {
+    var label: String {
+        switch self {
+        case .whole: "Whole file"
+        case .pieces16K: "First 4 MiB, 16,000-byte pieces"
+        case .pieces16KAtEnd: "Last 4 MiB, 16,000-byte pieces"
+        case .pieces64K: "First 4 MiB, 64 KiB pieces"
+        case .pieces256K: "First 4 MiB, 256 KiB pieces"
+        case .pieces1M: "First 4 MiB, 1 MiB pieces"
         }
     }
 }

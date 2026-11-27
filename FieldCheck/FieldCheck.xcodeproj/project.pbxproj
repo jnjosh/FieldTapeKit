@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -15,7 +15,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		40FE766552186C294B0AD807 /* FieldCheck.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FieldCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		40FE766552186C294B0AD807 /* FieldCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FieldCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		73874BF9378C59223B6E937F /* FieldTapeKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FieldTapeKit; path = ..; sourceTree = SOURCE_ROOT; };
 		B31FE80819780667FCC473FC /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
 		B3FB15055FF91A688746BA5C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -105,7 +105,6 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					CA2D6C61BE57D1FF5740DBDE = {
-						DevelopmentTeam = Q285243259;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -123,7 +122,6 @@
 			packageReferences = (
 				CC1AD66A6EBB38C00594172B /* XCLocalSwiftPackageReference ".." */,
 			);
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -210,6 +208,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = Q285243259;
 				INFOPLIST_FILE = FieldCheck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -230,6 +229,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = Q285243259;
 				INFOPLIST_FILE = FieldCheck/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
