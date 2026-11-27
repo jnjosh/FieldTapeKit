@@ -51,6 +51,29 @@ From the driver transport plan, 2026-11-26 (`docs/plans/driver-transport.md`, de
 
 Left out on 2026-11-26 by ADR 0004's change log: those devices can't load the driver, and ImageCaptureCore isn't used on iOS any more. Bringing them back means using `ImageCaptureTransport` again there, with its stall, or a fix to the stall from Teenage Engineering or Apple.
 
+**Another app does it (2026-11-27).** Reel, by 24bit Studio, on the App Store, sells a Teenage Engineering expansion as an in-app purchase. It reads from and writes to these devices on the iPhone with no driver (its page, `https://www.reelaudio.app/expansion`):
+- **How it connects:** over MTP in file transfer mode, behind the camera permission. The page says that's the only way an app can reach the device's files. That's ImageCaptureCore, as in FieldTapeKit's `DeviceMonitor`, though the page doesn't name it.
+- **What it does on the OP-1 Field:** imports and exports tapes, trimmed to the tape's length. It also imports mixdowns, and backs up and restores drum kits. The page says nothing on the device changes unless the person sends something.
+- **What the page doesn't say:** anything on speed, large files, stalls, retries, firmware or iOS versions, or checking what it wrote. The FAQ's "Show more questions" wasn't read.
+- **It's slow,** by the owner's reading of what they say. One guess is that it reads in small GetPartialObjects, which avoided the stall for us (read-stall-investigation.md, steps 3 and 5). But each piece costs about 54 ms, plus 55 ms for each MB before it in the file. So pieces of 16,000 bytes would take about 15 minutes for a 22 MB track, and about 7½ hours for a full 6-minute track of 127 MB. Pieces of 64 KiB and larger stalled on the Mac. If Reel copies long tapes in minutes, it more likely reads whole files and retries or reconnects after a stall, or uses something we didn't try: ImageCaptureCore's own file download (H8). Its catalog never listed the OP-1's files for us.
+- **What would tell:** how long Reel takes to import a tape of known length. Small pieces would take about 15 minutes for a 2-minute track. Whole reads would take seconds, with occasional long waits.
+
+So an ImageCaptureCore route ships on the iPhone. That's a reason to reconsider these devices, if a way of reading there is reliable and fast enough. Reel also writes, so what would still set FieldTapeKit apart is the checks: read-back by SHA-256, tracks before `tape.json`, and nothing deleted without a verified copy.
+
+### Other Teenage Engineering devices
+
+Seen on 2026-11-27, from Reel's expansion (above). It supports the OP-XY, TP-7 and TX-6 over the same MTP, as well as the OP-1 Field. Its page lists these features:
+- **OP-XY:** project backup and restore, sample import and export, and deleting samples.
+- **TP-7:** take import and export, and renaming on the device.
+
+FieldTapeKit knows only the OP-1 Field on 1.7.3, so each device would need its own probing:
+- its folder rules,
+- which standard MTP operations it accepts,
+- whether reads stall or slow down further into a file, as on the OP-1,
+- and its own expectations and baselines (ADR 0003).
+
+Renaming on the device would need SetObjectPropValue, which isn't among safety rule 7's operations (ADR 0002).
+
 ### Writing album sides on the OP-1
 
 Turned off on 2026-11-16, decided by the owner (ADR 0002's change log). `restoreSide` is built and tested in the simulator, and the 1.7.3 profile turns it off. What's known (PROBE-NOTES.md, 2026-11-16):
@@ -58,3 +81,30 @@ Turned off on 2026-11-16, decided by the owner (ADR 0002's change log). `restore
 - Writing a side again, once it was written over MTP in an earlier connection, hangs the OP-1 at SendObjectInfo until it's restarted, at any length (`album.write-again`). A side recorded on the OP-1 can be written over.
 - Still to find out: whether a side can be written twice in one connection, and whether anything over MTP, such as the side's ObjectInfo, tells an MTP-written side from a recorded one. Either could let `restoreSide` refuse only the sides that hang.
 - **Reopened by the iPad finding:** every side write that hung was on the iPad Pro, from the evening of 2026-11-15 on, and the iPad has since stalled on tapes and readmes too, while the iPhone runs cleanly. So `album.write-again` may be the iPad's stall, not the OP-1's. Retesting side writes from the iPhone would tell, if the owner wants it. Album writing stays off until then.
+
+## Development tooling
+
+### A faster test loop for device experiments
+
+Proposed on 2026-11-27, for when FieldTapeKit goes back to ImageCaptureCore, for the iPhone and the iPads without M-series. Each stall experiment so far has cost the owner a rebuild, an install, a reconnect and a log copied from Downloads. The aim is to leave the owner only one job: leaving MTP mode and entering it again after a stall. The options, fastest first:
+
+1. **A Mac command-line tool for ImageCaptureCore experiments, which the agent can run itself.**
+   - **Why the Mac works for this:** the Mac stalled like the iPad did, and the 16 KiB rule held on both. Its system log is the only place a stall has been seen from below (read-stall-investigation.md).
+   - **How:** a small tool on `ImageCaptureTransport`, compiled with `xcrun swiftc` like `research/tools/`.
+   - **The loop:** with the OP-1 on the Mac in MTP mode, the agent changes code, rebuilds, runs a trial and reads `log show` for `ptpcamerad`.
+   - **The limit:** the Mac isn't iOS. Each answer gets one confirming run on the iPad.
+   - **A first question:** H8. Does ImageCaptureCore's own catalog ever list the OP-1's files, and can its own download read them without a stall?
+2. **Experiments as data in FieldCheck.**
+   - A recipe gives the operation, piece size, pauses, repeat count and file. It comes in launch arguments, or as a JSON file copied into the app's container with `devicectl device copy to`.
+   - Changing a number then needs no rebuild or reinstall.
+3. **The agent installs, launches and collects logs on the iPad.**
+   - The tools: `xcodebuild`, then `devicectl device install app`, `devicectl device process launch --console` and `devicectl device copy from`.
+   - **This needs a change to the working agreement first:** CLAUDE.md says the human runs device builds. The change would have to give its scope, such as only FieldCheck, only read-only experiments, and only scratch-tape writes the owner asked for. The owner hasn't decided.
+4. **Trials that carry on by themselves.**
+   - FieldCheck runs a queue of trials and logs each stall with where it happened. Then it waits for the OP-1 to come back and resumes, with nothing to tap.
+   - Worth testing alongside: whether a USB-level reset through the driver recovers a stalled OP-1 with no human, such as clearing the stalled endpoint or resetting the port. Reopening the session didn't (H11).
+   - **Ruled out:**
+     - Power-cycling the port with a switchable hub, because unplugging leaves MTP mode.
+     - Switching modes over MIDI, a non-goal.
+
+**Agreed with the owner (2026-11-27):** start with option 1. It still needs its own plan before it's built.
