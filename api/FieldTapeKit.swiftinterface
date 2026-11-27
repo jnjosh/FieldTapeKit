@@ -219,6 +219,8 @@ extension FieldTapeKit::FieldDevice {
   public static var connections: some _Concurrency::AsyncSequence<FieldTapeKit::FieldDevice.FieldTapeKit::ConnectionEvent, any Swift::Error> {
     get
   }
+  public static func connections(through route: FieldTapeKit::FieldDevice.FieldTapeKit::Route) -> some _Concurrency::AsyncSequence<FieldTapeKit::FieldDevice.FieldTapeKit::ConnectionEvent, any Swift::Error>
+  
 }
 @_hasMissingDesignatedInitializers public actor FieldDevice : Swift::Identifiable {
   public struct ID : Swift::Hashable, Swift::Sendable {
@@ -261,6 +263,26 @@ public struct FieldStorage : Swift::Sendable, Swift::Hashable {
   public static func == (a: FieldTapeKit::FieldStorage, b: FieldTapeKit::FieldStorage) -> Swift::Bool
   public func hash(into hasher: inout Swift::Hasher)
   public var hashValue: Swift::Int {
+    get
+  }
+}
+extension FieldTapeKit::FieldDevice {
+  public struct Route : Swift::Sendable, Swift::Hashable, Swift::CustomStringConvertible {
+    public static let fieldTapeDriver: FieldTapeKit::FieldDevice.FieldTapeKit::Route
+    public static let imageCaptureCore: FieldTapeKit::FieldDevice.FieldTapeKit::Route
+    public static var platform: FieldTapeKit::FieldDevice.FieldTapeKit::Route {
+      get
+    }
+    public var description: Swift::String {
+      get
+    }
+    public static func == (a: FieldTapeKit::FieldDevice.FieldTapeKit::Route, b: FieldTapeKit::FieldDevice.FieldTapeKit::Route) -> Swift::Bool
+    public func hash(into hasher: inout Swift::Hasher)
+    public var hashValue: Swift::Int {
+      get
+    }
+  }
+  nonisolated public var route: FieldTapeKit::FieldDevice.FieldTapeKit::Route {
     get
   }
 }

@@ -8,7 +8,7 @@ On iOS and iPadOS, ``FieldDevice/connections`` finds the OP-1 only through Field
 
 Swift Package Manager can't build a DriverKit extension, so your app's Xcode project builds the driver from its source, and your app embeds it. On macOS, FieldTapeKit uses ImageCaptureCore, and the driver isn't needed.
 
-> Important: The driver runs only on iPads with an M-series chip. An iPhone, or an iPad without one, can't load drivers, so ``FieldDevice/connections`` finds no OP-1 there, and nothing says why.
+> Important: The driver runs only on iPads with an M-series chip. An iPhone, or an iPad without one, can't load drivers, so ``FieldDevice/connections`` finds no OP-1 there, and nothing says why. To reach the OP-1 there, choose ImageCaptureCore, as <doc:ChoosingARoute> shows.
 
 ### Add the driver's target
 

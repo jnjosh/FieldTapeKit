@@ -5,6 +5,9 @@
 ### Finding an OP-1
 
 - ``connections``
+- ``connections(through:)``
+- ``Route``
+- ``route``
 - ``ConnectionEvent``
 - ``info``
 - ``isConnected``

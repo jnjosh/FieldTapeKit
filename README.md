@@ -2,7 +2,7 @@
 
 Take tapes and album sides off a Teenage Engineering OP-1 Field over USB, and put them back, from an iOS, iPadOS or macOS app, with no driver.
 
-**Latest release:** `1.0.0-beta.2`, 2026-11-26. See the [CHANGELOG](CHANGELOG.md).
+**Latest release:** `1.0.0-beta.3`, 2026-11-27. See the [CHANGELOG](CHANGELOG.md).
 
 FieldTapeKit talks to an OP-1 Field in MTP mode, through its own USB driver on iPadOS and through ImageCaptureCore on macOS, and gives an app three layers on one `FieldDevice`:
 

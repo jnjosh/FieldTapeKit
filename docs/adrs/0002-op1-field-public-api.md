@@ -816,3 +816,14 @@ These are possible later features, deliberately left out for now:
   - **It's sent once a connection,** as transaction 0, by the driver transport only. A session that's already open (0x201E), as when the driver kept the OP-1 while the app relaunched, is used as it is.
   - **No CloseSession.** The prototype never sent it, and the OP-1 left MTP mode cleanly anyway (PROBE-NOTES.md, 2026-11-26).
   - **The OP-1 lists it** among its operations, so `device.operations` still passes. It changes no data on the OP-1 and no public API.
+- **2026-11-27, choosing a route, decided by the owner for `1.0.0-beta.3`:** apps can choose how FieldTapeKit reaches the OP-1. It's for the iPhone and iPads without M-series, and as a fallback when the person can't turn the driver on.
+  - **The API, all additions:**
+    - `FieldDevice.Route`, with `.fieldTapeDriver`, `.imageCaptureCore` and `.platform`.
+    - `FieldDevice.connections(through:)`.
+    - `FieldDevice.route`, saying which route a connection came through.
+    - `connections` is the same as `connections(through: .platform)`, and every listener to a route shares one watch.
+  - **`Route` is a struct with static values, not an enum,** so more routes can be added without a source break, such as an automatic one that falls back to ImageCaptureCore where the driver can't run. FieldTapeKit isn't built with library evolution, so a public enum would be closed to apps.
+  - **Left package-only:** the read pattern, `ReadPattern`, and the simulated route. Each can be made public later as an addition (docs/FUTURE.md).
+  - **Safety:** no rule changes. ImageCaptureCore on iOS keeps its stall, which ends as `disconnected` with nothing more sent, as safety rule 6 says. The DocC article *Choosing a Route* says so, and that the app needs `NSCameraUsageDescription`.
+  - **Checked:** with the simulated route and fake drivers, in tests. Through ImageCaptureCore, on the iPad with the driver turned off and on the Mac (2026-11-27). Not yet on an iPhone.
+

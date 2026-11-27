@@ -31,12 +31,10 @@ public struct ConnectionChoice: Sendable {
     }
 
     /// The route's name: FieldTapeDriver, ImageCaptureCore or the simulated OP-1.
-    public var routeName: String { route.name }
+    public var routeName: String { route.description }
 
     /// Whether it goes through FieldTapeDriver, which the person turns on in Settings.
-    public var isDriver: Bool {
-        if case .fieldTapeDriver = route { true } else { false }
-    }
+    public var isDriver: Bool { route == .fieldTapeDriver }
 
     /// What `-PropertyRequests` asked for, for the log, or nil if it wasn't given.
     public var readPatternDescription: String? {
@@ -44,7 +42,6 @@ public struct ConnectionChoice: Sendable {
     }
 
     /// The connect and disconnect events through this route. Each call makes its own, so call it once.
-    @MainActor
     public func connections() -> AsyncThrowingStream<FieldDevice.ConnectionEvent, any Error> {
         FieldDevice.connections(through: route, readPattern: readPattern)
     }

@@ -93,6 +93,7 @@ import FieldTapeDriverInterface
         let device = try #require(connected(try await next(&events)))
         #expect(device.info.serialNumber == "DRIVEN")
         #expect(device.transport == .fieldTapeDriver)
+        #expect(device.route == .fieldTapeDriver)
         #expect(device.usb == .op1)
         #expect(device.driverConnection?.openSessionResponse == 0x2001)
         #expect(await device.session.readPattern == .propertyRequestsFirst)

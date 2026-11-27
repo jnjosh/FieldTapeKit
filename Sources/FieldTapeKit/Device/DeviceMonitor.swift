@@ -2,14 +2,16 @@ import Foundation
 import os
 
 extension FieldDevice {
-    /// Connect and disconnect events for every OP-1 in MTP mode.
+    /// Connect and disconnect events for every OP-1 in MTP mode, through this platform's own route,
+    /// ``Route/platform``.
     ///
     /// Each iteration starts with a `.connected` event for every OP-1 already attached. Watching starts when
     /// something iterates and stops when the last iterating task is cancelled. Several listeners share one watch.
     ///
     /// On iOS and iPadOS, OP-1s are found only through FieldTapeDriver, FieldTapeKit's USB driver, which the app embeds
     /// and the person turns on in Settings. It runs on iPads with an M-series chip. With no driver, or with it off,
-    /// nothing is found, and nothing says why. On macOS, OP-1s are found with ImageCaptureCore.
+    /// nothing is found, and nothing says why. On macOS, OP-1s are found with ImageCaptureCore. To use another route,
+    /// such as ImageCaptureCore on an iPhone, use ``connections(through:)``.
     ///
     /// An OP-1 that's found but can't be opened, such as when another app holds it, is a `.couldNotOpen` event
     /// with `.deviceRefused` and the system's error as `underlying`, and watching goes on.
@@ -20,63 +22,29 @@ extension FieldDevice {
     /// - Throws: `FieldError` with `.notAuthorized` if the system denies access to connected devices. Neither
     ///   FieldTapeDriver nor ImageCaptureCore on macOS asks for it today.
     public static var connections: some AsyncSequence<ConnectionEvent, any Error> {
-        ConnectionHub.stream { DeviceMonitor.shared.hub }
+        stream(through: .platform, readPattern: nil)
     }
 
-    /// A way to reach OP-1s, for FieldCheck to choose one (docs/plans/mtp-routes.md, step 6).
-    package enum Route: Sendable {
-        /// FieldTapeDriver, the default on iOS and iPadOS. It finds nothing unless the app embeds the driver.
-        case fieldTapeDriver
-        /// ImageCaptureCore, the default on macOS. On iOS it asks for camera access first.
-        case imageCaptureCore
-        /// One simulated 1.7.3 OP-1 with these contents added, as ``simulated(_:)`` makes it. The default in the iOS
-        /// simulator, with none.
-        case simulated(SimulatedContents)
-
-        /// The route `connections` uses on this platform.
-        package static var platform: Route {
-            #if targetEnvironment(simulator)
-            .simulated(SimulatedContents())
-            #elseif os(iOS)
-            .fieldTapeDriver
-            #else
-            .imageCaptureCore
-            #endif
-        }
-
-        /// Its name, for a log.
-        package var name: String {
-            switch self {
-            case .fieldTapeDriver: TransportKind.fieldTapeDriver.rawValue
-            case .imageCaptureCore: TransportKind.imageCaptureCore.rawValue
-            case .simulated: TransportKind.simulated.rawValue
-            }
-        }
-
-        @MainActor
-        fileprivate func make() -> any MTPRoute {
-            switch self {
-            case .fieldTapeDriver:
-                return DriverRoute()
-            case .imageCaptureCore:
-                return ImageCaptureRoute()
-            case .simulated(let contents):
-                let route = SimulatedRoute()
-                let device = SimulatedMTPDevice(contents: SimulatedNode.merge(contents.nodes, into: SimulatedNode.layout173,
-                                                                              path: []))
-                Task { await route.plugIn(device) }
-                return route
-            }
-        }
+    /// Connect and disconnect events for every OP-1 in MTP mode that `route` finds.
+    ///
+    /// It works as ``connections`` does, through the route given. Every listener to the same route shares one watch,
+    /// so ``connections`` and `connections(through: .platform)` are the same.
+    ///
+    /// Only one route can hold an OP-1 at a time. On an iPad, while FieldTapeDriver is turned on in Settings, it claims
+    /// the OP-1, and ImageCaptureCore doesn't see it. <doc:ChoosingARoute> says when to choose which.
+    ///
+    /// - Parameter route: The way to reach OP-1s, such as ``Route/imageCaptureCore`` on an iPhone.
+    /// - Returns: The events, as ``connections`` gives them.
+    public static func connections(through route: Route) -> some AsyncSequence<ConnectionEvent, any Error> {
+        stream(through: route, readPattern: nil)
     }
 
-    /// Connect and disconnect events through `route`, as `connections` gives them through the platform's own. Each call
-    /// makes its own route and monitor. `readPattern` overrides each transport's default. Package-only: it's for
-    /// FieldCheck, to compare routes and read patterns (docs/plans/mtp-routes.md, decision 3).
-    @MainActor
-    package static func connections(through route: Route, readPattern: ReadPattern? = nil)
+    /// Connect and disconnect events through `route`, with `readPattern` overriding each transport's own, or a
+    /// simulated route's own contents. Package-only: it's for FieldCheck, to compare routes and read patterns
+    /// (docs/plans/mtp-routes.md, decision 3). Each such call gets its own watch.
+    package static func connections(through route: Route, readPattern: ReadPattern?)
         -> AsyncThrowingStream<ConnectionEvent, any Error> {
-        DeviceMonitor(route: route.make(), readPattern: readPattern).connections
+        stream(through: route, readPattern: readPattern)
     }
 
     /// Connect and disconnect events for the OP-1s `route` finds. Each call makes its own monitor, so give each route
@@ -85,6 +53,35 @@ extension FieldDevice {
     static func connections(through route: any MTPRoute, readPattern: ReadPattern? = nil)
         -> AsyncThrowingStream<ConnectionEvent, any Error> {
         DeviceMonitor(route: route, readPattern: readPattern).connections
+    }
+
+    private static func stream(through route: Route, readPattern: ReadPattern?)
+        -> AsyncThrowingStream<ConnectionEvent, any Error> {
+        guard route.contents != nil || readPattern != nil else {
+            return ConnectionHub.stream { DeviceMonitor.shared(for: route).hub }
+        }
+        let own = OwnMonitor(route: route, readPattern: readPattern)
+        return ConnectionHub.stream { own.hub }
+    }
+}
+
+/// A monitor made the first time it's asked for, for a stream with a route or read pattern of its own.
+@MainActor
+private final class OwnMonitor {
+    private let route: FieldDevice.Route
+    private let readPattern: ReadPattern?
+    private var monitor: DeviceMonitor?
+
+    nonisolated init(route: FieldDevice.Route, readPattern: ReadPattern?) {
+        self.route = route
+        self.readPattern = readPattern
+    }
+
+    var hub: ConnectionHub {
+        if let monitor { return monitor.hub }
+        let made = DeviceMonitor(route: route.make(), readPattern: readPattern)
+        monitor = made
+        return made.hub
     }
 }
 
@@ -99,9 +96,16 @@ extension FieldDevice {
 /// Watching starts with the first listener and stops with the last, through the hub.
 @MainActor
 final class DeviceMonitor {
-    /// The platform's own route, for `FieldDevice.connections`: FieldTapeDriver on iOS and iPadOS, ImageCaptureCore on
-    /// macOS, and a simulated OP-1 in the iOS simulator.
-    static let shared = DeviceMonitor(route: FieldDevice.Route.platform.make())
+    /// One monitor for each kind of route, shared by every listener to it, so a route never watches twice.
+    private static var shared: [FieldDevice.Route.Kind: DeviceMonitor] = [:]
+
+    /// The shared monitor for `route`'s kind, made the first time it's asked for.
+    static func shared(for route: FieldDevice.Route) -> DeviceMonitor {
+        if let monitor = shared[route.kind] { return monitor }
+        let monitor = DeviceMonitor(route: route.make())
+        shared[route.kind] = monitor
+        return monitor
+    }
 
     let hub = ConnectionHub()
     private let route: any MTPRoute

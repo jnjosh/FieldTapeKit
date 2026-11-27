@@ -4,9 +4,31 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+## [1.0.0-beta.3] - 2026-11-27
+
+An app can choose how FieldTapeKit reaches the OP-1: through FieldTapeDriver, or through ImageCaptureCore where the driver can't run, such as on an iPhone. Underneath, each way is now a route behind one monitor, and the public API is checked on every change.
+
+### Added
+
+- **`FieldDevice.Route` and `FieldDevice.connections(through:)`,** to choose the route: `.fieldTapeDriver`, `.imageCaptureCore`, or `.platform`, each platform's own. `connections` is the same as `connections(through: .platform)`, and every listener to a route shares one watch. `Route` is a struct with static values rather than an enum, so later routes won't break an exhaustive `switch`.
+- **`FieldDevice.route`,** the route a connection came through, for warnings and support logs.
+- **A DocC article, *Choosing a Route*:**
+  - when to choose ImageCaptureCore on iOS, and that the app decides, since FieldTapeKit can't tell whether the driver is off or missing;
+  - that ImageCaptureCore on iOS needs `NSCameraUsageDescription`, and sees the OP-1 only while the driver is turned off;
+  - that it can stall on large reads.
+- **An upgrade skill for each release,** in `skills/`. `skills/upgrade-to-1.0.0-beta.3/` moves an app up from beta.2.
+
 ### Changed
 
 - **In the iOS simulator, `FieldDevice.connections` yields a simulated OP-1,** a 1.7.3 OP-1 with no tapes, as `FieldDevice.simulated()` makes it. It connects when watching starts, and never disconnects. Before, it yielded nothing there. Nothing changes on a device or on the Mac.
+- **`ConnectionEvent.couldNotOpen`'s documentation** covers every route. Through FieldTapeDriver, its underlying error is IOKit's or the driver's.
+
+### Known Limits
+
+- **ImageCaptureCore on iOS hasn't been checked on an iPhone** since it became a route. On an iPad, with the driver turned off, level 1 passed through it, and its known stall on large reads is unchanged.
+- **Embedding the driver is checked only in FieldCheck,** which uses FieldTapeKit by local path. An app that adds FieldTapeKit as a package dependency points the driver's header search path into Xcode's package checkout, which hasn't been tried yet.
+- **Development builds only** for the driver. TestFlight and the App Store need Apple to grant the USB entitlement for the OP-1's vendor ID.
+- **Album writing is off on firmware 1.7.3.**
 
 
 ## [1.0.0-beta.2] - 2026-11-26
@@ -129,7 +151,8 @@ The first release: reading the OP-1, writing and deleting its files safely, and 
 - **A simulated OP-1** for tests and previews: `FieldDevice.simulated(_:)`.
 - **`FieldError`,** one error type with a code, and `changed` listing what was already written or deleted.
 
-[Unreleased]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.3...HEAD
+[1.0.0-beta.3]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.2...1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.1...1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-alpha.3...1.0.0-beta.1
 [1.0.0-alpha.3]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-alpha.2...1.0.0-alpha.3

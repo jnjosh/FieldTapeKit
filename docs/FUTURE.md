@@ -60,10 +60,10 @@ Left out on 2026-11-26 by ADR 0004's change log: those devices can't load the dr
 
 So an ImageCaptureCore route ships on the iPhone. That's a reason to reconsider these devices, if a way of reading there is reliable and fast enough.
 
-**Now testable without code changes (2026-11-27).** `ImageCaptureRoute` is built for iOS again, and FieldCheck chooses it with `-Route imageCaptureCore` (docs/plans/mtp-routes.md, step 6). On the iPad with the driver turned off, level 1 passed through it the same day. What's left:
+**Now testable without code changes (2026-11-27).** `ImageCaptureRoute` is built for iOS again, and FieldCheck chooses it with `-Route imageCaptureCore` (docs/plans/mtp-routes.md, step 6). From `1.0.0-beta.3`, apps can choose it too, with `FieldDevice.connections(through: .imageCaptureCore)` (ADR 0002's change log). On the iPad with the driver turned off, level 1 passed through it the same day. What's left:
 - **Runs through it at the scale the driver had:** whole reads of a large track, many times, with and without `-PropertyRequests YES`.
 - **The same on an iPhone,** which can't load the driver.
-- **A decision** on whether `FieldDevice.connections` uses it on those devices.
+- **A decision** on whether `FieldDevice.connections` uses it on those devices by itself, such as with an automatic route that falls back to it where the driver can't run. `Route` is a struct, so one can be added without a break.
 
 The faster test loop below would cut the cost of those runs. Reel also writes, so what would still set FieldTapeKit apart is the checks: read-back by SHA-256, tracks before `tape.json`, and nothing deleted without a verified copy.
 
