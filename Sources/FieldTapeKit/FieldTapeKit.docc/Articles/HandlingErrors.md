@@ -81,7 +81,7 @@ FieldTapeKit never retries a write, so the app decides what happens next: try ag
 
 ### An OP-1 that can't be opened
 
-When ImageCaptureCore finds an OP-1 but can't open it, ``FieldDevice/connections`` yields ``FieldDevice/ConnectionEvent/couldNotOpen(_:)`` instead of throwing, and goes on watching. Its error is ``FieldError/Code/deviceRefused``, with ImageCaptureCore's error in ``FieldError/underlying``.
+When an OP-1 is found but can't be opened, ``FieldDevice/connections`` yields ``FieldDevice/ConnectionEvent/couldNotOpen(_:)`` instead of throwing, and goes on watching. Its error is usually ``FieldError/Code/deviceRefused``, with the system's error in ``FieldError/underlying``: ImageCaptureCore's on macOS, and IOKit's or FieldTapeDriver's on iOS and iPadOS. An OP-1 that stops answering before its device info is read is ``FieldError/Code/disconnected``.
 
 If the OP-1 says MTP is connected but nothing appears at all, restart the OP-1. On a Mac, quit FieldKit first: it takes the OP-1 for itself.
 

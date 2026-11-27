@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day. Step 5 passed on the Mac the same day. Step 6 passed on the iPad the same day, through both routes.
+**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day. Step 5 passed on the Mac the same day. Step 6 passed on the iPad the same day, through both routes, and step 7 was written the same day. **Every step is done.**
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -190,6 +190,14 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
    - `couldNotOpen`'s documentation, written for any route.
    - STATUS.md.
    - FUTURE.md: a public simulated route, and the iPhone entry pointing to the new route choice.
+
+   - **Written on 2026-11-27.**
+     - ADR 0001 has a change log now, with its first entry, and ADR 0004's change log has one more.
+     - `ConnectionEvent.couldNotOpen`'s documentation, *Handling Errors* and `ConnectionHub`'s comment are written for any route.
+     - The CHANGELOG's Unreleased section has the iOS simulator's simulated OP-1, from step 6. Nothing else public changed.
+     - FUTURE.md: the iPhone entry says ImageCaptureCore is now testable on iOS, and two new entries cover a public simulated route and level 1's driver checks through ImageCaptureCore.
+     - STATUS.md.
+     - The documentation builds, the API check shows no change, and the tests pass.
 
 ## Risks
 

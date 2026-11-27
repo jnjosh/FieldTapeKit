@@ -17,8 +17,8 @@ public actor FieldDevice: Identifiable {
         case connected(FieldDevice)
         /// The OP-1 with this ID was unplugged or left MTP mode. Calls on it throw `disconnected`.
         case disconnected(FieldDevice.ID)
-        /// An OP-1 was found, but ImageCaptureCore couldn't open a session with it, or its device info couldn't be
-        /// read, such as when another app holds it. Watching goes on, and it can be connected again.
+        /// An OP-1 was found but couldn't be opened, such as when another app holds it: the system couldn't open its
+        /// session or its driver, or its device info couldn't be read. Watching goes on, and it can be connected again.
         case couldNotOpen(FieldError)
     }
 

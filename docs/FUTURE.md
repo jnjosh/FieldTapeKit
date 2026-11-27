@@ -58,7 +58,25 @@ Left out on 2026-11-26 by ADR 0004's change log: those devices can't load the dr
 - **It's slow,** by the owner's reading of what they say. One guess is that it reads in small GetPartialObjects, which avoided the stall for us (read-stall-investigation.md, steps 3 and 5). But each piece costs about 54 ms, plus 55 ms for each MB before it in the file. So pieces of 16,000 bytes would take about 15 minutes for a 22 MB track, and about 7½ hours for a full 6-minute track of 127 MB. Pieces of 64 KiB and larger stalled on the Mac. If Reel copies long tapes in minutes, it more likely reads whole files and retries or reconnects after a stall, or uses something we didn't try: ImageCaptureCore's own file download (H8). Its catalog never listed the OP-1's files for us.
 - **What would tell:** how long Reel takes to import a tape of known length. Small pieces would take about 15 minutes for a 2-minute track. Whole reads would take seconds, with occasional long waits.
 
-So an ImageCaptureCore route ships on the iPhone. That's a reason to reconsider these devices, if a way of reading there is reliable and fast enough. Reel also writes, so what would still set FieldTapeKit apart is the checks: read-back by SHA-256, tracks before `tape.json`, and nothing deleted without a verified copy.
+So an ImageCaptureCore route ships on the iPhone. That's a reason to reconsider these devices, if a way of reading there is reliable and fast enough.
+
+**Now testable without code changes (2026-11-27).** `ImageCaptureRoute` is built for iOS again, and FieldCheck chooses it with `-Route imageCaptureCore` (docs/plans/mtp-routes.md, step 6). On the iPad with the driver turned off, level 1 passed through it the same day. What's left:
+- **Runs through it at the scale the driver had:** whole reads of a large track, many times, with and without `-PropertyRequests YES`.
+- **The same on an iPhone,** which can't load the driver.
+- **A decision** on whether `FieldDevice.connections` uses it on those devices.
+
+The faster test loop below would cut the cost of those runs. Reel also writes, so what would still set FieldTapeKit apart is the checks: read-back by SHA-256, tracks before `tape.json`, and nothing deleted without a verified copy.
+
+### A simulated OP-1 that connects and disconnects, for apps
+
+From the MTP routes plan, 2026-11-27 (docs/plans/mtp-routes.md, decision 7). `SimulatedRoute` plugs in, unplugs and reconnects simulated OP-1s through the same path as real hardware, and `FieldDevice.connections(through:)` takes one. Both are internal or `package` today. An app would want them to test its own handling of a reconnect, an unplug mid-copy, or an OP-1 that can't be opened, and for SwiftUI previews of those states. It needs:
+- a decision on the public API, such as a public `SimulatedRoute` with `plugIn`, `unplug` and `failToOpen`, taking `SimulatedContents`;
+- `scripts/check-api.sh --update`, with the owner's yes;
+- an ADR 0002 change-log entry.
+
+### Level 1's driver checks through ImageCaptureCore
+
+From the MTP routes plan's step 6, 2026-11-27. `read.property-requests` and `read.no-stall` run only through FieldTapeDriver. With `-Route imageCaptureCore -PropertyRequests YES`, running them would show whether the property requests help ImageCaptureCore too, and how often its whole reads stall. Changing which connections they run on changes ADR 0003's checks, and a stall through ImageCaptureCore would make level 1 fail there. It needs the owner's decision.
 
 ### Other Teenage Engineering devices
 

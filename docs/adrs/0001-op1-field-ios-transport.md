@@ -67,3 +67,13 @@ A single-file SwiftUI app that:
 4. Success criteria: object handles for tapes/albums are listed, and at least one file downloads intact.
 
 Run it on iPad first, then iPhone.
+
+## Change Log
+
+ADR 0001 predates the template, so this section was added on 2026-11-27 and has no earlier entries. What changed before then is in ADR 0002's and ADR 0004's change logs.
+
+- **2026-11-27, ImageCaptureCore as one route of several** (`docs/plans/mtp-routes.md`, steps 5 and 6):
+  - The raw PTP passthrough is unchanged, and still the transport on macOS.
+  - Its device lifecycle is now `ImageCaptureRoute`, one `MTPRoute` beside FieldTapeDriver's and the simulated OP-1's, behind a fixed public API.
+  - On iOS and iPadOS it's built again, not the default. FieldCheck can choose it with `-Route imageCaptureCore`, and it asks for camera access when it starts.
+  - On an iPad with FieldTapeDriver installed and turned off, it saw the OP-1, and level 1 passed 18 with the driver's 3 checks not run (2026-11-27). So the two routes can be compared on one iPad.

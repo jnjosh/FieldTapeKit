@@ -1,7 +1,7 @@
 import Foundation
 
-/// Keeps the connected devices and the listeners to `FieldDevice.connections`, apart from ImageCaptureCore,
-/// so that its rules can be tested: a new listener first hears about every device already connected, every
+/// Keeps the connected devices and the listeners to `FieldDevice.connections`, apart from any route, so that its rules
+/// can be tested: a new listener first hears about every device already connected, every
 /// listener hears every event, and watching stops when the last listener goes away.
 @MainActor
 final class ConnectionHub {
