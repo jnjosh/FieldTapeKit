@@ -33,7 +33,8 @@ The first list, from the probe's findings:
 | `device.operations` | The 21 operations logged on 1.7.3: 16 standard ones and 0x9801–0x9805. No MoveObject or CopyObject. | Replace is delete-then-send; duplicate copies through memory |
 | `device.storage` | One storage, `0x00010001`. GetStorageInfo answers, and its free space falls by about the size of what level 2 writes, and rises again after cleanup. | Device info; free-space checks once the figure is trusted (ADR 0002, section 1) |
 | `device.identity` | USB vendor 0x2367, MTP product 0x0102, the name "OP-1". | `FieldDevice.connections` filter |
-| `session.implicit` | ImageCaptureCore's session is enough; no OpenSession. | Transport |
+| `device.interface` | In MTP mode the OP-1 has a still image interface, class 6, subclass 1, protocol 1, with a bulk in and a bulk out pipe of 512-byte packets: interface 0, 0x89 and 0x0A on 1.7.3. Seen only through FieldTapeDriver. Added 2026-11-26. | FieldTapeDriver: matching and claiming the OP-1 (ADR 0004) |
+| `session.implicit` | FieldTapeKit's session never sends OpenSession: ImageCaptureCore opens its own, and `DriverTransport` sends one as it connects, answered OK, or 0x201E when a session is already open. Reworded 2026-11-26. | Transport |
 | `session.data-phase` | Data arrives without the 12-byte container header. | PTP parsing |
 | `layout.folders` | `tapes/`, `mixdown/`, `synth/`, `drum/` exist, with the subfolders seen on 1.7.3. | `FilePath` well-known locations, safety rule 4 |
 | `layout.readmes` | The text of every `readme.txt` matches the baseline. | Folder rules |
@@ -56,6 +57,8 @@ The first list, from the probe's findings:
 | `read.speed` | Reads at about 20 MB/s. A big drop is reported, not failed. | Timeouts, progress estimates |
 | `write.speed` | Writes at about 7 MB/s, timed apart from the read-back. A big drop is reported, not failed. Split from `read.speed` on 2026-11-15. | Timeouts, progress estimates |
 | `read.cost` | What a GetPartialObject's time grows with: its offset, or the number of reads before it. On 1.7.3 it's the offset. Added 2026-11-14. | Whole files read with one GetObject (ADR 0002, 2026-11-14) |
+| `read.property-requests` | GetObjectPropsSupported answers for a track's format with ObjectSize among the properties, and GetObjectPropValue answers ObjectSize in 8 bytes, the track's size. Sent only through FieldTapeDriver. Added 2026-11-26. | `MTPSession.object` through FieldTapeDriver: libmtp's requests before each GetObject (ADR 0002, safety rule 7) |
+| `read.no-stall` | Through FieldTapeDriver, whole reads of the largest track don't stall: 400 of 400 of a 22 MB track on the iPad (2026-11-26), against about one in three through ImageCaptureCore (ADR 0004). Level 1 reads it 10 times. Added 2026-11-26. | FieldTapeDriver's reads, 512 bytes first and then 16 KiB, and the property requests before each GetObject |
 | `write.folder` | A tape folder can be made with SendObjectInfo alone (format 0x3001, association type 1). | `createTape`, `restoreTape` |
 | `write.exact` | Tracks and `tape.json` written to a tape read back byte for byte. | Read-back verification |
 | `write.refused-name` | A name a folder doesn't allow (`track_5.wav`) is refused with 0x2002. | Folder rules |
@@ -272,3 +275,9 @@ FieldCheck measures only the firmware installed, so the old-firmware rows come f
 - **2026-11-15:** The first level 2 run on the OP-1 passed. `write.preset-converted` now states the cap it found in `synth/user/`, 6 seconds, and that a converted file keeps the format code it was sent with.
 - **2026-11-14:** `write.preset-converted` now covers `synth/user/` as well as `drum/user/`, and the samples as well as the format, because step 9b's read-back relies on both (ADR 0002's change log). Level 2 writes to `synth/user/` too, since nothing has been written there yet.
 - **2026-11-14:** Decided by the owner: FieldCheck has two tabs. **Validate** holds the checks, baselines and conformance suite. **Explore** is a low-fidelity browser of the OP-1 built only on FieldTapeKit's public API, so FieldTapeKit gets used the way an app uses it, and a change can be tried by hand. Explore is **read-only**: it lists, shows details and copies files to the device, and section 3's limit on writes is unchanged. Letting it write would need its own decision.
+- **2026-11-26:** for the USB driver (ADR 0004, `docs/plans/driver-transport.md`, step 7), three expectations are added to level 1, and one is reworded:
+  - **`device.interface`:** the still image interface and bulk pipes FieldTapeDriver claims.
+  - **`read.property-requests`:** the two property requests sent before each GetObject answer as on 1.7.3.
+  - **`read.no-stall`:** ten whole reads of the largest audio file through the driver, last in level 1, since a stall ends the connection. About 13 s for a 22 MB track.
+  - All three run only through FieldTapeDriver, and are not run through ImageCaptureCore or the simulated OP-1. The 1.7.3 baseline has no result for them, which a run reports as a pass newer than the baseline, until a baseline is saved from a run through the driver.
+  - **`session.implicit`** now says how each transport opens the session. Its check adds the transport and what its OpenSession answered, both marked as varying, since they depend on the host, not the firmware. So the 1.7.3 baseline still matches.

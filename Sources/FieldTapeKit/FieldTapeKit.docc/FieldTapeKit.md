@@ -89,6 +89,7 @@ FieldTapeKit is tested on OP-1 firmware 1.7.3. It needs iOS, iPadOS or macOS 27,
 ### Apps and Platforms
 
 - <doc:IntegratingWithYourApp>
+- <doc:AddingTheDriver>
 - <doc:Concurrency>
 - <doc:Performance>
 - <doc:FirmwareAndVersions>

@@ -25,18 +25,18 @@ So FieldTapeKit reads whole files with one request, in ``FieldDevice/copyItem(at
 
 A whole-file read or write holds the file in memory: at most one track, 127 MB, at a time. FieldTapeKit never holds two.
 
-ImageCaptureCore holds transferred data for a while after a transfer. Copying a 78 MB tape left an app holding about 130 MB more for a time, and three copies in a row peaked near 200 MB. Writing a full track raised an app's memory by about 250 MB, since a verified write holds both what was sent and what was read back. It's released later, but an app copying several large tapes should expect a peak of a few hundred megabytes.
+ImageCaptureCore, which FieldTapeKit now uses only on macOS, holds transferred data for a while after a transfer. Copying a 78 MB tape left an app holding about 130 MB more for a time, and three copies in a row peaked near 200 MB. Writing a full track raised an app's memory by about 250 MB, since a verified write holds both what was sent and what was read back. It's released later, but an app copying several large tapes should expect a peak of a few hundred megabytes.
 
 ### Stalls
 
-On an iPhone, an iPad and a Mac, a large read from the OP-1 sometimes stops partway:
+Through ImageCaptureCore, which FieldTapeKit uses on macOS, a large read from the OP-1 sometimes stops partway:
 
 - **When:** reads of large files, whole or in pieces as small as 64 KiB, at no fixed point. On 2026-11-25, about one whole read of a 22 MB track in three stalled.
 - **What happens:** after about 60 seconds the request comes back empty, and every later request stalls the same way until the OP-1 leaves MTP mode. FieldTapeKit ends the connection there, with ``FieldError/Code/disconnected``, and sends nothing more.
 - **What to do:** ask the person to leave MTP mode on the OP-1 and enter it again. That's enough, without unplugging or restarting it. Then find the OP-1 again in ``FieldDevice/connections``, and check ``FieldError/changed`` before trying again.
 - **To see which request stalled:** FieldTapeKit logs every request, and keeps a notice when one goes 30 seconds without an answer. <doc:IntegratingWithYourApp> shows how to read the log.
 
-The OP-1 can serve the same file without a stall: read with libmtp on a Mac, 16 KiB at a time, the same track read 100 times in a row cleanly. What ImageCaptureCore does that causes it isn't known yet.
+The OP-1 can serve the same file without a stall when it's read the way libmtp reads it: 512 bytes first, then 16 KiB at a time, after two property requests. ImageCaptureCore can't be made to read that way. FieldTapeDriver does, which is why FieldTapeKit uses it on iPadOS: on an iPad Pro, none of 400 whole reads of a 22 MB track stalled, and it writes a large track at about 10 MB/s, against ImageCaptureCore's 7 MB/s. If a transfer through the driver does stall, the driver gives up after 5 seconds without data, not 60, and the connection ends the same way. <doc:AddingTheDriver> has the details.
 
 ### Listing
 

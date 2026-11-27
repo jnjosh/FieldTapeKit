@@ -32,6 +32,9 @@ public actor FieldDevice: Identifiable {
     package nonisolated let usb: USBIdentity?
     /// What this connection goes through, for FieldCheck's log.
     package nonisolated let transport: TransportKind
+    /// What FieldTapeDriver claimed and how its session opened, or nil through another transport
+    /// (`device.interface`, `session.implicit`).
+    package nonisolated let driverConnection: DriverConnectionInfo?
     /// The OP-1's one storage, which new objects go into (`device.storage`).
     package nonisolated let storageID: UInt32
     private var wasRemoved = false
@@ -50,9 +53,11 @@ public actor FieldDevice: Identifiable {
     }
 
     init(session: MTPSession, info: FieldDeviceInfo, profile: FirmwareProfile, usb: USBIdentity?,
-         storageID: UInt32 = SimulatedMTPDevice.storageID, transport: TransportKind = .simulated) {
+         storageID: UInt32 = SimulatedMTPDevice.storageID, transport: TransportKind = .simulated,
+         driverConnection: DriverConnectionInfo? = nil) {
         self.session = session
         self.transport = transport
+        self.driverConnection = driverConnection
         self.info = info
         self.profile = profile
         self.usb = usb
@@ -94,7 +99,13 @@ public actor FieldDevice: Identifiable {
             case is SimulatedMTPDevice: .simulated
             default: .other
             }
-            return FieldDevice(session: session, info: info, profile: profile, usb: usb, storageID: storageID, transport: kind)
+            let driver = (transport as? DriverTransport).map { driver in
+                DriverConnectionInfo(interfaceNumber: Int(driver.info.interfaceNumber), bulkIn: Int(driver.info.bulkIn),
+                                     bulkOut: Int(driver.info.bulkOut), maxPacketSize: Int(driver.info.maxPacketSize),
+                                     openSessionResponse: driver.openSessionResponse)
+            }
+            return FieldDevice(session: session, info: info, profile: profile, usb: usb, storageID: storageID, transport: kind,
+                               driverConnection: driver)
         } catch {
             throw FieldError.wrapping(error)
         }
@@ -102,6 +113,23 @@ public actor FieldDevice: Identifiable {
 }
 
 // MARK: - Info
+
+/// What FieldTapeDriver claimed on the OP-1, and what its OpenSession answered.
+package struct DriverConnectionInfo: Sendable, Hashable {
+    package let interfaceNumber: Int
+    package let bulkIn: Int
+    package let bulkOut: Int
+    package let maxPacketSize: Int
+    package let openSessionResponse: UInt16?
+
+    package init(interfaceNumber: Int, bulkIn: Int, bulkOut: Int, maxPacketSize: Int, openSessionResponse: UInt16?) {
+        self.interfaceNumber = interfaceNumber
+        self.bulkIn = bulkIn
+        self.bulkOut = bulkOut
+        self.maxPacketSize = maxPacketSize
+        self.openSessionResponse = openSessionResponse
+    }
+}
 
 /// What a `FieldDevice`'s connection goes through.
 package enum TransportKind: String, Sendable {

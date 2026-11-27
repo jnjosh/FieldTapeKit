@@ -90,11 +90,12 @@ import Testing
     // MARK: The default simulated OP-1
 
     /// `FieldDevice.simulated()` is a 1.7.3 OP-1 with no tapes and empty album sides, so level 1 passes, apart from
-    /// the checks that need tapes or audio.
+    /// the checks that need tapes or audio, and the ones that run only through FieldTapeDriver.
     @Test func level1PassesOnTheDefaultSimulatedOP1() async {
         let report = await LevelOne.run(on: FieldDevice.simulated(), host: LevelOneTests.host)
         let notRun: Set = ["tape.files", "tape.wav-format", "tape.json-keys", "tape.json-units", "tape.types",
-                           "read.partial", "read.speed", "read.cost"]
+                           "read.partial", "read.speed", "read.cost", "device.interface", "read.property-requests",
+                           "read.no-stall"]
         for result in report.results {
             #expect(result.outcome == (notRun.contains(result.expectation) ? .notRun : .pass),
                     "\(result.expectation): \(result.summary)")

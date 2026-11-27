@@ -28,6 +28,7 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
   - The OP-1 Over USB, and Keeping Music Safe.
   - Testing with the Simulated OP-1, and Handling Errors.
   - Concurrency, Performance, and Firmware and Versions.
+- **Adding the Driver to Your App,** a tenth article: the driver's target, its entitlements and signing, the Settings switch, and what an app sees without it. Performance now says the stall is ImageCaptureCore's, on macOS.
 - **Code examples are Snippets** in `Snippets/`, compiled by every build. Most run against the simulated OP-1.
 - **A README, this CHANGELOG, and [docs/DOCUMENTATION_GUIDE.md](docs/DOCUMENTATION_GUIDE.md).** `scripts/build-docs.sh` builds the docs with their snippets and fails on any DocC warning.
 

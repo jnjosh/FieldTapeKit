@@ -47,6 +47,7 @@ final class DriverTransport: MTPTransport, @unchecked Sendable {
         var nextTransactionID: UInt32 = 1
         var sizes: [UInt32: Int] = [:]
         var isLost = false
+        var openSessionResponse: UInt16?
     }
 
     private let connection: any DriverConnection
@@ -54,6 +55,9 @@ final class DriverTransport: MTPTransport, @unchecked Sendable {
     private let state = Mutex(State())
     /// What the driver claimed.
     let info: FieldTapeDriverInfo
+
+    /// What OpenSession answered, or nil before it's sent: OK, or 0x201E when a session was already open.
+    var openSessionResponse: UInt16? { state.withLock { $0.openSessionResponse } }
 
     /// The device's USB identity, with its USB product string as its name.
     var usb: USBIdentity {
@@ -93,6 +97,7 @@ final class DriverTransport: MTPTransport, @unchecked Sendable {
     func openSession() async throws {
         let command = PTPContainer.command(.openSession, transactionID: 0, params: [1])
         let reply = try await run { try self.send(command, dataOut: nil, capacity: 0) }
+        state.withLock { $0.openSessionResponse = reply.responseCode }
         guard reply.responseCode == PTPResponseCode.ok || reply.responseCode == PTPResponseCode.sessionAlreadyOpen else {
             throw MTPError.refused(.openSession, responseCode: reply.responseCode)
         }

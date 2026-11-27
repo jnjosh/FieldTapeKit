@@ -27,8 +27,15 @@ package struct Expectation: Sendable, Hashable, Identifiable {
         Expectation("device.identity",
                     "USB vendor 0x2367, MTP product 0x0102, the name \"OP-1\".",
                     usedBy: "FieldDevice.connections filter"),
+        Expectation("device.interface",
+                    "In MTP mode the OP-1 has a still image interface, class 6, subclass 1, protocol 1, with a bulk in and "
+                        + "a bulk out pipe of 512-byte packets: interface 0, 0x89 and 0x0A on 1.7.3. Seen only through "
+                        + "FieldTapeDriver (2026-11-26).",
+                    usedBy: "FieldTapeDriver: matching and claiming the OP-1 (ADR 0004)"),
         Expectation("session.implicit",
-                    "ImageCaptureCore's session is enough; no OpenSession.",
+                    "FieldTapeKit's session never sends OpenSession: ImageCaptureCore opens its own, and DriverTransport "
+                        + "sends one as it connects, answered OK, or 0x201E when a session is already open. Reworded on "
+                        + "2026-11-26.",
                     usedBy: "Transport"),
         Expectation("session.data-phase",
                     "Data arrives without the 12-byte container header.",
@@ -100,6 +107,15 @@ package struct Expectation: Sendable, Hashable, Identifiable {
                     "What a GetPartialObject's time grows with: its offset, or the number of reads before it. On 1.7.3 "
                         + "it's the offset: a read costs about what reading from the file's start to its end would (2026-11-14).",
                     usedBy: "Whole files read with one GetObject (ADR 0002, 2026-11-14)"),
+        Expectation("read.property-requests",
+                    "GetObjectPropsSupported answers for a track's format with ObjectSize among the properties, and "
+                        + "GetObjectPropValue answers ObjectSize in 8 bytes, the track's size. Sent only through "
+                        + "FieldTapeDriver (2026-11-26).",
+                    usedBy: "MTPSession.object through FieldTapeDriver: libmtp's requests before each GetObject (ADR 0002, safety rule 7)"),
+        Expectation("read.no-stall",
+                    "Through FieldTapeDriver, whole reads of the largest track don't stall: 400 of 400 of a 22 MB track on "
+                        + "the iPad (2026-11-26), against about one in three through ImageCaptureCore (ADR 0004).",
+                    usedBy: "FieldTapeDriver's reads, 512 bytes first and then 16 KiB, and the property requests before each GetObject"),
         Expectation("write.folder",
                     "A tape folder can be made with SendObjectInfo alone (format 0x3001, association type 1).",
                     usedBy: "createTape, restoreTape"),

@@ -419,10 +419,9 @@ actor SimulatedMTPDevice: MTPTransport {
             return (dataset, Response.ok, [])
 
         case .getObjectPropsSupported:
-            // On 1.7.3 the OP-1 answered with 11 properties, 26 bytes (PROBE-NOTES.md, 2026-11-26), but which ones
-            // wasn't logged. These are the usual MTP ones, ObjectSize among them.
+            // What 1.7.3 answered for a WAV, in its order (`read.property-requests`, PROBE-NOTES.md, 2026-11-26).
             var data = Data()
-            data.appendU16Array([0xDC01, 0xDC02, 0xDC03, 0xDC04, 0xDC05, 0xDC07, 0xDC08, 0xDC09, 0xDC0B, 0xDC41, 0xDC44])
+            data.appendU16Array([0xDC01, 0xDC02, 0xDC04, 0xDC03, 0xDC05, 0xDC07, 0xDC08, 0xDC09, 0xDC0B, 0xDC41, 0xDC44])
             return (data, Response.ok, [])
 
         case .getObjectPropValue:

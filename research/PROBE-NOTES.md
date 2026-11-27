@@ -1052,6 +1052,26 @@ Step 6 of `docs/plans/driver-transport.md`. The log is `firmware/1.7.3/runs/fiel
 
 **Through the driver on this iPad, every FieldCheck level and both conformance suites pass,** and no request has stalled.
 
+## The driver's expectations pass on the OP-1, and a new level 1 baseline (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-26)
+
+Step 7 of `docs/plans/driver-transport.md`. The log is `firmware/1.7.3/runs/fieldcheck-2026-11-27T041221Z.txt`, and the report `fieldcheck-2026-11-27T041231Z.json` and `.md`.
+
+- **Level 1: 21 pass, 0 changed, 0 fail,** in 33.9 s, 12 s longer for `read.no-stall`.
+- **`device.interface`:** interface 0, bulk in 0x89, bulk out 0x0A, 512-byte packets, as the prototype saw.
+- **`read.property-requests`:** 11 properties for the WAV format, 0xDC01, 0xDC02, 0xDC04, 0xDC03, 0xDC05, 0xDC07, 0xDC08, 0xDC09, 0xDC0B, 0xDC41 and 0xDC44, in that order, with ObjectSize, 22,056,500 bytes in 8. They're the 11 the simulated OP-1 guessed, in another order.
+- **`read.no-stall`:** 10 of 10 whole reads of track 4, 1.22 to 1.27 s each, the same bytes. That's 410 of 410 through the driver.
+- **`session.implicit`:** the driver's OpenSession answered 0x2001, a fresh session, since FieldCheck had just connected.
+
+**The level 1 baseline was saved from this run,** at the owner's choice. FieldCheck's file held level 1 only, so only that section of `firmware/1.7.3/baseline.json` was replaced, with its copy in FieldCheckKit. Levels 2 and 3 keep their 2026-11-15 baselines, which the runs through the driver matched. Apart from the three new checks, level 1 changed only in fields that vary: free space, timings, and the transport.
+
+## A full 1.7.3 baseline through the driver, with the 6-minute track (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `firmware/1.7.3/runs/fieldcheck-2026-11-27T042310Z.txt`, with level 2's report `fieldcheck-2026-11-27T042605Z` and level 3's `fieldcheck-2026-11-27T042713Z`. One launch ran level 1, level 2 without the long check, level 3, then level 2 with the long check and level 3 again, with the OP-1 leaving MTP mode and entering it again before each level 3. The first level 2 and level 3 reports weren't kept.
+
+- **Every level passed against the old baseline:** level 1 21 of 21, level 2 9 of 9 and then 10 of 10 with the long check, level 3 6 of 6 twice. Level 2 refused to run a second time while its scratch tapes waited for level 3, as it should.
+- **`tape.track-limit`:** a full 6-minute track, 127,008,044 bytes, written in 20.0 s with the write's own read-back, and read back byte for byte in 6.4 s, the same SHA-256 as the 2026-11-15 baseline. It's the largest write through the driver: 9.4 MB/s, against the probe's 7.4 MB/s through ImageCaptureCore. FieldCheck's memory peaked at 425 MB, from 298 MB before it.
+- **The owner saved the launch as the new 1.7.3 baseline,** all three levels from these runs, and it replaces `firmware/1.7.3/baseline.json` and FieldCheckKit's copy whole. Against the old one, nothing changed but fields marked as varying, and `album.write-exact`'s reason for not running: album writing is off on 1.7.3.
+
 ## Entering MTP mode from the app (paused 2026-11-08: possible, a future feature)
 
 **Status:** paused by the user as too fragile for now, and kept as a possible future feature for the framework. What works: detecting a plugged-in OP-1 over USB MIDI, `greet`, and switching it into MTP mode with `mode`, from both the Mac and the iPad. What doesn't yet: on the iPad, ImageCaptureCore never saw the OP-1 after any switch in that session. Even MTP mode entered with the buttons failed until the OP-1 was restarted. Not tested: Leave MTP mode (closing the session), and a full app-triggered switch on a freshly restarted OP-1. To pick this up, start there, and restart the OP-1 whenever it shows connected but the app sees nothing. **The MIDI code was removed from the probe on 2026-11-08,** at the user's request, so it can't recreate the stuck state. That was `OP1MIDI.swift` (the `TESysEx` encoder and the CoreMIDI client), its tests, and the MIDI toggle and Enter and Leave MTP mode buttons. The format and bytes are kept below, and the Mac tools `tools/op1-midi-listen.swift` and `tools/op1-sysex.swift` remain. They only send when run by hand. The probe still logs each device's USB IDs.

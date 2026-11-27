@@ -182,6 +182,17 @@ package actor MTPSession {
         try PTPObjectInfo(try await send(.getObjectInfo, [handle]).payload)
     }
 
+    /// The object properties the OP-1 supports for a format, from GetObjectPropsSupported.
+    package func objectPropsSupported(format: UInt16) async throws -> [UInt16] {
+        var reader = PTPReader(try await send(.getObjectPropsSupported, [UInt32(format)]).payload)
+        return try reader.u16Array()
+    }
+
+    /// One property's value, as the OP-1 sent it, from GetObjectPropValue. ObjectSize is 8 bytes.
+    package func objectPropValue(_ handle: UInt32, property: UInt32) async throws -> Data {
+        try await send(.getObjectPropValue, [handle, property]).payload
+    }
+
     /// The whole object. When the transport asks for them, libmtp's two property requests go first, and the
     /// object's format comes from its last GetObjectInfo, or from a new one.
     package func object(_ handle: UInt32) async throws -> Data {
@@ -189,6 +200,7 @@ package actor MTPSession {
             let format = if let known = formats[handle] { known } else { try await objectInfo(handle).format }
             // Neither is needed for the read itself, so a refusal is only logged, and the read goes on.
             do {
+                // Sent as they are: the read doesn't need the answers, so they aren't parsed.
                 _ = try await send(.getObjectPropsSupported, [UInt32(format)])
                 _ = try await send(.getObjectPropValue, [handle, PTPObjectProperty.objectSize])
             } catch MTPError.refused {}

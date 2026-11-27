@@ -284,3 +284,54 @@ extension LevelOne {
         return (Double(bytes) / 1_000_000 / seconds).formatted(.number.precision(.fractionLength(1)))
     }
 }
+
+extension LevelOne {
+    /// How many whole reads `read.no-stall` makes: about 13 s for a 22 MB track. ImageCaptureCore stalled about one
+    /// read in three, so ten clean reads through it would happen about 2 times in 100.
+    static let noStallReads = 10
+
+    // MARK: read.property-requests
+
+    static func propertyRequests(_ file: CatalogEntry, supported: [UInt16], objectSize: Data) -> Finding {
+        let size: UInt64? = objectSize.count == 8
+            ? objectSize.enumerated().reduce(UInt64(0)) { $0 | UInt64($1.element) << (8 * UInt64($1.offset)) }
+            : nil
+        let observed: CheckValue = [
+            "properties": .list(supported.map { .string(hex($0)) }),
+            "objectSizeBytes": .int(objectSize.count),
+            "objectSizeMatches": .bool(size == UInt64(file.size)),
+        ]
+        var problems: [String] = []
+        if !supported.contains(UInt16(PTPObjectProperty.objectSize)) { problems.append("ObjectSize isn't among the supported properties") }
+        if objectSize.count != 8 {
+            problems.append("ObjectSize came in \(objectSize.count) bytes, not 8")
+        } else if size != UInt64(file.size) {
+            problems.append("ObjectSize is \(size ?? 0), not the \(file.size) bytes listed")
+        }
+        guard problems.isEmpty else {
+            return .fail("For \(file.path): \(problems.joined(separator: "; ")).", observed: observed)
+        }
+        return .pass("For \(file.path), GetObjectPropsSupported listed \(supported.count) properties, ObjectSize among them, "
+                     + "and GetObjectPropValue gave its size, \(file.size) bytes, in 8 bytes.", observed: observed)
+    }
+
+    // MARK: read.no-stall
+
+    static func noStall(_ file: CatalogEntry, times: [Duration], sameBytes: Bool) -> Finding {
+        let milliseconds = times.map(milliseconds)
+        let observed: CheckValue = [
+            "reads": .int(times.count),
+            "sameBytes": .bool(sameBytes),
+            "wholeFileBytes": .int(file.size),
+            "readMilliseconds": .list(milliseconds.map(CheckValue.int)),
+        ]
+        let varies = ["wholeFileBytes", "readMilliseconds"]
+        guard sameBytes else {
+            return .fail("\(times.count) whole reads of \(file.path) finished, but not all of them gave its \(file.size) bytes, "
+                         + "the same each time.", observed: observed, varies: varies)
+        }
+        let slowest = milliseconds.max() ?? 0
+        return .pass("\(file.path) read whole \(times.count) times, \(file.size) bytes each, the same each time, with no stall. "
+                     + "The slowest took \(slowest) ms.", observed: observed, varies: varies)
+    }
+}

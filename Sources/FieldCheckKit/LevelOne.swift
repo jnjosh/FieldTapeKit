@@ -22,6 +22,7 @@ public enum LevelOne {
         let catalog = Catalog(session)
         return [
             Check("device.identity") { identity(device.usb) },
+            Check("device.interface") { interface(device.driverConnection) },
             Check("device.operations") { operations(try await session.deviceInfo()) },
             Check("device.storage") {
                 var storages: [Storage] = []
@@ -33,9 +34,11 @@ public enum LevelOne {
             Check("session.implicit") {
                 do {
                     let handles = try await session.objectHandles(parent: PTPContainer.rootParent)
-                    return implicitSession(refusedWith: nil, rootObjects: handles.count)
+                    return implicitSession(refusedWith: nil, rootObjects: handles.count, transport: device.transportName,
+                                           openSession: device.driverConnection?.openSessionResponse)
                 } catch MTPError.refused(_, let responseCode) {
-                    return implicitSession(refusedWith: responseCode, rootObjects: 0)
+                    return implicitSession(refusedWith: responseCode, rootObjects: 0, transport: device.transportName,
+                                           openSession: device.driverConnection?.openSessionResponse)
                 }
             },
             Check("session.data-phase") {
@@ -54,7 +57,7 @@ public enum LevelOne {
                 return readmes(texts, profile: profile)
             },
             Check("names.lowercase") { lowercase(try await catalog.entries()) },
-        ] + contentChecks(catalog: catalog, profile: profile)
+        ] + contentChecks(catalog: catalog, profile: profile, session: session, driven: device.transport == .fieldTapeDriver)
     }
 
     // MARK: device.identity
@@ -120,14 +123,45 @@ public enum LevelOne {
 
     // MARK: session.implicit
 
-    static func implicitSession(refusedWith responseCode: UInt16?, rootObjects: Int) -> Finding {
+    /// `openSession` is what the driver transport's own OpenSession answered, or nil through ImageCaptureCore, which
+    /// opens its session itself. Which transport, and that answer, depend on the host, not the firmware, so they vary.
+    static func implicitSession(refusedWith responseCode: UInt16?, rootObjects: Int, transport: String = "ImageCaptureCore",
+                                openSession: UInt16? = nil) -> Finding {
+        let opened = openSession.map { "\(transport) opened the session, answered \(hex($0))" }
+            ?? "\(transport) opened the session itself"
+        func observed(_ getObjectHandles: UInt16) -> CheckValue {
+            ["openSessionSent": false, "getObjectHandles": .string(hex(getObjectHandles)), "transport": .string(transport),
+             "transportOpenSession": openSession.map { .string(hex($0)) } ?? "(none)"]
+        }
+        let varies = ["transport", "transportOpenSession"]
+        if let openSession, openSession != PTPResponseCode.ok, openSession != 0x201E {
+            return .fail("\(opened), which is neither OK nor Session Already Open.",
+                         observed: observed(responseCode ?? PTPResponseCode.ok), varies: varies)
+        }
         guard let responseCode else {
-            return .pass("GetObjectHandles answered with no OpenSession sent, listing \(rootObjects) objects at the root.",
-                         observed: ["openSessionSent": false, "getObjectHandles": .string(hex(PTPResponseCode.ok))])
+            return .pass("GetObjectHandles answered with no OpenSession from the session, listing \(rootObjects) objects at "
+                         + "the root. \(opened).", observed: observed(PTPResponseCode.ok), varies: varies)
         }
         let meaning = responseCode == 0x2003 ? "Session Not Open" : "a refusal"
-        return .fail("GetObjectHandles, with no OpenSession sent, got \(meaning) (\(hex(responseCode))).",
-                     observed: ["openSessionSent": false, "getObjectHandles": .string(hex(responseCode))])
+        return .fail("GetObjectHandles, with no OpenSession from the session, got \(meaning) (\(hex(responseCode))). \(opened).",
+                     observed: observed(responseCode), varies: varies)
+    }
+
+    // MARK: device.interface
+
+    static func interface(_ driver: DriverConnectionInfo?) -> Finding {
+        guard let driver else {
+            return .notRun("Only FieldTapeDriver sees the USB interface, and this connection goes through another transport.")
+        }
+        let observed: CheckValue = ["interface": .int(driver.interfaceNumber), "bulkIn": .string(hex(driver.bulkIn, digits: 2)),
+                                    "bulkOut": .string(hex(driver.bulkOut, digits: 2)), "maxPacketSize": .int(driver.maxPacketSize)]
+        guard driver.maxPacketSize == 512 else {
+            return .fail("FieldTapeDriver claimed interface \(driver.interfaceNumber), but its bulk pipes take "
+                         + "\(driver.maxPacketSize)-byte packets, not 512.", observed: observed)
+        }
+        return .pass("FieldTapeDriver claimed the still image interface \(driver.interfaceNumber), with bulk in "
+                     + "\(hex(driver.bulkIn, digits: 2)) and bulk out \(hex(driver.bulkOut, digits: 2)), 512-byte packets.",
+                     observed: observed)
     }
 
     // MARK: session.data-phase

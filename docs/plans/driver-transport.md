@@ -1,6 +1,6 @@
 # Plan: the USB driver as FieldTapeKit's iPad transport
 
-**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only. Step 5 was built and passed on the iPad on 2026-11-26: level 1 passed, and 100 of 100 whole-file reads through FieldTapeKit (PROBE-NOTES.md). Step 6 passed on the iPad the same day: both conformance suites and levels 2 and 3.
+**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only. Step 5 was built and passed on the iPad on 2026-11-26: level 1 passed, and 100 of 100 whole-file reads through FieldTapeKit (PROBE-NOTES.md). Step 6 passed on the iPad the same day: both conformance suites and levels 2 and 3. Step 7 was built on 2026-11-26, and its three new checks passed on the OP-1 the same day, with a new level 1 baseline. **Every step is done.**
 **Date:** 2026-11-26
 
 ADR 0004's prototype, `research/OP1Driver/`, read the 22 MB track 300 times in 300 on the iPad with libmtp's whole pattern (mode 3), at 17.7 MB/s. The owner chose that pattern, and ADR 0002's safety rule 7 now lists its two property requests. ADR 0004's decision 2 is to add the driver as a second transport behind `MTPTransport`, on iPadOS only, with no change to the public API or the safety rules. This plan does that in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -65,7 +65,7 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
    - **Built on 2026-11-26,** with 7 tests. `MTPTransport` gains `sendsObjectPropertyRequests`, false unless a transport says otherwise, and `DriverTransport` says true. Two choices the plan didn't settle:
      - **The format comes from the session's last GetObjectInfo** of that handle. If there isn't one, as when a write's read-back comes before its info, the session sends a GetObjectInfo first.
      - **A refusal of either request only goes to the log, and the read goes on,** since neither is needed for the read itself. A lost connection still ends it.
-     - The simulated OP-1 answers with 11 properties, as 1.7.3 did, but which ones the OP-1 lists wasn't logged, so the simulator's are the usual MTP ones.
+     - The simulated OP-1 answers with the 11 properties 1.7.3 lists, in its order, as `read.property-requests` recorded on 2026-11-26.
 5. **Finding the OP-1 through the driver, and reads on the iPad.**
    - `DeviceMonitor` watches for the driver's service instead of ImageCaptureCore on iOS and iPadOS (decision 2).
    - `FieldDevice` records which transport it uses, package-only, for FieldCheck's log.
@@ -86,6 +86,9 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
      - and the first-512-bytes read pattern doesn't stall.
    - A DocC article on adding the driver to an app.
    - The CHANGELOG and ADR 0004's change log, updated.
+   - **Built on 2026-11-26.** `device.interface`, `read.property-requests` and `read.no-stall` are in level 1, run only through the driver, with `read.no-stall` last and reading the largest track 10 times. `session.implicit` is reworded, and its check records the transport and its OpenSession answer, as fields that vary by host, so the 1.7.3 baseline still matches. ADR 0003's table and change log list them.
+     - **The article** is *Adding the Driver to Your App*, linked from the landing page and from *Integrating with Your App*. *Performance* now puts the stall on ImageCaptureCore.
+     - **Passed on the iPad on 2026-11-26:** level 1, 21 of 21, with the new checks. The owner then saved a full 1.7.3 baseline from a launch of all three levels through the driver, with the long check, which replaces the old one (PROBE-NOTES.md).
 
 The checks after each step are the package's tests on the Mac and the iOS simulator, and the documentation build. Steps 1, 5 and 6 also need a run on the iPad.
 

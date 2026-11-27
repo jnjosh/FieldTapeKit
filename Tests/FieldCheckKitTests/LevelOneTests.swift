@@ -19,12 +19,18 @@ import Testing
         #expect(report.level == 1)
         #expect(report.device == CheckReport.Device(device.info))
         #expect(report.results.map(\.expectation) == [
-            "device.identity", "device.operations", "device.storage", "session.implicit", "session.data-phase",
-            "layout.folders", "layout.readmes", "names.lowercase", "tape.files", "tape.wav-format", "tape.json-keys",
-            "tape.json-units", "tape.types", "album.files", "album.wav-format", "read.partial", "read.speed",
-            "read.cost",
+            "device.identity", "device.interface", "device.operations", "device.storage", "session.implicit",
+            "session.data-phase", "layout.folders", "layout.readmes", "names.lowercase", "tape.files", "tape.wav-format",
+            "tape.json-keys", "tape.json-units", "tape.types", "album.files", "album.wav-format", "read.partial",
+            "read.speed", "read.cost", "read.property-requests", "read.no-stall",
         ])
+        // The driver's checks run only through FieldTapeDriver.
+        let driverOnly: Set = ["device.interface", "read.property-requests", "read.no-stall"]
         for result in report.results {
+            if driverOnly.contains(result.expectation) {
+                #expect(result.outcome == .notRun, "\(result.expectation): \(result.summary)")
+                continue
+            }
             #expect(result.outcome == .pass, "\(result.expectation): \(result.summary)")
             #expect(result.observed != nil, "\(result.expectation)")
         }
@@ -34,9 +40,9 @@ import Testing
         let simulator = await OP1Fixture.device(faults: [.silent(fromRequest: 1)])
         let device = FieldDevice.simulated(simulator, timeout: .milliseconds(100), slowAfter: .milliseconds(100))
         let report = await LevelOne.run(on: device, host: Self.host)
-        // device.identity sends nothing, so it still passes.
-        #expect(report.results.map(\.outcome) == [.pass, .fail] + Array(repeating: .notRun, count: 16))
-        #expect(report.results[1].summary == "The OP-1 disconnected during this check.")
+        // device.identity and device.interface send nothing, so they don't fail.
+        #expect(report.results.map(\.outcome) == [.pass, .notRun, .fail] + Array(repeating: .notRun, count: 18))
+        #expect(report.results[2].summary == "The OP-1 disconnected during this check.")
     }
 
     @Test func checksAreRealExpectations() async {
@@ -99,13 +105,82 @@ import Testing
     @Test func implicitSession() async throws {
         let pass = try await Self.run("session.implicit", on: FieldDevice.simulated(await OP1Fixture.device()))
         #expect(pass.outcome == .pass)
-        #expect(pass.summary == "GetObjectHandles answered with no OpenSession sent, listing 4 objects at the root.")
+        #expect(pass.summary == "GetObjectHandles answered with no OpenSession from the session, listing 4 objects at the "
+                + "root. the simulated OP-1 opened the session itself.")
 
         let refusing = await OP1Fixture.device(faults: [.refuse(request: 1, responseCode: 0x2003)])
         let fail = try await Self.run("session.implicit", on: FieldDevice.simulated(refusing))
         #expect(fail.outcome == .fail)
-        #expect(fail.summary == "GetObjectHandles, with no OpenSession sent, got Session Not Open (0x2003).")
-        #expect(fail.observed == ["openSessionSent": false, "getObjectHandles": "0x2003"])
+        #expect(fail.summary.hasPrefix("GetObjectHandles, with no OpenSession from the session, got Session Not Open (0x2003)."))
+        #expect(fail.observed == ["openSessionSent": false, "getObjectHandles": "0x2003", "transport": "the simulated OP-1",
+                                  "transportOpenSession": "(none)"])
+        #expect(fail.varies == ["transport", "transportOpenSession"], "they depend on the host, not the firmware")
+    }
+
+    @Test func implicitSessionThroughTheDriver() {
+        let pass = LevelOne.implicitSession(refusedWith: nil, rootObjects: 4, transport: "FieldTapeDriver", openSession: 0x201E)
+        #expect(pass.outcome == .pass)
+        #expect(pass.summary.hasSuffix("FieldTapeDriver opened the session, answered 0x201E."))
+        #expect(LevelOne.implicitSession(refusedWith: nil, rootObjects: 4, transport: "FieldTapeDriver", openSession: 0x2001).outcome == .pass)
+        let refused = LevelOne.implicitSession(refusedWith: nil, rootObjects: 4, transport: "FieldTapeDriver", openSession: 0x2002)
+        #expect(refused.outcome == .fail)
+    }
+
+    @Test func implicitSessionStillMatchesTheBaseline() throws {
+        // The 1.7.3 baseline recorded only openSessionSent and getObjectHandles, so the new fields mustn't count as a change.
+        let finding = LevelOne.implicitSession(refusedWith: nil, rootObjects: 4, transport: "FieldTapeDriver", openSession: 0x2001)
+        let differences = CheckReport.differences(["openSessionSent": false, "getObjectHandles": "0x2001"], finding.observed,
+                                                  path: "", ignoring: Set(finding.varies))
+        #expect(differences.isEmpty)
+    }
+
+    // MARK: The driver's checks
+
+    static let claimed = DriverConnectionInfo(interfaceNumber: 0, bulkIn: 0x89, bulkOut: 0x0A, maxPacketSize: 512,
+                                              openSessionResponse: 0x2001)
+
+    @Test func interface() {
+        let pass = LevelOne.interface(Self.claimed)
+        #expect(pass.outcome == .pass)
+        #expect(pass.observed == ["interface": 0, "bulkIn": "0x89", "bulkOut": "0x0A", "maxPacketSize": 512])
+        let other = DriverConnectionInfo(interfaceNumber: 0, bulkIn: 0x89, bulkOut: 0x0A, maxPacketSize: 64, openSessionResponse: nil)
+        #expect(LevelOne.interface(other).outcome == .fail)
+        #expect(LevelOne.interface(nil).outcome == .notRun)
+    }
+
+    @Test func theDriversChecksRunThroughTheDriver() async throws {
+        let simulator = await OP1Fixture.device()
+        let simulated = FieldDevice.simulated(simulator)
+        let driven = FieldDevice(session: MTPSession(transport: simulator), info: simulated.info, profile: .v1_7_3, usb: .op1,
+                                 transport: .fieldTapeDriver, driverConnection: Self.claimed)
+        for id in ["device.interface", "read.property-requests", "read.no-stall", "session.implicit"] {
+            let result = try await Self.run(id, on: driven)
+            #expect(result.outcome == .pass, "\(id): \(result.summary)")
+        }
+    }
+
+    static func littleEndian(_ value: UInt64, bytes: Int) -> Data {
+        Data((0..<bytes).map { UInt8(truncatingIfNeeded: value >> (8 * UInt64($0))) })
+    }
+
+    @Test func propertyRequests() {
+        let file = CatalogEntry(handle: 7, path: "tapes/a/track_1.wav", name: "track_1.wav", isFolder: false,
+                                format: PTPObjectFormat.wav, size: 1_000)
+        let size = Self.littleEndian(1_000, bytes: 8)
+        #expect(LevelOne.propertyRequests(file, supported: [0xDC01, 0xDC04], objectSize: size).outcome == .pass)
+        #expect(LevelOne.propertyRequests(file, supported: [0xDC01], objectSize: size).outcome == .fail)
+        #expect(LevelOne.propertyRequests(file, supported: [0xDC04], objectSize: Self.littleEndian(999, bytes: 8)).outcome == .fail)
+        #expect(LevelOne.propertyRequests(file, supported: [0xDC04], objectSize: Self.littleEndian(1_000, bytes: 4)).outcome == .fail)
+    }
+
+    @Test func noStall() {
+        let file = CatalogEntry(handle: 7, path: "tapes/a/track_4.wav", name: "track_4.wav", isFolder: false,
+                                format: PTPObjectFormat.wav, size: 22_056_500)
+        let times = Array(repeating: Duration.milliseconds(1_250), count: LevelOne.noStallReads)
+        let pass = LevelOne.noStall(file, times: times, sameBytes: true)
+        #expect(pass.outcome == .pass)
+        #expect(pass.varies == ["wholeFileBytes", "readMilliseconds"])
+        #expect(LevelOne.noStall(file, times: times, sameBytes: false).outcome == .fail)
     }
 
     @Test func dataPhase() async throws {

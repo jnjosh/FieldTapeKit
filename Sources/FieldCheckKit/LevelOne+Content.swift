@@ -6,7 +6,8 @@ import Foundation
 /// What's on an OP-1 differs from one device to the next and over time, so these never pass or fail on how many
 /// tapes there are, or what's on them. Counts go in the summary, and `observed` keeps what the firmware decides.
 extension LevelOne {
-    static func contentChecks(catalog: Catalog, profile: FirmwareProfile) -> [Check] {
+    /// `driven` says the connection goes through FieldTapeDriver, the only transport that sends the property requests.
+    static func contentChecks(catalog: Catalog, profile: FirmwareProfile, session: MTPSession, driven: Bool) -> [Check] {
         let sampler = ReadSampler(catalog)
         return [
             Check("tape.files") { tapeFiles(try await catalog.entries().tapes(), profile: profile) },
@@ -52,10 +53,36 @@ extension LevelOne {
                 }
                 return readCost(sample, try await costReads(of: sample, in: catalog))
             },
+            Check("read.property-requests") {
+                guard driven else { return .notRun(onlyThroughDriver) }
+                guard let sample = try await sampler.sample() else { return .notRun(noAudio) }
+                let file = sample.file
+                let supported = try await session.objectPropsSupported(format: file.format)
+                let size = try await session.objectPropValue(file.handle, property: PTPObjectProperty.objectSize)
+                return propertyRequests(file, supported: supported, objectSize: size)
+            },
+            // Last, since a stall ends the connection.
+            Check("read.no-stall") {
+                guard driven else { return .notRun(onlyThroughDriver) }
+                guard let sample = try await sampler.sample() else { return .notRun(noAudio) }
+                var times: [Duration] = []
+                var sameBytes = true
+                var first: Data?
+                let clock = ContinuousClock()
+                for _ in 0..<noStallReads {
+                    let start = clock.now
+                    let data = try await catalog.wholeObject(sample.file)
+                    times.append(clock.now - start)
+                    if data.count != sample.file.size || (first.map { $0 != data } ?? false) { sameBytes = false }
+                    if first == nil { first = data }
+                }
+                return noStall(sample.file, times: times, sameBytes: sameBytes)
+            },
         ]
     }
 
     static let noAudio = "There's no tape track or album side with audio to read."
+    static let onlyThroughDriver = "It's only for connections through FieldTapeDriver, and this one goes through another transport."
     static let noTapes = "There are no tapes on the OP-1."
 
     // MARK: tape.files and album.files
