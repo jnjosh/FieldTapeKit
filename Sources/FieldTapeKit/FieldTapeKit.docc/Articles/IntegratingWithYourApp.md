@@ -152,8 +152,9 @@ Every request FieldTapeKit sends to the OP-1, and how it ended, goes to the unif
 | --- | --- | --- |
 | `→ getObject 0x32`: a request sent, with its object handle and other parameters | Info | Only while you're watching |
 | `← getObject 0x2001, 22056500 bytes in, 1131 ms`: its answer | Info | Only while you're watching |
+| `· event 0x4006 0x5001 0x0 0x0`: something ImageCaptureCore reported by itself, such as an event from the OP-1 | Info | Only while you're watching |
 | `⋯ getObject: no answer after 30 seconds…`, a late answer, or a refusal such as `← sendObjectInfo 0x2002` | Notice | Yes |
-| `✕ getObject: unreadable response`, a timeout, or the OP-1 gone | Error | Yes |
+| `✕ getObject: unreadable response, 0 bytes, with 0 bytes of data, after 61101 ms, so the session is disconnected`, a timeout, or the OP-1 gone | Error | Yes |
 
 The messages name operations, handles, offsets and sizes, never file names or contents, so they're logged as public.
 

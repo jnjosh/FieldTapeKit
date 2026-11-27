@@ -49,11 +49,11 @@ A copy off the OP-1 never overwrites a local file. A taken name gets a number, a
 
 A call stops at the first failure and reports exactly what it changed:
 
-- **``FieldError/changed``** lists every file already written or deleted on the OP-1. It's empty when nothing on the OP-1 changed.
+- **``FieldError/changed``** lists every file already written or deleted on the OP-1, and one that may have been, when the connection was lost during its write or delete. It's empty when nothing on the OP-1 changed.
 - **There's no automatic retry,** and no rollback of an existing tape. A second round of writes to a device that just failed is more likely to make things worse. The copy or the confirmation covers what was there, and the app can offer to restore again.
-- **The one cleanup:** a new tape that fails partway is deleted once, since it holds nothing that isn't elsewhere and would use up a slot. If that fails too, it's in ``FieldError/changed``.
+- **The one cleanup:** a new tape that fails partway is deleted once, since it holds nothing that isn't elsewhere and would use up a slot. If that fails too, or the connection was lost, it's in ``FieldError/changed``.
 - **Once a replace has deleted something, cancelling no longer stops it,** so a tape or file isn't left half-written by a cancel.
-- **A request that gets no answer** is waited for up to 90 seconds, then the connection is treated as gone.
+- **A request that gets no answer** is waited for up to 90 seconds, then the connection is treated as gone. So is a request that stalls and comes back empty. After that, nothing more is sent, not even a cleanup, since the OP-1 answers nothing more until it leaves MTP mode.
 
 ### Rule 7: only standard MTP
 

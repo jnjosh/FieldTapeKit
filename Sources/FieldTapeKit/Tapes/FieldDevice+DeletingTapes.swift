@@ -45,7 +45,8 @@ extension FieldDevice {
     /// archived, it isn't deleted. Its files are deleted first, then its folder.
     ///
     /// If anything fails after the archive is made, or the task is cancelled then, the archive is kept in `folder`.
-    /// If a delete fails part way, the error's ``FieldError/changed`` lists the files already deleted.
+    /// If a delete fails part way, the error's ``FieldError/changed`` lists the files already deleted, and the one
+    /// being deleted if the connection was lost during it.
     ///
     /// - Parameters:
     ///   - tape: The tape to move, from ``tapes()`` or ``tape(named:)``.
@@ -80,7 +81,8 @@ extension FieldDevice {
     /// 5. The tape is listed again, unchanged, and its files are deleted, then its folder.
     ///
     /// Nothing changes before the last step. If a delete fails part way, the error's ``FieldError/changed`` lists
-    /// the files already deleted. Cancelling is checked between reads.
+    /// the files already deleted, and the one being deleted if the connection was lost during it. Cancelling is
+    /// checked between reads.
     ///
     /// - Parameters:
     ///   - tape: The tape to delete, from ``tapes()`` or ``tape(named:)``.
@@ -181,7 +183,8 @@ extension FieldDevice {
     ///
     /// It checks first that the confirmation is unused, from this connection, and that the tape's files and
     /// `tape.json` are still exactly as confirmed. It's used up as soon as the first delete is sent. If a delete
-    /// fails part way, the error's ``FieldError/changed`` lists the files already deleted, and nothing more is tried.
+    /// fails part way, the error's ``FieldError/changed`` lists the files already deleted, and the one being deleted
+    /// if the connection was lost during it, and nothing more is tried.
     ///
     /// - Parameter deletion: From ``prepareToDelete(_:)``, shown to the person who confirmed it.
     /// - Throws: `FieldError` with `.changedSinceConfirmation`, `.confirmationAlreadyUsed`, `.disconnected`,

@@ -12,7 +12,8 @@ public struct FieldError: Error, Sendable, LocalizedError {
     public let path: FilePath?
     /// The PTP response code, when the OP-1 refused a request.
     public let responseCode: UInt16?
-    /// What was already written or deleted on the OP-1 before the error, if anything.
+    /// What was already written or deleted on the OP-1 before the error, if anything, and what may have been, when
+    /// the connection was lost during a request that writes or deletes.
     public let changed: [FilePath]
     /// The error behind this one, such as the system's error for `localFileFailed`, or ImageCaptureCore's for
     /// ``FieldDevice/ConnectionEvent/couldNotOpen(_:)``.
@@ -39,7 +40,8 @@ public struct FieldError: Error, Sendable, LocalizedError {
             self.description = description
         }
 
-        /// The OP-1 was unplugged, left MTP mode, or stopped answering.
+        /// The OP-1 was unplugged, left MTP mode, or stopped answering. After a stall on 1.7.3 the OP-1 answers nothing
+        /// more until it leaves MTP mode, so FieldTapeKit sends nothing more, and leaves what a call half-made in place.
         public static let disconnected = Code("disconnected")
         /// The OP-1 didn't answer in time, but is still connected. Not thrown since 2026-11-16: a request that
         /// gets no answer is waited for, then the session is `disconnected` (ADR 0002's change log).
@@ -99,6 +101,17 @@ public struct FieldError: Error, Sendable, LocalizedError {
     /// The same error, saying exactly this was changed on the OP-1.
     func replacing(changed: [FilePath]) -> FieldError {
         FieldError(code, path: path, responseCode: responseCode, changed: changed, underlying: underlying, reason: reason)
+    }
+
+    /// Whether the request that failed was sent, and the connection was lost before its answer, so what it did on
+    /// the OP-1 isn't known.
+    var outcomeIsUnknown: Bool {
+        if case .lost = underlying as? MTPError { true } else { false }
+    }
+
+    /// The same error, also listing `path` in `changed` if the request that failed may have changed it.
+    func adding(ifChanged path: FilePath) -> FieldError {
+        outcomeIsUnknown && !changed.contains(path) ? adding(changed: [path]) : self
     }
 
     /// The same error, also saying what had already been changed on the OP-1.
@@ -169,7 +182,7 @@ public struct FieldError: Error, Sendable, LocalizedError {
     public var recoverySuggestion: String? {
         switch code {
         case .disconnected:
-            "Put the OP-1 in MTP mode and connect it again. If it says MTP is connected but nothing appears, restart the OP-1."
+            "Leave MTP mode on the OP-1 and enter it again, or reconnect it in MTP mode. If it says MTP is connected but nothing appears, restart the OP-1."
         case .timedOut:
             "It's still connected, so try again."
         case .notAuthorized:
@@ -229,7 +242,7 @@ extension FieldError {
                 FieldError(.deviceRefused, path: path, underlying: error)
             case .timedOut:
                 FieldError(.timedOut, path: path, underlying: error)
-            case .disconnected:
+            case .disconnected, .lost:
                 FieldError(.disconnected, path: path, underlying: error)
             }
         default:

@@ -47,6 +47,14 @@ package enum PTPContainer {
         while let param = try? reader.u32() { params.append(param) }
         return params
     }
+
+    /// An event container as a log shows it, such as "event 0x4006 0x5001 0x0 0x0", or its size if it isn't one.
+    static func eventDescription(_ data: Data) -> String {
+        var reader = PTPReader(Data(data))
+        guard (try? reader.u32()) != nil, (try? reader.u16()) == PTPContainerType.event, let code = try? reader.u16(),
+              (try? reader.u32()) != nil else { return "event of \(data.count) bytes that couldn't be read" }
+        return String(format: "event 0x%04X", code) + responseParams(data).map { String(format: " 0x%X", $0) }.joined()
+    }
 }
 
 extension Data {

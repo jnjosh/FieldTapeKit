@@ -56,11 +56,13 @@ extension FieldDevice {
     /// Restoring onto other firmware than the archive's isn't refused; ``ReelArchive/firmware`` lets an app warn.
     ///
     /// A new tape that fails after its folder is made is deleted once, its files first, then its folder. If that
-    /// fails too, ``FieldError/changed`` lists it. Cancelling is checked between files.
+    /// fails too, or the connection was lost, as after a stall, ``FieldError/changed`` lists it. Cancelling is
+    /// checked between files.
     ///
     /// Over an existing tape there's no rollback (safety rule 6). Once its first file is deleted, cancelling no
     /// longer stops the restore, so a tape isn't left half-written for that. If anything fails,
-    /// ``FieldError/changed`` lists the files already replaced, and the archive or confirmation covers what was there. An archive made in step 2
+    /// ``FieldError/changed`` lists the files already replaced, and one whose state isn't known because the
+    /// connection was lost during it. The archive or confirmation covers what was there. An archive made in step 2
     /// is kept, even if the restore fails.
     ///
     /// - Parameters:
@@ -224,7 +226,9 @@ extension FieldDevice {
                 progress?.complete(count: data.count)
             } catch {
                 guard let error = FieldError.wrapping(error, path: path) as? FieldError else { throw error }
-                throw error.replacing(changed: changed)
+                // What the failed write already says it left, such as a file its cleanup couldn't delete, is kept.
+                throw error.replacing(changed: changed + error.changed.filter { !changed.contains($0) })
+                    .adding(ifChanged: path)
             }
         }
         guard let made = try await tape(named: existing.name) else {

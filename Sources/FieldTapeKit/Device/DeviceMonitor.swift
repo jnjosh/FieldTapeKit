@@ -40,6 +40,8 @@ final class DeviceMonitor: NSObject {
 
     /// OP-1s whose session or catalog isn't ready yet.
     private var opening: Set<ObjectIdentifier> = []
+    /// What ImageCaptureCore reported about each OP-1 in `opening`, for its session once there is one.
+    private var openingNotes: [ObjectIdentifier: [String]] = [:]
     private var connected: [ObjectIdentifier: (transport: ImageCaptureTransport, device: FieldDevice)] = [:]
 
     /// The probe always saw the catalog about 0.4 s after the session opened, and never needed this.
@@ -120,6 +122,7 @@ final class DeviceMonitor: NSObject {
         guard !opening.contains(key), connected[key] == nil else { return }
         log.info("Found \(camera.name ?? "OP-1", privacy: .public), opening a session")
         opening.insert(key)
+        openingNotes[key] = []
         camera.delegate = self
         camera.requestOpenSession()
     }
@@ -130,6 +133,7 @@ final class DeviceMonitor: NSObject {
         if let error {
             log.error("Session failed: \(String(describing: error), privacy: .public)")
             opening.remove(key)
+            openingNotes[key] = nil
             hub.couldNotOpen(FieldError(.deviceRefused, underlying: error))
             return
         }
@@ -143,17 +147,25 @@ final class DeviceMonitor: NSObject {
 
     /// The probe always waited for this before sending PTP.
     fileprivate func catalogReady(_ camera: ICCameraDevice) {
+        noted("catalog ready: \(camera.mediaFiles?.count ?? 0) media files, \(camera.contents?.count ?? 0) top-level items",
+              on: ObjectIdentifier(camera))
         Task { await connect(camera) }
     }
 
     private func connect(_ camera: ICCameraDevice) async {
         let key = ObjectIdentifier(camera)
         guard opening.remove(key) != nil else { return }
+        defer { openingNotes[key] = nil }
         let transport = ImageCaptureTransport(camera: camera)
         let usb = USBIdentity(vendorID: Int(camera.usbVendorID), productID: Int(camera.usbProductID), name: camera.name)
         do {
             let device = try await FieldDevice.connect(over: transport, usb: usb)
             log.info("Connected: firmware \(device.info.firmware, privacy: .public)")
+            // Takes the notes before each hop, so one that arrives meanwhile is logged after them, in order.
+            while let notes = openingNotes[key], !notes.isEmpty {
+                openingNotes[key] = []
+                for note in notes { await device.session.hostNote(note) }
+            }
             connected[key] = (transport, device)
             hub.connected(device)
         } catch {
@@ -165,11 +177,22 @@ final class DeviceMonitor: NSObject {
     fileprivate func removed(_ device: ICDevice) {
         let key = ObjectIdentifier(device)
         opening.remove(key)
+        openingNotes[key] = nil
         guard let (transport, fieldDevice) = connected.removeValue(forKey: key) else { return }
         log.info("Disconnected")
         transport.markRemoved()
         Task { await fieldDevice.markRemoved() }
         hub.disconnected(fieldDevice.id)
+    }
+
+    /// Logs something ImageCaptureCore reported by itself with the OP-1's MTP requests, as it shares their connection.
+    fileprivate func noted(_ note: String, on key: ObjectIdentifier) {
+        if let device = connected[key]?.device {
+            Task { await device.session.hostNote(note) }
+        } else {
+            // Before the session, or while it's being made. Anything after the OP-1 is gone is dropped.
+            openingNotes[key]?.append(note)
+        }
     }
 }
 
@@ -199,14 +222,70 @@ extension DeviceMonitor: ICCameraDeviceDelegate {
         Task { @MainActor in removed(device) }
     }
 
-    nonisolated func device(_ device: ICDevice, didCloseSessionWithError error: (any Error)?) {}
-    nonisolated func cameraDevice(_ camera: ICCameraDevice, didAdd items: [ICCameraItem]) {}
-    nonisolated func cameraDevice(_ camera: ICCameraDevice, didRemove items: [ICCameraItem]) {}
-    nonisolated func cameraDevice(_ camera: ICCameraDevice, didReceiveThumbnail thumbnail: CGImage?, for item: ICCameraItem, error: (any Error)?) {}
-    nonisolated func cameraDevice(_ camera: ICCameraDevice, didReceiveMetadata metadata: [AnyHashable: Any]?, for item: ICCameraItem, error: (any Error)?) {}
-    nonisolated func cameraDevice(_ camera: ICCameraDevice, didRenameItems items: [ICCameraItem]) {}
-    nonisolated func cameraDevice(_ camera: ICCameraDevice, didReceivePTPEvent eventData: Data) {}
-    nonisolated func cameraDeviceDidChangeCapability(_ camera: ICCameraDevice) {}
-    nonisolated func cameraDeviceDidRemoveAccessRestriction(_ device: ICDevice) {}
-    nonisolated func cameraDeviceDidEnableAccessRestriction(_ device: ICDevice) {}
+    // What ImageCaptureCore does by itself. Only counts, handles and sizes are logged, never names.
+
+    nonisolated func device(_ device: ICDevice, didCloseSessionWithError error: (any Error)?) {
+        note("session closed" + Self.described(error), on: device)
+    }
+
+    nonisolated func device(_ device: ICDevice, didEncounterError error: (any Error)?) {
+        note("device error" + Self.described(error), on: device)
+    }
+
+    nonisolated func device(_ device: ICDevice, didReceiveStatusInformation status: [ICDeviceStatus: Any]) {
+        note("status with \(status.count) entries", on: device)
+    }
+
+    nonisolated func cameraDevice(_ camera: ICCameraDevice, didAdd items: [ICCameraItem]) {
+        note("items added: " + Self.described(items), on: camera)
+    }
+
+    nonisolated func cameraDevice(_ camera: ICCameraDevice, didRemove items: [ICCameraItem]) {
+        note("items removed: " + Self.described(items), on: camera)
+    }
+
+    nonisolated func cameraDevice(_ camera: ICCameraDevice, didReceiveThumbnail thumbnail: CGImage?, for item: ICCameraItem, error: (any Error)?) {
+        note("thumbnail for " + Self.described([item]) + Self.described(error), on: camera)
+    }
+
+    nonisolated func cameraDevice(_ camera: ICCameraDevice, didReceiveMetadata metadata: [AnyHashable: Any]?, for item: ICCameraItem, error: (any Error)?) {
+        note("metadata for " + Self.described([item]) + Self.described(error), on: camera)
+    }
+
+    nonisolated func cameraDevice(_ camera: ICCameraDevice, didRenameItems items: [ICCameraItem]) {
+        note("items renamed: " + Self.described(items), on: camera)
+    }
+
+    nonisolated func cameraDevice(_ camera: ICCameraDevice, didReceivePTPEvent eventData: Data) {
+        note(PTPContainer.eventDescription(eventData), on: camera)
+    }
+
+    nonisolated func cameraDeviceDidChangeCapability(_ camera: ICCameraDevice) {
+        note("capabilities changed: \(camera.capabilities.count) now", on: camera)
+    }
+
+    nonisolated func cameraDeviceDidRemoveAccessRestriction(_ device: ICDevice) {
+        note("access restriction removed", on: device)
+    }
+
+    nonisolated func cameraDeviceDidEnableAccessRestriction(_ device: ICDevice) {
+        note("access restricted", on: device)
+    }
+
+    private nonisolated func note(_ note: String, on device: ICDevice) {
+        let key = ObjectIdentifier(device)
+        Task { @MainActor in noted(note, on: key) }
+    }
+
+    private nonisolated static func described(_ error: (any Error)?) -> String {
+        guard let error = error as NSError? else { return "" }
+        return ", error \(error.domain) \(error.code)"
+    }
+
+    private nonisolated static func described(_ items: [ICCameraItem]) -> String {
+        let shown = items.prefix(5).map { item in
+            String(format: "0x%X", item.ptpObjectHandle) + ((item as? ICCameraFile).map { " (\($0.fileSize) bytes)" } ?? "")
+        }
+        return "\(items.count)" + (shown.isEmpty ? "" : ", " + shown.joined(separator: " ")) + (items.count > 5 ? " …" : "")
+    }
 }

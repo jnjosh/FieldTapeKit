@@ -73,7 +73,7 @@ This is the canonical list. Symbols whose behavior depends on these link here.
 - **It never appears in ``FieldDevice/connections``,** and never disconnects. A test can't simulate a person unplugging the OP-1 or leaving MTP mode through the public API.
 - **It's always firmware 1.7.3,** with ``FieldDeviceInfo/isFirmwareTested`` true, and the serial number "SIMULATED".
 - **It answers at once.** A real OP-1 reads at about 20 MB/s and writes at about 7 MB/s, and every partial read costs time for everything before it in the file. Code that shows progress or times out should be checked on hardware too.
-- **It doesn't stall.** On a Mac and on an iPad, a real OP-1 has stopped answering in the middle of chunked reads (<doc:Performance>).
+- **It doesn't stall.** A real OP-1 sometimes stops answering in the middle of a large read (<doc:Performance>).
 - **Album writing is off,** as on 1.7.3, so ``FieldDevice/restoreSide(_:from:conflict:progress:)`` throws ``FieldError/Code/notAllowed``.
 - **No other app shares it,** as Image Capture can on a Mac.
 

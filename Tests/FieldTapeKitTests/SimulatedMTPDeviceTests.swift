@@ -131,7 +131,7 @@ import Testing
         let (device, handles) = await populated(faults: [.silent(fromRequest: 2)])
         let session = session(device)
         #expect(try await session.object(handles.json) == Data("{}".utf8))
-        await #expect(throws: MTPError.disconnected) { try await session.object(handles.track) }
+        await #expect(throws: MTPError.lost(.getObject)) { try await session.object(handles.track) }
         #expect(await device.requestCount == 2, "the request, and no ping")
         await #expect(throws: MTPError.disconnected) { try await session.storageIDs() }
         #expect(await device.requestCount == 2)
@@ -162,7 +162,7 @@ import Testing
         let dataset = PTPObjectInfo.dataset(storageID: SimulatedMTPDevice.storageID, format: PTPObjectFormat.wav,
                                             size: UInt32(track.count), parent: handles.tape, filename: "track_2.wav")
         _ = try await session.sendObjectInfo(storage: SimulatedMTPDevice.storageID, parent: handles.tape, dataset: dataset)
-        await #expect(throws: MTPError.disconnected) { try await session.sendObject(track) }
+        await #expect(throws: MTPError.lost(.sendObject)) { try await session.sendObject(track) }
         #expect(await device.stored("track_2.wav", in: "2026-220#02") == track.prefix(track.count / 2))
         #expect(await device.unpluggedAt == 2)
         #expect(await session.isDisconnected)
@@ -174,7 +174,19 @@ import Testing
         let (device, handles) = await populated(faults: [.unplug(during: .getObject, name: "track_1.wav")])
         let session = session(device)
         #expect(try await session.object(handles.json) == Data("{}".utf8), "another file reads")
-        await #expect(throws: MTPError.disconnected) { try await session.object(handles.track) }
+        await #expect(throws: MTPError.lost(.getObject)) { try await session.object(handles.track) }
+    }
+
+    @Test func aStallComesBackEmptyAndNothingAnswersAfterIt() async throws {
+        let (device, handles) = await populated(faults: [.stall(during: .getObject, name: "track_1.wav", after: .milliseconds(20))])
+        let raw = PTPContainer.command(.getObject, transactionID: 1, params: [handles.track])
+        let stalled = try await device.transact(command: raw, dataOut: nil)
+        #expect(stalled.data.isEmpty && stalled.response.isEmpty)
+        #expect(await device.stalledAt == 1)
+        let session = MTPSession(transport: device, timeout: .milliseconds(100), slowAfter: .milliseconds(50))
+        await #expect(throws: MTPError.lost(.getStorageIDs)) { try await session.storageIDs() }
+        await device.leaveAndReenterMTPMode()
+        #expect(await device.stalledAt == nil, "leaving MTP mode ends it")
     }
 
     @Test func transfersTakeAsLongAsTheirSpeedSays() async throws {

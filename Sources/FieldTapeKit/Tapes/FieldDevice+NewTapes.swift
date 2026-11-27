@@ -13,7 +13,8 @@ extension FieldDevice {
     /// 4. The tape is read again and checked against what was written.
     ///
     /// If anything fails after the folder is made, the half-made tape is deleted once, its files first, then its
-    /// folder. If that fails too, ``FieldError/changed`` lists it.
+    /// folder. If that fails too, ``FieldError/changed`` lists it. If the connection was lost, as after a stall,
+    /// nothing is tried: the tape is left, and `changed` lists it.
     ///
     /// - Parameters:
     ///   - name: The new tape's name, which must not be taken, ignoring case.
@@ -163,9 +164,10 @@ extension FieldDevice {
 
     /// Deletes a tape this call made and that didn't come out right, its files first, then its folder, and returns
     /// the error to throw. Once it's gone, nothing on the OP-1 was changed. If the delete fails, the error lists
-    /// the tape in `changed`.
+    /// the tape in `changed`. After the connection was lost, nothing is tried: the tape is left and listed.
     private func removeHalfMadeTape(_ path: FilePath, after error: any Error) async -> any Error {
         let wrapped = FieldError.wrapping(error, path: path)
+        if let lost = wrapped as? FieldError, lost.code == .disconnected { return lost.replacing(changed: [path]) }
         do {
             if let folder = try await locate(path) {
                 for child in try await children(of: folder) {

@@ -382,6 +382,46 @@ import Testing
             #expect(await !device.isConnected)
         }
 
+        /// A stall as on 1.7.3: the request comes back empty after a while, and nothing answers after it.
+        func stalled(_ operation: PTPOperation, _ name: String) -> (FieldDevice, SimulatedMTPDevice) {
+            device([.stall(during: operation, name: name, after: .milliseconds(30))], slowAfter: .milliseconds(10))
+        }
+
+        @Test func aStallMidRestoreLeavesTheNewTapeAndSendsNothingMore() async throws {
+            let folder = try folder()
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let archive = try await archive(in: folder)
+            let (device, simulator) = stalled(.getObject, "track_3.wav")
+            let name = try TapeName("restored")
+            await #expect { try await device.restoreTape(from: archive, as: name) } throws: { error in
+                code(error) == .disconnected && (error as? FieldError)?.changed == ["tapes/restored"]
+            }
+            let stalledAt = try #require(await simulator.stalledAt)
+            #expect(await simulator.sentOperations.count == stalledAt, "no cleanup, no listing, no retry")
+            #expect(await simulator.stored("track_3.wav", in: "restored") != nil, "the half-made tape is left")
+            #expect(await !device.isConnected)
+        }
+
+        @Test func aStallMidDeleteListsTheFileWhoseStateIsntKnown() async throws {
+            let (device, simulator) = stalled(.deleteObject, "track_3.wav")
+            let deletion = try await device.prepareToDelete(try await tape(device))
+            let error = try #require(await #expect(throws: FieldError.self) { try await device.deleteTape(deletion) })
+            #expect(error.code == .disconnected)
+            #expect(error.changed.last == tapePath.appending("track_3.wav"))
+            #expect(error.changed.dropLast().map { $0.lastComponent!.string } == (await simulator.deleted), "and what went before it")
+            #expect(await simulator.sentOperations.count == (try #require(await simulator.stalledAt)))
+        }
+
+        @Test func aStallMidWriteListsTheFileAndDoesntCleanUp() async throws {
+            let (device, simulator) = stalled(.sendObject, "track_2.wav")
+            let path = tapePath.appending("track_2.wav")
+            try await device.removeItem(try await device.prepareToRemove(at: path))
+            await #expect { try await device.write(track, to: path) } throws: { error in
+                code(error) == .disconnected && (error as? FieldError)?.changed == [path]
+            }
+            #expect(await simulator.sentOperations.last == PTPOperation.sendObject.rawValue, "no delete after it")
+        }
+
         @Test func aSlowTransferAtTheOP1sSpeedIsWaitedFor() async throws {
             let folder = try folder()
             defer { try? FileManager.default.removeItem(at: folder) }

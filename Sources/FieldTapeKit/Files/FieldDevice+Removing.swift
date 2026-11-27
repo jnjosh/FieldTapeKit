@@ -51,7 +51,11 @@ extension FieldDevice {
             }
             try await matchAgain(after.handle, at: before.path, to: copy.sha256)
             try Task.checkCancellation()
-            try await session.deleteObject(after.handle)
+            do {
+                try await session.deleteObject(after.handle)
+            } catch {
+                throw (FieldError.wrapping(error, path: before.path) as? FieldError)?.adding(ifChanged: before.path) ?? error
+            }
             return copy.url
         } catch {
             throw FieldError.wrapping(error, path: path)
@@ -79,7 +83,8 @@ extension FieldDevice {
     ///
     /// It checks first that the confirmation is unused, from this connection, and still matches the OP-1 exactly.
     /// It's used up as soon as the first delete is sent. If a delete fails partway, the error's
-    /// ``FieldError/changed`` lists what was already deleted, and nothing more is tried (ADR 0002, safety rule 6).
+    /// ``FieldError/changed`` lists what was already deleted, and the item being deleted if the connection was lost
+    /// during it, and nothing more is tried (ADR 0002, safety rule 6).
     ///
     /// - Parameter deletion: From ``prepareToRemove(at:)``, shown to the person who confirmed it.
     /// - Throws: `FieldError` with `.changedSinceConfirmation`, `.confirmationAlreadyUsed`, `.disconnected`,
@@ -109,7 +114,8 @@ extension FieldDevice {
     // MARK: Helpers
 
     /// Sends a DeleteObject for each target in order, and stops at the first that fails. Its error's `changed` lists
-    /// what was already deleted, and nothing more is tried (ADR 0002, safety rule 6).
+    /// what was already deleted, and the one that failed if the connection was lost during it, and nothing more is
+    /// tried (ADR 0002, safety rule 6).
     func deleteInOrder(_ targets: [(handle: UInt32, item: FieldItem)]) async throws {
         var deleted: [FilePath] = []
         for target in targets {
@@ -117,7 +123,7 @@ extension FieldDevice {
                 try await session.deleteObject(target.handle)
             } catch {
                 guard let error = FieldError.wrapping(error, path: target.item.path) as? FieldError else { throw error }
-                throw error.adding(changed: deleted)
+                throw error.adding(changed: deleted).adding(ifChanged: target.item.path)
             }
             deleted.append(target.item.path)
         }

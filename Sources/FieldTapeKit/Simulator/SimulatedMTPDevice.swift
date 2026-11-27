@@ -41,6 +41,11 @@ actor SimulatedMTPDevice: MTPTransport {
         /// SendObject leaves the object holding the first half of its data. What a real OP-1 keeps of a cut-off
         /// write isn't known, and half is the case that has to be handled.
         case unplug(during: PTPOperation, name: String)
+        /// The first request of this operation on the object with this name stalls: after `after`, it comes back with
+        /// no response and no data, as ImageCaptureCore ends a stall on 1.7.3, and no later request gets an answer,
+        /// until the OP-1 leaves MTP mode (PROBE-NOTES.md, 2026-11-25). The stalled request does nothing here. What a
+        /// real OP-1 does with a stalled write or delete isn't known.
+        case stall(during: PTPOperation, name: String, after: Duration)
         /// Every data phase takes as long as it would at these speeds, in bytes per second: reads with GetObject and
         /// GetPartialObject, writes with SendObject.
         case transfers(readingAt: Int, writingAt: Int)
@@ -92,6 +97,8 @@ actor SimulatedMTPDevice: MTPTransport {
     private(set) var sentOperations: [UInt16] = []
     /// The request an `unplug` fault fired on, counted as `requestCount` is. Every request after it fails.
     private(set) var unpluggedAt: Int?
+    /// The request a `stall` fault fired on, counted as `requestCount` is. No request after it is answered.
+    private(set) var stalledAt: Int?
     /// The file SendObjectInfo announced, waiting for its SendObject.
     private var pending: UInt32?
     /// The album as the OP-1 itself holds it, by side name. A side deleted over MTP is back from it after a
@@ -209,6 +216,8 @@ actor SimulatedMTPDevice: MTPTransport {
         }
         objects = renumbered
         pending = nil
+        // Leaving MTP mode is what ends a stall.
+        stalledAt = nil
         if let mixdown = objects.first(where: { $0.value.parent == Self.root && $0.value.name == "mixdown" })?.key {
             let keepsItsOwn = faults.contains { if case .albumKeepsItsOwn = $0 { true } else { false } }
             for side in Self.sideNames {
@@ -270,6 +279,13 @@ actor SimulatedMTPDevice: MTPTransport {
             }
             throw MTPError.disconnected
         }
+        if stalledAt != nil { try await Self.neverAnswer() }
+        if let operation = PTPOperation(rawValue: code), let (index, delay) = stallFault(for: operation, params) {
+            faults.remove(at: index)
+            stalledAt = request
+            try await Task.sleep(for: delay)
+            return MTPTransaction(data: Data(), response: Data())
+        }
 
         for fault in faults {
             switch fault {
@@ -297,11 +313,26 @@ actor SimulatedMTPDevice: MTPTransport {
 
     /// The index of an `unplug` fault for this request, if one matches: its operation, on the object it names.
     private func unplugFault(for operation: PTPOperation, _ params: [UInt32]) -> Int? {
-        let handle = operation == .sendObject ? pending : params.first
-        guard let name = handle.flatMap({ objects[$0]?.name }) else { return nil }
+        guard let name = target(of: operation, params) else { return nil }
         return faults.firstIndex { fault in
             if case .unplug(let during, let target) = fault { during == operation && target == name } else { false }
         }
+    }
+
+    /// The index and delay of a `stall` fault for this request, if one matches: its operation, on the object it names.
+    private func stallFault(for operation: PTPOperation, _ params: [UInt32]) -> (Int, Duration)? {
+        guard let name = target(of: operation, params) else { return nil }
+        for (index, fault) in faults.enumerated() {
+            if case .stall(let during, let target, let delay) = fault, during == operation, target == name { return (index, delay) }
+        }
+        return nil
+    }
+
+    /// The name of the object a request is about: the one waiting for its data for a SendObject, or the first
+    /// parameter's.
+    private func target(of operation: PTPOperation, _ params: [UInt32]) -> String? {
+        let handle = operation == .sendObject ? pending : params.first
+        return handle.flatMap { objects[$0]?.name }
     }
 
     /// Waits as long as the data phase would take at the speeds of a `transfers` fault, if there is one.

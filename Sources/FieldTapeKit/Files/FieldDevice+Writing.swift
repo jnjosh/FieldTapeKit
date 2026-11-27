@@ -74,7 +74,8 @@ extension FieldDevice {
     /// the name, and audio is in the format the OP-1 uses there (`WriteRules`). The name is sent lowercase, as the
     /// OP-1 stores names. If the send fails or is cancelled partway, the half-made file is deleted. If the file reads
     /// back differently, it's deleted and `verificationFailed` is thrown. Either way, `changed` lists the file only
-    /// if it couldn't be deleted.
+    /// if it couldn't be deleted. If the connection is lost during the send, as after a stall, nothing more is sent:
+    /// the file is left as it is, and `changed` lists it.
     ///
     /// A replace checks all of that, and the copy or the confirmation, before deleting the old file. Once it's
     /// deleted, cancelling no longer stops the write, so the path isn't left empty for that, and any failure after
@@ -147,8 +148,13 @@ extension FieldDevice {
             let dataset = PTPObjectInfo.dataset(storageID: storageID, format: PTPObjectFormat.association, size: 0,
                                                 parent: parent.handle, filename: newName,
                                                 associationType: PTPAssociationType.genericFolder)
-            let handle = try await session.sendObjectInfo(storage: storageID, parent: parent.handle, dataset: dataset)
             let newPath = parent.path.appending(newName)
+            let handle: UInt32
+            do {
+                handle = try await session.sendObjectInfo(storage: storageID, parent: parent.handle, dataset: dataset)
+            } catch {
+                throw (FieldError.wrapping(error, path: newPath) as? FieldError)?.adding(ifChanged: newPath) ?? error
+            }
             do {
                 return FieldItem(path: newPath, info: try await session.objectInfo(handle))
             } catch {
@@ -188,7 +194,11 @@ extension FieldDevice {
                                          progress: progress)
             }
             if case .confirmed(let confirmation) = options.existing.rule { usedConfirmations.insert(confirmation.id) }
-            try await session.deleteObject(existing.handle)
+            do {
+                try await session.deleteObject(existing.handle)
+            } catch {
+                throw (FieldError.wrapping(error, path: existing.path) as? FieldError)?.adding(ifChanged: existing.path) ?? error
+            }
             // The old file is gone, so the write runs to the end whatever happens to the caller's task: an
             // unstructured task isn't cancelled with it.
             let send = Task {
@@ -254,7 +264,12 @@ extension FieldDevice {
         let newName = newPath.lastComponent!.string
         let dataset = PTPObjectInfo.dataset(storageID: storageID, format: WriteRules.format(of: newName),
                                             size: UInt32(data.count), parent: parent.handle, filename: newName)
-        let handle = try await session.sendObjectInfo(storage: storageID, parent: parent.handle, dataset: dataset)
+        let handle: UInt32
+        do {
+            handle = try await session.sendObjectInfo(storage: storageID, parent: parent.handle, dataset: dataset)
+        } catch {
+            throw (FieldError.wrapping(error, path: newPath) as? FieldError)?.adding(ifChanged: newPath) ?? error
+        }
         do {
             try Task.checkCancellation()
             try await session.sendObject(data)
@@ -294,7 +309,8 @@ extension FieldDevice {
     }
 
     /// Deletes a file this call just made and that didn't come out right, then returns the error to throw. If the
-    /// delete fails, the error says the file is still there (ADR 0002, safety rule 6).
+    /// delete fails, the error says the file is still there (ADR 0002, safety rule 6). After the connection was lost,
+    /// the session sends nothing, so the file is left as it is and listed.
     private func cleanUp(_ handle: UInt32, at path: FilePath, after error: any Error) async -> any Error {
         let wrapped = FieldError.wrapping(error, path: path)
         do {

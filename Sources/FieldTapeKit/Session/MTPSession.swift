@@ -10,8 +10,12 @@ package enum MTPError: Error, Equatable {
     /// No answer in time, but the device is still there. Not thrown since 2026-11-16, when the ping was dropped; kept
     /// for `FieldError.Code.timedOut`.
     case timedOut(PTPOperation)
-    /// No answer by the session's timeout, or the device was removed. Every later request throws this too.
+    /// The session was already disconnected, so nothing was sent.
     case disconnected
+    /// The request was sent, and then the connection was lost before a usable answer: no answer by the session's
+    /// timeout, the device was removed, or a stalled request came back empty. What the request did on the OP-1 isn't
+    /// known. Every later request throws `disconnected`.
+    case lost(PTPOperation)
 }
 
 package struct MTPReply: Sendable {
@@ -25,15 +29,20 @@ package struct MTPReply: Sendable {
 /// Sends one PTP transaction at a time to a device, with a timeout on each.
 ///
 /// A request that hasn't answered in `slowAfter` is noted as slow, and waited for until `timeout`: on 1.7.3 a read
-/// sometimes stalls for about 60 s and then answers (PROBE-NOTES.md, 2026-11-16). Only a request that hasn't
-/// answered by `timeout` makes the session disconnected. There's no ping: ImageCaptureCore sends one request at a
+/// once stalled for about 60 s and then answered (PROBE-NOTES.md, 2026-11-16). The session becomes disconnected when
+/// a request hasn't answered by `timeout`, or when a request that was slow comes back without a readable response.
+/// That's how ImageCaptureCore ends a stall, at about 60 s, and on 1.7.3 every later request on the connection
+/// stalls too, until the OP-1 leaves MTP mode (PROBE-NOTES.md, 2026-11-25). So nothing more is sent, not even a
+/// cleanup, and the caller gets `lost` at once. There's no ping: ImageCaptureCore sends one request at a
 /// time, so a ping waits behind the stalled request and can't tell it from a dead device. An unplug is noticed at
 /// once anyway, from ImageCaptureCore removing the device.
 ///
 /// Every request, and how it ended, goes to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the
 /// category `mtp`, so a stall in an app shows which request it was. A request sent and its answer are info messages,
 /// seen live in Console. A slow request, a late answer or a refusal is a notice, and a failure is an error, both
-/// kept by the system. Every message is public: they name operations, object handles, offsets and sizes, never paths or contents.
+/// kept by the system. What ImageCaptureCore reports doing by itself is there too, as info, since it uses the same
+/// connection (`hostNote(_:)`). Every message is public: they name operations, object handles, offsets and sizes,
+/// never paths or contents.
 ///
 /// There's no OpenSession: ImageCaptureCore's session is enough (`session.implicit`), and OpenSession isn't in
 /// ADR 0002's rule 7. A Session Not Open response is reported like any other refusal.
@@ -49,6 +58,10 @@ package actor MTPSession {
     private(set) var isDisconnected = false
     /// Told about every request and how it ended, when set, to find which one a device stops answering.
     private var trace: (@Sendable (String) -> Void)?
+    /// What ImageCaptureCore reported before a trace was set, for the trace to start with. Only the last
+    /// `earlyNotesLimit` are kept, since most apps never set one.
+    private var earlyNotes: [String] = []
+    private static let earlyNotesLimit = 20
     private static let log = Logger(subsystem: "com.jnjosh.FieldTapeKit", category: "mtp")
 
     init(transport: any MTPTransport, timeout: Duration = .seconds(90), slowAfter: Duration = .seconds(30)) {
@@ -61,6 +74,19 @@ package actor MTPSession {
     /// came back and how long it took, or that it got no answer. It's for diagnosing, so it's package-only.
     package func setTrace(_ trace: (@Sendable (String) -> Void)?) {
         self.trace = trace
+        guard let trace else { return }
+        for note in earlyNotes { trace(note) }
+        earlyNotes = []
+    }
+
+    /// Logs something ImageCaptureCore reported on this connection that isn't an answer to a request, such as an
+    /// event from the OP-1, so a stall's log shows what else was going on.
+    func hostNote(_ note: String) {
+        let line = "· " + note
+        Self.note(.info, line, trace)
+        guard trace == nil else { return }
+        earlyNotes.append(line)
+        if earlyNotes.count > Self.earlyNotesLimit { earlyNotes.removeFirst() }
     }
 
     /// Sends one operation and returns its data phase and response parameters.
@@ -95,27 +121,37 @@ package actor MTPSession {
         } catch is RequestTimeout {
             Self.note(.error, "✕ \(operation): no answer after \(timeout), so the session is disconnected", trace)
             isDisconnected = true
-            throw MTPError.disconnected
+            throw MTPError.lost(operation)
         } catch MTPError.disconnected {
-            // The transport found the device gone, as ImageCaptureCore does once it's unplugged.
+            // The transport found the device gone, as ImageCaptureCore does once it's unplugged. It may not have
+            // sent the request, but that can't be told, so it counts as sent.
             Self.note(.error, "✕ \(operation): the device is gone, so the session is disconnected", trace)
             isDisconnected = true
-            throw MTPError.disconnected
+            throw MTPError.lost(operation)
         } catch {
             Self.note(.error, "✕ \(operation): \(error)", trace)
             throw error
         }
 
         guard let code = PTPContainer.responseCode(transaction.response) else {
-            Self.note(.error, "✕ \(operation): unreadable response", trace)
-            throw MTPError.unreadableResponse(operation)
+            let elapsed = clock.now - start
+            let stalled = elapsed >= slowAfter
+            Self.note(.error, "✕ \(operation): unreadable response, \(transaction.response.count) bytes, with "
+                      + "\(transaction.data.count) bytes of data, after \(Self.milliseconds(elapsed)) ms"
+                      + (stalled ? ", so the session is disconnected" : ""), trace)
+            guard stalled else { throw MTPError.unreadableResponse(operation) }
+            isDisconnected = true
+            throw MTPError.lost(operation)
         }
-        let elapsed = clock.now - start
+        let payload = PTPContainer.payload(transaction.data, for: operation)
+        // An object's size, so a later read of its handle can be told from others. Never its name.
+        let object = operation == .getObjectInfo && code == PTPResponseCode.ok ? try? PTPObjectInfo(payload) : nil
         Self.note(code == PTPResponseCode.ok ? .info : .default,
                   "← \(operation) " + String(format: "0x%04X", code) + ", \(transaction.data.count) bytes in, "
-                  + "\(elapsed.components.seconds * 1_000 + elapsed.components.attoseconds / 1_000_000_000_000_000) ms", trace)
+                  + "\(Self.milliseconds(clock.now - start)) ms"
+                  + (object.map { String(format: ", format 0x%04X", $0.format) + ", \($0.compressedSize) bytes" } ?? ""), trace)
         guard code == PTPResponseCode.ok else { throw MTPError.refused(operation, responseCode: code) }
-        return MTPReply(payload: PTPContainer.payload(transaction.data, for: operation),
+        return MTPReply(payload: payload,
                         params: PTPContainer.responseParams(transaction.response),
                         hadContainerHeader: PTPContainer.hasContainerHeader(transaction.data, for: operation))
     }
@@ -172,6 +208,39 @@ package actor MTPSession {
         try await send(.getPartialObject, [handle, offset, maxLength]).payload
     }
 
+    // MARK: Reopening
+
+    /// How closing and opening the transport's connection again went.
+    package enum Reopening: Sendable, Equatable {
+        case reopened
+        /// The transport has no connection to reopen, such as the simulator's.
+        case unsupported
+        case failed(String)
+    }
+
+    /// Closes ImageCaptureCore's session and opens it again, between requests. No MTP operation is sent from here:
+    /// ImageCaptureCore sends what it needs to. For FieldCheck, after a stall, and package-only: the OP-1 may leave MTP
+    /// mode when its session closes.
+    package func reopen(timeout limit: Duration = .seconds(30)) async -> Reopening {
+        await acquire()
+        defer { release() }
+        guard let transport = transport as? any MTPReopenableTransport else { return .unsupported }
+        var step = "close"
+        do {
+            Self.note(.info, "· closing ImageCaptureCore's session", trace)
+            try await Self.withTimeout(limit) { try await transport.closeSession() }
+            step = "open"
+            Self.note(.info, "· opening ImageCaptureCore's session", trace)
+            try await Self.withTimeout(limit) { try await transport.openSession() }
+            Self.note(.info, "· session opened", trace)
+            return .reopened
+        } catch {
+            let reason = error is RequestTimeout ? "no answer after \(limit)" : String(describing: error)
+            Self.note(.error, "· couldn't \(step) ImageCaptureCore's session: \(reason)", trace)
+            return .failed("couldn't \(step) the session: \(reason)")
+        }
+    }
+
     // MARK: One request at a time
 
     private func acquire() async {
@@ -202,6 +271,10 @@ package actor MTPSession {
     private nonisolated static func note(_ type: OSLogType, _ message: String, _ trace: (@Sendable (String) -> Void)?) {
         log.log(level: type, "\(message, privacy: .public)")
         trace?(message)
+    }
+
+    private nonisolated static func milliseconds(_ duration: Duration) -> Int64 {
+        duration.components.seconds * 1_000 + duration.components.attoseconds / 1_000_000_000_000_000
     }
 
     // MARK: Timeouts

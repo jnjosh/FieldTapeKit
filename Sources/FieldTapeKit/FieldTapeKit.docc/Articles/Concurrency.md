@@ -47,7 +47,7 @@ It's `consuming`, so a subprogress is used once. Each call's documentation says 
 
 A request the OP-1 doesn't answer is waited for: it's noted as slow after 30 seconds, and after 90 seconds the connection is treated as gone, and the call throws ``FieldError/Code/disconnected``, as does every later call on that device. Unplugging is noticed at once.
 
-On a Mac and on an iPad, a stalled request has instead come back empty after about 60 seconds. That throws ``FieldError/Code/deviceRefused``, and the connection stays open, but every later request stalled the same way until the OP-1 was reconnected. <doc:Performance> has more.
+On 1.7.3 a stalled request instead comes back empty after about 60 seconds, and every later request stalls the same way until the OP-1 leaves MTP mode. So a request that was slow and comes back empty also ends the connection, with ``FieldError/Code/disconnected``. <doc:Performance> has more.
 
 ## See Also
 

@@ -10,7 +10,7 @@ A ``FieldError`` has:
 
 - ``FieldError/code``, which says what went wrong.
 - ``FieldError/path``, the path on the OP-1 it's about, if any.
-- ``FieldError/changed``, every file already written or deleted on the OP-1 before the error. It's empty whenever the OP-1 wasn't touched.
+- ``FieldError/changed``, every file already written or deleted on the OP-1 before the error, and one that may have been, when the connection was lost during a write or delete. It's empty whenever the OP-1 wasn't touched.
 - ``FieldError/responseCode``, the MTP response code when the OP-1 refused a request.
 - ``FieldError/underlying``, the error behind it, such as the system's error for a local file.
 
@@ -36,7 +36,7 @@ FieldTapeKit never retries a write, so the app decides what happens next: try ag
 
 | Code | Meaning |
 | --- | --- |
-| ``FieldError/Code/disconnected`` | The OP-1 was unplugged, left MTP mode, or stopped answering for 90 seconds. Every later call on that ``FieldDevice`` throws it too. |
+| ``FieldError/Code/disconnected`` | The OP-1 was unplugged, left MTP mode, stopped answering for 90 seconds, or stalled. On 1.7.3 a stall ends after about 60 seconds, and the OP-1 answers nothing more until it leaves MTP mode, so FieldTapeKit sends nothing more, not even a cleanup. Every later call on that ``FieldDevice`` throws it too. |
 | ``FieldError/Code/notAuthorized`` | The person didn't allow access to connected devices. It ends ``FieldDevice/connections``. |
 | ``FieldError/Code/deviceRefused`` | The OP-1 refused a request, or sent a reply that couldn't be read. ``FieldError/responseCode`` says which, if known. |
 | ``FieldError/Code/timedOut`` | Not thrown since 2026-11-16. A request with no answer ends in `disconnected`. |

@@ -29,14 +29,14 @@ ImageCaptureCore holds transferred data for a while after a transfer. Copying a 
 
 ### Stalls
 
-Repeatedly on an iPad Pro and on a Mac, though not yet on an iPhone, a request to the OP-1 has stopped answering:
+On an iPhone, an iPad and a Mac, a large read from the OP-1 sometimes stops partway:
 
-- **When:** every stall so far came during a run of back-to-back partial reads of a large file, at a different point each time. Whole-file reads have stalled on the iPad, but not yet on the Mac.
-- **What happens:** after about 60 seconds the request comes back empty, as ``FieldError/Code/deviceRefused``, and every later request does the same until the OP-1 is unplugged and put back in MTP mode.
-- **What to do:** avoid long runs of ``FieldDevice/contents(of:range:)``, and if requests start failing this way, ask the person to reconnect the OP-1.
+- **When:** reads of large files, whole or in pieces as small as 64 KiB, at no fixed point. On 2026-11-25, about one whole read of a 22 MB track in three stalled.
+- **What happens:** after about 60 seconds the request comes back empty, and every later request stalls the same way until the OP-1 leaves MTP mode. FieldTapeKit ends the connection there, with ``FieldError/Code/disconnected``, and sends nothing more.
+- **What to do:** ask the person to leave MTP mode on the OP-1 and enter it again. That's enough, without unplugging or restarting it. Then find the OP-1 again in ``FieldDevice/connections``, and check ``FieldError/changed`` before trying again.
 - **To see which request stalled:** FieldTapeKit logs every request, and keeps a notice when one goes 30 seconds without an answer. <doc:IntegratingWithYourApp> shows how to read the log.
 
-The OP-1 itself is fine: FieldKit, which doesn't use ImageCaptureCore, copied the same tapes over the same cable with no stall. What causes it isn't known yet.
+The OP-1 can serve the same file without a stall: read with libmtp on a Mac, 16 KiB at a time, the same track read 100 times in a row cleanly. What ImageCaptureCore does that causes it isn't known yet.
 
 ### Listing
 

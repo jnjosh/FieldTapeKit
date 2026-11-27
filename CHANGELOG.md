@@ -8,10 +8,13 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 - **`ReelArchive.details(contentsOf:)`,** to list archives quickly. It returns a `ReelArchive.Details`, read from the archive's own `tape.json` and `reel.json` while skipping its tracks: about 30 ms for a full 508 MB archive on a Mac, against 0.24 s to open one fully. Nothing is checked, so it's never a `ReelArchive`, and a damaged archive lists as if it were sound until it's opened fully.
 
-- **Every MTP request is logged** to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the category `mtp`, so a stall in an app shows which request it was. A request and its answer are info messages. A slow request or a late answer is a notice, and a failure is an error, both kept by the system. No file names or contents are logged.
+- **Every MTP request is logged** to the unified log, under the subsystem `com.jnjosh.FieldTapeKit` and the category `mtp`, so a stall in an app shows which request it was. A request and its answer are info messages. A slow request or a late answer is a notice, and a failure is an error, both kept by the system. No file names or contents are logged. It also logs each object's format and size, how much came back with an unreadable response, and what ImageCaptureCore reports by itself, such as PTP events from the OP-1.
 
 ### Changed
 
+- **A stall ends the connection at once.** On firmware 1.7.3 a stalled request comes back empty after about 60 seconds, and the OP-1 answers nothing more until it leaves MTP mode. FieldTapeKit now treats that as `disconnected`, as it does a timeout, and sends nothing more: no cleanup and no listings, each of which used to wait another 60 seconds. A half-made new tape or file is left in place and listed in `FieldError.changed`. Before, the stalled request threw `deviceRefused`.
+- **`FieldError.changed` lists a file whose state isn't known,** when the connection was lost during its write or delete. Before, a delete that got no answer wasn't listed. A restore over an existing tape also no longer drops a new file its cleanup couldn't delete.
+- **`disconnected`'s recovery suggestion** says to leave MTP mode on the OP-1 and enter it again.
 - **Reading an archive skips the entries it doesn't need,** so `extractTrack(_:to:)` and restores no longer read through every track.
 
 ### Documentation Diff

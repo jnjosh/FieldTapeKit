@@ -26,6 +26,7 @@ enum PTPContainerType {
     static let command: UInt16 = 1
     static let data: UInt16 = 2
     static let response: UInt16 = 3
+    static let event: UInt16 = 4
 }
 
 package enum PTPObjectFormat {

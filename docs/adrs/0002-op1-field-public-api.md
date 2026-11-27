@@ -442,7 +442,7 @@ These hold across both layers. The tests check each one against the simulator.
 3. **Everything is checked before the first change:** names, folder rules, the 8-tape and 6-minute limits, archive consistency, and, once a FieldCheck baseline shows it's accurate, free space (section 1). A refusal changes nothing.
 4. **FieldTapeKit never touches files it didn't name.** It deletes only the paths it was asked to and that it listed. It never writes `readme.txt` or anything outside `tapes/`, `mixdown/`, `synth/user/` and `drum/user/`.
 5. **It never overwrites a local file.** Archives get a new name rather than replacing one.
-6. **It stops at the first failure and reports exactly what changed.** There's no automatic retry of writes and no rollback of an existing tape, and a timeout is followed only by a read-only ping. The only cleanup is deleting a half-made new tape, which holds nothing that isn't elsewhere.
+6. **It stops at the first failure and reports exactly what changed.** There's no automatic retry of writes and no rollback of an existing tape. The only cleanup is deleting what the call itself half-made, a new file or a new tape, which holds nothing that isn't elsewhere. Once the connection is lost, as after a stall, nothing more is sent, not even that cleanup: what's half-made is left, and `changed` lists it, with any file a lost write or delete may have changed (Change Log, 2026-11-25).
 7. **It sends only the standard MTP operations it uses:**
    - Reads: GetDeviceInfo, GetStorageIDs, GetStorageInfo, GetObjectHandles, GetObjectInfo, GetObject, GetPartialObject.
    - Writes: SendObjectInfo, SendObject, DeleteObject.
@@ -793,3 +793,16 @@ These are possible later features, deliberately left out for now:
   - **Levels:** a request and its answer are info, seen live in Console. A slow request or a late answer, and a refusal, are notices. A failure is an error. The system keeps notices and errors, so the stalled request is in the device's log afterwards.
   - **Privacy:** every message is public. They name operations, object handles, offsets and sizes, never paths or contents.
   - **No API change,** so it's a patch-sized change, shipping with `1.0.0-beta.2`.
+- **2026-11-25:** the request log says more, as step 2 of the read stall plan, accepted by the owner on 2026-11-18. The stalls showed which request got no answer, but not how big its file was, or what ImageCaptureCore was doing.
+  - **Added:** each GetObjectInfo answer's format and size, how many bytes came back with an unreadable response, and what ImageCaptureCore reports by itself: its catalog's counts, items added or removed, PTP events, and errors.
+  - **Privacy:** as before. Counts, handles, sizes and codes, never names.
+  - **No API change.**
+  - **For FieldCheck only, package-only:** closing and reopening ImageCaptureCore's session after a stall, to see whether the connection recovers. FieldTapeKit sends no MTP operation for it, so safety rule 7's list is unchanged. ImageCaptureCore may send CloseSession and OpenSession itself. No app can call it.
+- **2026-11-25:** failing fast after a stall, step 4 of the read stall plan, accepted by the owner on 2026-11-18 and built today. On 1.7.3 a stalled request comes back empty after about 60 s, and every later request on the connection stalls too, until the OP-1 leaves MTP mode: reopening ImageCaptureCore's session didn't help, 3 times in 3 (PROBE-NOTES.md, 2026-11-25). FieldCabinet's restore then sent a cleanup delete and listings that each waited 60 s more.
+  - **A request that was slow and comes back without a readable response ends the session,** as a timeout does. The call throws `disconnected`, and every later call on that `FieldDevice` throws it at once, with nothing sent. A quick unreadable answer is still `deviceRefused`, and a slow request that answers properly is still used, as on 2026-11-16.
+  - **No cleanup after a lost connection.** A half-made new tape or file is left in place and listed in `changed`.
+  - **`changed` also lists a file whose state isn't known:** one whose SendObjectInfo, SendObject or DeleteObject was sent when the connection was lost, by a stall, a timeout or an unplug. Before, a delete that got no answer wasn't listed.
+  - **Also fixed:** a restore over an existing tape dropped from `changed` a new file whose cleanup had failed.
+  - **The recovery suggestion for `disconnected`** now says to leave MTP mode and enter it again, which is enough after a stall.
+  - Safety rule 6 is reworded to match. Its mention of a ping after a timeout was out of date since 2026-11-16.
+  - It tightens safety rule 6 and changes what `changed` can hold, so it's a minor version. It's checked with the simulator, which can now stall a request; on hardware only by the next stall.
