@@ -362,6 +362,7 @@ actor SimulatedMTPDevice: MTPTransport {
         static let ok = PTPResponseCode.ok
         static let operationNotSupported: UInt16 = 0x2005
         static let sessionAlreadyOpen: UInt16 = 0x201E
+        static let invalidObjectPropCode: UInt16 = 0xA801
         static let invalidStorageID: UInt16 = 0x2008
         static let invalidObjectHandle: UInt16 = 0x2009
         static let invalidParentObject: UInt16 = 0x201A
@@ -416,6 +417,20 @@ actor SimulatedMTPDevice: MTPTransport {
                                                 parent: object.parent, filename: object.name,
                                                 associationType: object.associationType)
             return (dataset, Response.ok, [])
+
+        case .getObjectPropsSupported:
+            // On 1.7.3 the OP-1 answered with 11 properties, 26 bytes (PROBE-NOTES.md, 2026-11-26), but which ones
+            // wasn't logged. These are the usual MTP ones, ObjectSize among them.
+            var data = Data()
+            data.appendU16Array([0xDC01, 0xDC02, 0xDC03, 0xDC04, 0xDC05, 0xDC07, 0xDC08, 0xDC09, 0xDC0B, 0xDC41, 0xDC44])
+            return (data, Response.ok, [])
+
+        case .getObjectPropValue:
+            guard params.count >= 2, let object = objects[params[0]] else { return (none, Response.invalidObjectHandle, []) }
+            guard params[1] == PTPObjectProperty.objectSize else { return (none, Response.invalidObjectPropCode, []) }
+            var data = Data()
+            data.appendLittleEndian(UInt64(object.served.count))
+            return (data, Response.ok, [])
 
         case .getObject:
             guard let handle = params.first, let object = objects[handle] else { return (none, Response.invalidObjectHandle, []) }

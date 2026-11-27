@@ -144,14 +144,19 @@ import Testing
 
     @Test func aStallEndsTheSession() async throws {
         let driver = FakeDriver { request in
-            request.operation == Self.getObject ? .init(ioError: Int32(bitPattern: 0xE000_02D6)) : .init(data: Bytes.le32(0))
+            switch request.operation {
+            case Self.getObject: .init(ioError: Int32(bitPattern: 0xE000_02D6))
+            case Self.objectInfo: .init(data: Array(PTPObjectInfo.dataset(storageID: 0x10001, format: PTPObjectFormat.wav,
+                                                                          size: 4, parent: 0x20, filename: "track_1.wav")))
+            default: .init(data: Bytes.le32(0))
+            }
         }
         let session = MTPSession(transport: try DriverTransport(connection: driver))
         _ = try await session.storageIDs()
         await #expect(throws: MTPError.lost(.getObject)) { try await session.object(5) }
         #expect(await session.isDisconnected)
         await #expect(throws: MTPError.disconnected) { try await session.storageIDs() }
-        #expect(driver.requests.count == 2)
+        #expect(driver.requests.map(\.operation) == [0x1004, 0x1008, 0x9801, 0x9803, 0x1009], "nothing after the stall")
     }
 
     @Test func connectsAFieldDevice() async throws {

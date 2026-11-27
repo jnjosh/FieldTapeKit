@@ -90,6 +90,9 @@ final class DriverTransport: MTPTransport, @unchecked Sendable {
         }
     }
 
+    /// Reading as libmtp does: its two property requests before each GetObject (ADR 0002, safety rule 7).
+    var sendsObjectPropertyRequests: Bool { true }
+
     func transact(command: Data, dataOut: Data?) async throws -> MTPTransaction {
         try await run { try self.transactNow(command: command, dataOut: dataOut) }
     }

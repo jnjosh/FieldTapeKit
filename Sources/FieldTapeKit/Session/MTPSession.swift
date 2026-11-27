@@ -54,6 +54,8 @@ package actor MTPSession {
     /// the commands. Replies aren't matched against them.
     private var nextTransactionID: UInt32 = 1
     private var isBusy = false
+    /// Each object's format, from its last GetObjectInfo, for the property requests before a GetObject.
+    private var formats: [UInt32: UInt16] = [:]
     private var waiting: [CheckedContinuation<Void, Never>] = []
     private(set) var isDisconnected = false
     /// Told about every request and how it ended, when set, to find which one a device stops answering.
@@ -146,6 +148,7 @@ package actor MTPSession {
         let payload = PTPContainer.payload(transaction.data, for: operation)
         // An object's size, so a later read of its handle can be told from others. Never its name.
         let object = operation == .getObjectInfo && code == PTPResponseCode.ok ? try? PTPObjectInfo(payload) : nil
+        if let object, let handle = params.first { formats[handle] = object.format }
         Self.note(code == PTPResponseCode.ok ? .info : .default,
                   "← \(operation) " + String(format: "0x%04X", code) + ", \(transaction.data.count) bytes in, "
                   + "\(Self.milliseconds(clock.now - start)) ms"
@@ -179,8 +182,18 @@ package actor MTPSession {
         try PTPObjectInfo(try await send(.getObjectInfo, [handle]).payload)
     }
 
+    /// The whole object. When the transport asks for them, libmtp's two property requests go first, and the
+    /// object's format comes from its last GetObjectInfo, or from a new one.
     package func object(_ handle: UInt32) async throws -> Data {
-        try await send(.getObject, [handle]).payload
+        if transport.sendsObjectPropertyRequests {
+            let format = if let known = formats[handle] { known } else { try await objectInfo(handle).format }
+            // Neither is needed for the read itself, so a refusal is only logged, and the read goes on.
+            do {
+                _ = try await send(.getObjectPropsSupported, [UInt32(format)])
+                _ = try await send(.getObjectPropValue, [handle, PTPObjectProperty.objectSize])
+            } catch MTPError.refused {}
+        }
+        return try await send(.getObject, [handle]).payload
     }
 
     /// Announces a new object, with no data yet. The OP-1 makes it, and a folder is complete with this alone

@@ -11,6 +11,10 @@ package enum PTPOperation: UInt16, Sendable, CaseIterable {
     case getObjectInfo = 0x1008
     case getObject = 0x1009
     case getPartialObject = 0x101B
+    /// MTP's two reads that libmtp sends before each GetObject, which `DriverTransport` asks for (Change Log,
+    /// 2026-11-26).
+    case getObjectPropsSupported = 0x9801
+    case getObjectPropValue = 0x9803
 
     // Writes
     case deleteObject = 0x100B
@@ -54,4 +58,9 @@ enum PTPError: Error, Equatable, CustomStringConvertible {
         case .truncated(let offset): "dataset truncated at byte \(offset)"
         }
     }
+}
+
+/// MTP object properties FieldTapeKit asks for.
+package enum PTPObjectProperty {
+    package static let objectSize: UInt32 = 0xDC04
 }

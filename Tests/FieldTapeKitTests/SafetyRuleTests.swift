@@ -458,6 +458,7 @@ import Testing
             0x1001, 0x1004, 0x1005, 0x1007, 0x1008, 0x1009, 0x101B, // GetDeviceInfo to GetPartialObject
             0x100C, 0x100D, 0x100B,                                 // SendObjectInfo, SendObject, DeleteObject
             0x1002,                                                 // OpenSession, from the driver transport only
+            0x9801, 0x9803,                                         // before each GetObject, from the driver transport only
         ]
 
         @Test func itKnowsNoOtherOperation() {

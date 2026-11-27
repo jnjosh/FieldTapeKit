@@ -1,6 +1,6 @@
 # Plan: the USB driver as FieldTapeKit's iPad transport
 
-**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Step 3 was built on 2026-11-26 and is checked with a fake driver only.
+**Status:** Accepted by the owner on 2026-11-26, with decision 2 changed to the driver alone. Step 1 was built and passed on the iPad on 2026-11-26: 5 of 5 write cycles, and the OP-1 left MTP mode cleanly (PROBE-NOTES.md). Step 2 was built on 2026-11-26: the driver builds and signs in FieldCheck's project, and isn't run yet. Steps 3 and 4 were built on 2026-11-26 and are checked with a fake driver and the simulated OP-1 only.
 **Date:** 2026-11-26
 
 ADR 0004's prototype, `research/OP1Driver/`, read the 22 MB track 300 times in 300 on the iPad with libmtp's whole pattern (mode 3), at 17.7 MB/s. The owner chose that pattern, and ADR 0002's safety rule 7 now lists its two property requests. ADR 0004's decision 2 is to add the driver as a second transport behind `MTPTransport`, on iPadOS only, with no change to the public API or the safety rules. This plan does that in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -62,6 +62,10 @@ Decisions 1, 2 and 4 are in ADR 0004's change log, since they shape how apps emb
    - `PTPOperation` gains GetObjectPropsSupported and GetObjectPropValue.
    - `MTPSession.object(_:)` sends both before GetObject when its transport asks for them. Only `DriverTransport` asks.
    - **Tests:** the simulated OP-1 answers both, and a test checks the order of requests.
+   - **Built on 2026-11-26,** with 7 tests. `MTPTransport` gains `sendsObjectPropertyRequests`, false unless a transport says otherwise, and `DriverTransport` says true. Two choices the plan didn't settle:
+     - **The format comes from the session's last GetObjectInfo** of that handle. If there isn't one, as when a write's read-back comes before its info, the session sends a GetObjectInfo first.
+     - **A refusal of either request only goes to the log, and the read goes on,** since neither is needed for the read itself. A lost connection still ends it.
+     - The simulated OP-1 answers with 11 properties, as 1.7.3 did, but which ones the OP-1 lists wasn't logged, so the simulator's are the usual MTP ones.
 5. **Finding the OP-1 through the driver, and reads on the iPad.**
    - `DeviceMonitor` watches for the driver's service instead of ImageCaptureCore on iOS and iPadOS (decision 2).
    - `FieldDevice` records which transport it uses, package-only, for FieldCheck's log.
