@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day. Step 5 passed on the Mac the same day.
+**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day. Step 5 passed on the Mac the same day. Step 6 passed on the iPad the same day, through both routes.
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -162,6 +162,28 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
      2. With `-Route driver`. Turn the driver back on, leave and re-enter MTP mode on the OP-1, then run it.
 
      An iPhone run of level 1 through ImageCaptureCore is optional.
+   - **Built on 2026-11-27,** and not run on hardware yet.
+     - **In FieldTapeKit:**
+       - `FieldDevice.Route` is a `package` enum: `.fieldTapeDriver`, `.imageCaptureCore`, `.simulated(SimulatedContents)` and `.platform`.
+       - `FieldDevice.connections(through:readPattern:)` takes one, and makes its own route and monitor.
+       - `DeviceMonitor.shared` uses `.platform`, so the iOS simulator's `connections` now yields a simulated OP-1 with no tapes (decision 1). The CHANGELOG's Unreleased section and four places in the DocC catalog say so.
+     - **In FieldCheckKit:** `ConnectionChoice` reads `-Route` and `-PropertyRequests` from the launch arguments, names the choice for the log, and gives its connections. It's in FieldCheckKit because FieldCheck, outside the package, can't see `package` declarations. 4 tests cover it, including a simulated route that connects its OP-1.
+     - **In FieldCheck:** it logs the route it watches through and any `-PropertyRequests`, then watches through the choice. `-SimulatedOP1` is gone: `-Route simulated` gives the same short tape, through `connections` like real hardware.
+     - **Not changed:** level 1's `read.property-requests` and `read.no-stall` still run only through FieldTapeDriver, even with `-PropertyRequests YES` through ImageCaptureCore. Running them there would be a change to ADR 0003's checks, so it's left for the owner to decide after the comparison runs.
+     - **The checks:**
+       - 404 tests pass on the Mac and 403 on the iOS simulator in FieldTapeKit, and 142 in FieldCheckKit.
+       - The API check shows no change, and the documentation builds.
+       - FieldCheck builds for iOS and macOS.
+   - **Passed on the iPad on 2026-11-27,** through both routes (`firmware/1.7.3/runs/`, from 16:16:22Z):
+     - **First launch, 16:16:22Z:** FieldCheck watched through FieldTapeDriver and found nothing. That log is kept, but it's not a result.
+     - **Through ImageCaptureCore, 16:17:34Z,** with `-Route imageCaptureCore` and the driver turned off in Settings:
+       - FieldCheck found the OP-1 29.6 s after launch, with the camera prompt in between.
+       - Level 1 passed 18, with nothing changed, and the driver's 3 checks not run.
+       - `read.cost`'s whole read of the 22 MB track took 1.18 s, with no stall.
+       - Unplugging was reported.
+       - **This answers the plan's risk:** ImageCaptureCore sees the OP-1 on an iPad with FieldTapeDriver installed but turned off. So both routes can be compared on one iPad.
+     - **Through FieldTapeDriver, 16:19:12Z,** with the driver turned on again: level 1 passed 21 of 21, its 10 whole reads had no stall, and unplugging was reported.
+     - **Not tried:** `-PropertyRequests`, and the iPhone.
 7. **Documentation.**
    - ADR 0001's and ADR 0004's change logs.
    - The CHANGELOG: the iOS simulator's `connections` now yields the simulated OP-1, and nothing else public changes.
@@ -173,6 +195,6 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
 
 - **Step 5 changes code that hasn't run on the Mac since beta.1.** A Mac run before step 5 gives something to compare against. If the owner wants that, it goes first.
 - **The interface file may not be stable across builds.** If it isn't, step 1 falls back to the digester's dump, which is noisier to read.
-- **ImageCaptureCore and the driver on one iPad.** Switching routes needs the driver turned off in Settings, which hasn't been tried with the driver installed. If ImageCaptureCore can't see the OP-1 even then, step 6's iPad comparison needs an iPhone or an iPad without the driver.
+- **ImageCaptureCore and the driver on one iPad.** Switching routes needs the driver turned off in Settings. **Answered on 2026-11-27:** with the driver installed and off, ImageCaptureCore saw the OP-1 and level 1 passed (step 6).
 - **A route that's never the default can rot.** On iOS, ImageCaptureCore would only run when FieldCheck chooses it. The simulated route keeps `DeviceMonitor`'s rules tested, but not ImageCaptureCore itself.
 - **Size:** steps 3 to 5 move about 400 lines between files. Each step keeps behavior the same, so a step can be reviewed by its tests and its hardware run.

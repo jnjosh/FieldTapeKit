@@ -17,7 +17,8 @@ extension FieldDevice {
     /// Names are stored lowercase, as the OP-1 stores them.
     ///
     /// - Parameter contents: Folders, files and tapes to add, in a ``SimulatedContentsBuilder``. Nothing by default.
-    /// - Returns: A connected device, which is never in ``FieldDevice/connections``.
+    /// - Returns: A connected device, which is never in ``FieldDevice/connections``. In the iOS simulator, `connections`
+    ///   yields one of its own, with no contents.
     public static func simulated(@SimulatedContentsBuilder _ contents: () -> SimulatedContents = { SimulatedContents() })
         -> FieldDevice {
         let layout = SimulatedNode.merge(contents().nodes, into: SimulatedNode.layout173, path: [])

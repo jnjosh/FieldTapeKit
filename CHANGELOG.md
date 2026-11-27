@@ -4,6 +4,11 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- **In the iOS simulator, `FieldDevice.connections` yields a simulated OP-1,** a 1.7.3 OP-1 with no tapes, as `FieldDevice.simulated()` makes it. It connects when watching starts, and never disconnects. Before, it yielded nothing there. Nothing changes on a device or on the Mac.
+
+
 ## [1.0.0-beta.2] - 2026-11-26
 
 The iPad works without the stall. On iPadOS, FieldTapeKit reaches the OP-1 through its own USB driver, FieldTapeDriver, and on an M4 iPad Pro every FieldCheck level and both conformance suites pass through it: 410 whole reads of a 22 MB track with no stall, a tape copied off and restored byte for byte, and a full 6-minute track written and read back.

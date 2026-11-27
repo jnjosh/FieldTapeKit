@@ -8,6 +8,8 @@ Write fast, repeatable tests and SwiftUI previews of code that uses an OP-1, wit
 
 It ships in the main module, not a test-only one, so an app's SwiftUI previews can use it too.
 
+In the iOS simulator, ``FieldDevice/connections`` also yields one, with no contents, so an app's code that watches for an OP-1 finds one there. It connects when watching starts, and never disconnects.
+
 ### Make a simulated OP-1
 
 With no contents, it's a firmware 1.7.3 OP-1 with no tapes: every folder, the `readme.txt` files, and both album sides empty. A ``SimulatedContentsBuilder`` adds to that layout:

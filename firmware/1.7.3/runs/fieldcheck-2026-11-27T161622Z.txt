@@ -1,0 +1,2 @@
+[   0.00] FieldCheck 1.0 on iPad, iPadOS 27.2.1
+[   0.02] Watching for an OP-1 in MTP mode, through FieldTapeDriver. Turn it on in Settings › Apps › FieldCheck.

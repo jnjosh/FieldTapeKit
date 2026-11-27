@@ -52,7 +52,7 @@ Nothing else changes. Iterate ``FieldDevice/connections`` as on any platform. Wh
 
 If a transfer stalls, the driver gives up once 5 seconds pass with no data, and the connection ends with ``FieldError/Code/disconnected``. The OP-1 then needs to leave MTP mode and enter it again, as after a stall through ImageCaptureCore. <doc:HandlingErrors> covers what a call reports.
 
-The iOS simulator has no USB devices. Use ``FieldDevice/simulated(_:)`` there, as <doc:TestingWithTheSimulatedOP1> shows.
+The iOS simulator has no USB devices, so there ``FieldDevice/connections`` yields one simulated OP-1 with no tapes instead. For other contents, use ``FieldDevice/simulated(_:)``, as <doc:TestingWithTheSimulatedOP1> shows.
 
 ## See Also
 

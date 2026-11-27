@@ -473,25 +473,17 @@ final class ConnectionLog {
     }
 
     func watch() async {
-        #if targetEnvironment(simulator)
-        // The simulator has no USB devices. `-SimulatedOP1 YES` gives it FieldTapeKit's simulated OP-1, to try the
-        // app's screens without hardware.
-        if UserDefaults.standard.bool(forKey: "SimulatedOP1") {
-            let device = FieldDevice.simulated {
-                SimulatedTape("2026-220#02", type: .vintage, seconds: [3])
-                Directory("mixdown") { File("side_a.wav", seconds: 10) }
-            }
-            devices.append(device)
-            record("Connected: a simulated OP-1, firmware \(device.info.firmware)")
+        let choice = ConnectionChoice(simulated: Self.simulatedContents)
+        if choice.isDriver {
+            record("Watching for an OP-1 in MTP mode, through FieldTapeDriver. Turn it on in Settings › Apps › FieldCheck.")
+        } else {
+            record("Watching for an OP-1 in MTP mode, through \(choice.routeName)")
         }
-        #endif
-        #if os(iOS) && !targetEnvironment(simulator)
-        record("Watching for an OP-1 in MTP mode, through FieldTapeDriver. Turn it on in Settings › Apps › FieldCheck.")
-        #else
-        record("Watching for an OP-1 in MTP mode")
-        #endif
+        if let pattern = choice.readPatternDescription {
+            record("Reading with \(pattern), from -PropertyRequests")
+        }
         do {
-            for try await event in FieldDevice.connections {
+            for try await event in choice.connections() {
                 switch event {
                 case .connected(let device):
                     devices.append(device)
@@ -523,6 +515,13 @@ final class ConnectionLog {
         } catch {
             record("Stopped: \(error.localizedDescription) \((error as? LocalizedError)?.recoverySuggestion ?? "")")
         }
+    }
+
+    /// What `-Route simulated` gives FieldCheck: one short tape and side A, to try the app's screens without
+    /// hardware.
+    @SimulatedContentsBuilder private static var simulatedContents: SimulatedContents {
+        SimulatedTape("2026-220#02", type: .vintage, seconds: [3])
+        Directory("mixdown") { File("side_a.wav", seconds: 10) }
     }
 
     /// The run compared with the built-in baseline for its firmware, or the closest one (ADR 0003, section 4), and

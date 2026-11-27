@@ -1,0 +1,13 @@
+[   0.00] FieldCheck 1.0 on iPad, iPadOS 27.2.1
+[   0.63] Watching for an OP-1 in MTP mode, through ImageCaptureCore
+[  29.60] · catalog ready: 0 media files, 0 top-level items
+[  29.60] Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through ImageCaptureCore
+[  29.60] Storage: 6429185024 bytes, 6290281472 free
+[  30.88] Level 1: running
+[  52.16] Level 1: compared with the baseline for firmware 1.7.3, level 1, from the run started 2026-11-27T04:23:30Z
+[  52.16] Level 1: device.interface not run: Only FieldTapeDriver sees the USB interface, and this connection goes through another transport.
+[  52.16] Level 1: read.property-requests not run: It's only for connections through FieldTapeDriver, and this one goes through another transport.
+[  52.16] Level 1: read.no-stall not run: It's only for connections through FieldTapeDriver, and this one goes through another transport.
+[  52.16] Level 1: 18 pass, 0 changed, 0 fail, 3 not run
+[  52.16] Saved fieldcheck-2026-11-27T161805Z.json and fieldcheck-2026-11-27T161805Z.md
+[  71.44] Disconnected

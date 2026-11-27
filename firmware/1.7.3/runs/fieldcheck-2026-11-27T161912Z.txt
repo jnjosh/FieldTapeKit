@@ -1,0 +1,9 @@
+[   0.00] FieldCheck 1.0 on iPad, iPadOS 27.2.1
+[   0.02] Watching for an OP-1 in MTP mode, through FieldTapeDriver. Turn it on in Settings › Apps › FieldCheck.
+[  15.52] Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through FieldTapeDriver
+[  15.52] Storage: 6429185024 bytes, 6290281472 free
+[  21.15] Level 1: running
+[  55.31] Level 1: compared with the baseline for firmware 1.7.3, level 1, from the run started 2026-11-27T04:23:30Z
+[  55.31] Level 1: 21 pass, 0 changed, 0 fail, 0 not run
+[  55.31] Saved fieldcheck-2026-11-27T161933Z.json and fieldcheck-2026-11-27T161933Z.md
+[  58.31] Disconnected

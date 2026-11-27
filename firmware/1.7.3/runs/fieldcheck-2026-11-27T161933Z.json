@@ -1,0 +1,500 @@
+{
+  "comparison" : {
+    "firmware" : "1.7.3",
+    "isExact" : true,
+    "levelStarted" : "2026-11-27T04:23:30Z"
+  },
+  "device" : {
+    "firmware" : "1.7.3",
+    "isFirmwareTested" : true,
+    "model" : "OP-1",
+    "serialNumber" : "L1PXE14W"
+  },
+  "durationMilliseconds" : 34153,
+  "finished" : "2026-11-27T16:20:07Z",
+  "format" : 1,
+  "host" : {
+    "app" : "1.0",
+    "model" : "iPad",
+    "system" : "iPadOS 27.2.1"
+  },
+  "level" : 1,
+  "results" : [
+    {
+      "expectation" : "device.identity",
+      "observed" : {
+        "name" : "OP-1",
+        "productID" : "0x0102",
+        "vendorID" : "0x2367"
+      },
+      "outcome" : "pass",
+      "summary" : "USB vendor 0x2367, product 0x0102, named \"OP-1\".",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "device.interface",
+      "observed" : {
+        "bulkIn" : "0x89",
+        "bulkOut" : "0x0A",
+        "interface" : 0,
+        "maxPacketSize" : 512
+      },
+      "outcome" : "pass",
+      "summary" : "FieldTapeDriver claimed the still image interface 0, with bulk in 0x89 and bulk out 0x0A, 512-byte packets.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "device.operations",
+      "observed" : {
+        "operations" : [
+          "0x1002",
+          "0x1003",
+          "0x1001",
+          "0x1004",
+          "0x1005",
+          "0x1009",
+          "0x1014",
+          "0x1015",
+          "0x1016",
+          "0x100B",
+          "0x100D",
+          "0x1006",
+          "0x1007",
+          "0x1008",
+          "0x100C",
+          "0x101B",
+          "0x9801",
+          "0x9802",
+          "0x9803",
+          "0x9804",
+          "0x9805"
+        ],
+        "vendorExtensionID" : 6
+      },
+      "outcome" : "pass",
+      "summary" : "21 operations listed, including all 13 that FieldTapeKit sends.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "device.storage",
+      "observed" : {
+        "storages" : [
+          {
+            "accessCapability" : "0x0000",
+            "capacity" : 6429185024,
+            "filesystemType" : "0x0002",
+            "freeSpace" : 6290281472,
+            "id" : "0x00010001",
+            "storageType" : "0x0003"
+          }
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "One storage, 0x00010001, with 6.29 GB free of 6.43 GB. Whether free space is accurate is checked at level 2.",
+      "varies" : [
+        "storages[].freeSpace"
+      ]
+    },
+    {
+      "expectation" : "session.implicit",
+      "observed" : {
+        "getObjectHandles" : "0x2001",
+        "openSessionSent" : false,
+        "transport" : "FieldTapeDriver",
+        "transportOpenSession" : "0x2001"
+      },
+      "outcome" : "pass",
+      "summary" : "GetObjectHandles answered with no OpenSession from the session, listing 4 objects at the root. FieldTapeDriver opened the session, answered 0x2001.",
+      "varies" : [
+        "transport",
+        "transportOpenSession"
+      ]
+    },
+    {
+      "expectation" : "session.data-phase",
+      "observed" : {
+        "getDeviceInfo" : {
+          "containerHeader" : false,
+          "payloadBytes" : 225
+        },
+        "getStorageIDs" : {
+          "containerHeader" : false,
+          "payloadBytes" : 8
+        }
+      },
+      "outcome" : "pass",
+      "summary" : "Data arrived without its container header for getDeviceInfo and getStorageIDs.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "layout.folders",
+      "observed" : {
+        "expected" : [
+          "drum",
+          "drum/slots",
+          "drum/slots/1",
+          "drum/slots/2",
+          "drum/slots/3",
+          "drum/slots/4",
+          "drum/slots/5",
+          "drum/slots/6",
+          "drum/slots/7",
+          "drum/slots/8",
+          "drum/user",
+          "mixdown",
+          "synth",
+          "synth/slots",
+          "synth/slots/1",
+          "synth/slots/2",
+          "synth/slots/3",
+          "synth/slots/4",
+          "synth/slots/5",
+          "synth/slots/6",
+          "synth/slots/7",
+          "synth/slots/8",
+          "synth/user",
+          "tapes"
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "All 24 expected folders are there, and 2 tape folders.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "layout.readmes",
+      "observed" : {
+        "drum/user/readme.txt" : "this folder accepts mono/stereo .aif/.aiff/.aifc/.wav files.\nthe OP-1 sample rate is 44100 Hz.\nother sample rates change the maximum sample time.\n\nto keep your sounds in different folders,\ncreate new folders in 'synth' or 'drum'.\n",
+        "mixdown/readme.txt" : "this folder accepts 44100 Hz .wav files.\nallowed names: side_a.wav side_b.wav\n",
+        "synth/user/readme.txt" : "this folder accepts mono/stereo .aif/.aiff/.aifc/.wav files.\nthe OP-1 sample rate is 44100 Hz.\nother sample rates change the maximum sample time.\n\nto keep your sounds in different folders,\ncreate new folders in 'synth' or 'drum'.\n",
+        "tapes/*/readme.txt" : "this folder accepts 44100 Hz .wav files.\nallowed names: track_1.wav track_2.wav track_3.wav track_4.wav\n"
+      },
+      "outcome" : "pass",
+      "summary" : "Read 5 readme.txt files. The allowed names match FieldTapeKit's rules for mixdown and 2 tapes.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "names.lowercase",
+      "observed" : {
+        "notLowercase" : [
+
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "All 61 names are lowercase.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "tape.files",
+      "observed" : {
+        "missing" : [
+
+        ],
+        "unexpected" : [
+
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "All 2 tapes hold tape.json and track_1–4.wav, and nothing else but readme.txt.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "tape.wav-format",
+      "observed" : {
+        "formats" : [
+          {
+            "bitsPerSample" : 32,
+            "channels" : 2,
+            "encoding" : 1,
+            "sampleRate" : 44100
+          }
+        ],
+        "problems" : [
+
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "All 8 tape tracks are PCM, 2 channels, 32 bits, 44100 Hz, with headers that match their sizes.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "tape.json-keys",
+      "observed" : {
+        "clipKeys" : [
+          "ch",
+          "id",
+          "padding",
+          "start",
+          "stop"
+        ],
+        "keys" : [
+          "clips",
+          "loop",
+          "loop_in",
+          "loop_out",
+          "mixer_params",
+          "pos",
+          "tape_type",
+          "tempobpmdecimal",
+          "tempometronomelevel",
+          "tempometronometype",
+          "temposyncout",
+          "temposynctype",
+          "track",
+          "version"
+        ],
+        "versions" : [
+          1
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "All 2 tape.json files have every known key, at version 1.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "tape.json-units",
+      "observed" : {
+        "problems" : [
+
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "Every track of all 2 tapes is 44 + 8 × the end of its last clip, with 0-based ch.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "tape.types",
+      "observed" : {
+        "outsideRange" : [
+
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "Every tape_type is 0–3. Seen: 0.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "album.files",
+      "observed" : {
+        "files" : [
+          "readme.txt",
+          "side_a.wav",
+          "side_b.wav"
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "mixdown/ holds side_a.wav and side_b.wav, and nothing else but readme.txt: side_a.wav has audio and side_b.wav has audio.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "album.wav-format",
+      "observed" : {
+        "formats" : [
+          {
+            "bitsPerSample" : 16,
+            "channels" : 2,
+            "encoding" : 1,
+            "sampleRate" : 44100
+          }
+        ],
+        "problems" : [
+
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "All 2 album sides are PCM, 2 channels, 16 bits, 44100 Hz, with headers that match their sizes.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "read.partial",
+      "observed" : {
+        "chunkBytes" : 1048576,
+        "problems" : [
+
+        ],
+        "reads" : [
+          "16 KiB at offset 1001",
+          "64 KiB across the first chunk boundary",
+          "1 MiB from 100 bytes before the end"
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "16 chunks of up to 1 MiB came back whole. Reads of 16 KiB at offset 1001, 64 KiB across the first chunk boundary, and 1 MiB from 100 bytes before the end matched.",
+      "varies" : [
+        "reads"
+      ]
+    },
+    {
+      "expectation" : "read.speed",
+      "observed" : {
+        "bytes" : 16777216,
+        "chunkMilliseconds" : [
+          66,
+          170,
+          234,
+          283,
+          344,
+          407,
+          459,
+          526,
+          582,
+          629,
+          698,
+          752,
+          803,
+          854,
+          912,
+          973
+        ],
+        "kilobytesPerSecond" : 1930,
+        "milliseconds" : 8691
+      },
+      "outcome" : "pass",
+      "summary" : "Read 16.8 MB in 1 MiB chunks in 8.69 s, 1.9 MB/s. The first chunk took 66 ms and the last 973 ms, about 58 ms more for each MiB of offset. On 1.7.3 the probe saw 1 MiB chunks at 6.5–9.5 MB/s and whole files at about 20 MB/s.",
+      "varies" : [
+        "bytes",
+        "milliseconds",
+        "kilobytesPerSecond",
+        "chunkMilliseconds"
+      ]
+    },
+    {
+      "expectation" : "read.cost",
+      "observed" : {
+        "costGrowsWith" : "offset",
+        "forwardMilliseconds" : [
+          66,
+          170,
+          234,
+          283,
+          344,
+          407,
+          459,
+          526,
+          582,
+          629,
+          698,
+          752,
+          803,
+          854,
+          912,
+          973
+        ],
+        "problems" : [
+
+        ],
+        "reverseMilliseconds" : [
+          103,
+          161,
+          218,
+          278,
+          348,
+          398,
+          462,
+          528,
+          576,
+          644,
+          693,
+          747,
+          800,
+          862,
+          927,
+          929
+        ],
+        "singleReadBytes" : 16777216,
+        "singleReadMilliseconds" : 1029,
+        "wholeFileBytes" : 22056500,
+        "wholeFileMilliseconds" : 1291
+      },
+      "outcome" : "pass",
+      "summary" : "The time grows with the offset, not the number of reads: in order about 58 ms more per MiB of offset, in reverse about 57 ms. One 16.8 MB read took 1.03 s, 16.3 MB/s. One GetObject of the whole 22.1 MB file took 1.29 s, 17.1 MB/s.",
+      "varies" : [
+        "forwardMilliseconds",
+        "reverseMilliseconds",
+        "singleReadBytes",
+        "singleReadMilliseconds",
+        "wholeFileBytes",
+        "wholeFileMilliseconds"
+      ]
+    },
+    {
+      "expectation" : "read.property-requests",
+      "observed" : {
+        "objectSizeBytes" : 8,
+        "objectSizeMatches" : true,
+        "properties" : [
+          "0xDC01",
+          "0xDC02",
+          "0xDC04",
+          "0xDC03",
+          "0xDC05",
+          "0xDC07",
+          "0xDC08",
+          "0xDC09",
+          "0xDC0B",
+          "0xDC41",
+          "0xDC44"
+        ]
+      },
+      "outcome" : "pass",
+      "summary" : "For tapes/2026-220#01/track_4.wav, GetObjectPropsSupported listed 11 properties, ObjectSize among them, and GetObjectPropValue gave its size, 22056500 bytes, in 8 bytes.",
+      "varies" : [
+
+      ]
+    },
+    {
+      "expectation" : "read.no-stall",
+      "observed" : {
+        "readMilliseconds" : [
+          1238,
+          1253,
+          1277,
+          1256,
+          1265,
+          1265,
+          1273,
+          1229,
+          1288,
+          1225
+        ],
+        "reads" : 10,
+        "sameBytes" : true,
+        "wholeFileBytes" : 22056500
+      },
+      "outcome" : "pass",
+      "summary" : "tapes/2026-220#01/track_4.wav read whole 10 times, 22056500 bytes each, the same each time, with no stall. The slowest took 1288 ms.",
+      "varies" : [
+        "wholeFileBytes",
+        "readMilliseconds"
+      ]
+    }
+  ],
+  "started" : "2026-11-27T16:19:33Z"
+}
