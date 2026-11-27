@@ -58,7 +58,7 @@ final class DriverMonitor {
     func start() {
         guard watch == nil else { return }
         do {
-            watch = try DriverWatch { appeared, registryID in
+            watch = try DriverWatch { [weak self] appeared, registryID in
                 Task { @MainActor [weak self] in
                     if appeared { self?.appeared(registryID) } else { self?.gone(registryID) }
                 }

@@ -64,7 +64,7 @@ export DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer
    xcodebuild -project FieldCheck.xcodeproj -scheme FieldCheck -destination 'generic/platform=iOS' -allowProvisioningUpdates build
    ```
 
-8. **The OP-1 run the plan asks for has passed,** if the step has one, and its log is in `firmware/<version>/runs/`. Use the iPhone for now (STATUS.md).
+8. **The OP-1 run the plan asks for has passed,** if the step has one, and its log is in `firmware/<version>/runs/`. Use an M-series iPad, through FieldTapeDriver, since iOS has no other transport (ADR 0004). A Mac run checks ImageCaptureCore's path.
 
 ## The version
 

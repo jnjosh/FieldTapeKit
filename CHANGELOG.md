@@ -4,6 +4,10 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 
 ## [Unreleased]
 
+## [1.0.0-beta.2] - 2026-11-26
+
+The iPad works without the stall. On iPadOS, FieldTapeKit reaches the OP-1 through its own USB driver, FieldTapeDriver, and on an M4 iPad Pro every FieldCheck level and both conformance suites pass through it: 410 whole reads of a 22 MB track with no stall, a tape copied off and restored byte for byte, and a full 6-minute track written and read back.
+
 ### Added
 
 - **`ReelArchive.details(contentsOf:)`,** to list archives quickly. It returns a `ReelArchive.Details`, read from the archive's own `tape.json` and `reel.json` while skipping its tracks: about 30 ms for a full 508 MB archive on a Mac, against 0.24 s to open one fully. Nothing is checked, so it's never a `ReelArchive`, and a damaged archive lists as if it were sound until it's opened fully.
@@ -15,6 +19,7 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 ### Changed
 
 - **Breaking: on iOS and iPadOS, `FieldDevice.connections` finds the OP-1 only through FieldTapeDriver.** ImageCaptureCore isn't used there any more, so there's no authorization prompt, but an app without the driver, an iPhone, an iPad without an M-series chip, or an iPad with the driver off finds no OP-1, and nothing says why. macOS still uses ImageCaptureCore.
+- **Safety rule 7 lists three more standard MTP operations,** all sent only through the driver: OpenSession, once as it connects, and GetObjectPropsSupported and GetObjectPropValue, which only read, before each GetObject. Nothing vendor-specific is sent, and nothing more is written (ADR 0002's change log, 2026-11-26).
 - **A stall ends the connection at once.** On firmware 1.7.3 a stalled request comes back empty after about 60 seconds, and the OP-1 answers nothing more until it leaves MTP mode. FieldTapeKit now treats that as `disconnected`, as it does a timeout, and sends nothing more: no cleanup and no listings, each of which used to wait another 60 seconds. A half-made new tape or file is left in place and listed in `FieldError.changed`. Before, the stalled request threw `deviceRefused`.
 - **`FieldError.changed` lists a file whose state isn't known,** when the connection was lost during its write or delete. Before, a delete that got no answer wasn't listed. A restore over an existing tape also no longer drops a new file its cleanup couldn't delete.
 - **`disconnected`'s recovery suggestion** says to leave MTP mode on the OP-1 and enter it again.
@@ -35,6 +40,15 @@ All notable changes to FieldTapeKit are recorded here, newest first. The format 
 ### Changed
 
 - **`FieldError.Code.timedOut`'s documentation** now says it isn't thrown since 2026-11-16.
+
+### Known Limits
+
+- **No iPhone, and no iPad without an M-series chip.** They can't load the driver, and ImageCaptureCore isn't used on iOS any more, so `FieldDevice.connections` finds no OP-1 there, and nothing says why. The same goes for an app that doesn't embed the driver, and for a driver that's turned off.
+- **Embedding the driver is checked only in FieldCheck,** which uses FieldTapeKit by local path. An app that adds FieldTapeKit as a package dependency points the driver's header search path into Xcode's package checkout, which hasn't been tried yet.
+- **Development builds only.** TestFlight and the App Store need Apple to grant the USB entitlement for the OP-1's vendor ID, which is Teenage Engineering's.
+- **A stall through ImageCaptureCore, on macOS,** still comes back empty after about 60 seconds, and nothing answers until the OP-1 leaves MTP mode and enters it again. Through the driver, a stall ends the connection after 5 seconds without data, though none has happened.
+- **Album writing is off on firmware 1.7.3.**
+- **The API digester reports 4 breaks,** new cases in `PTPOperation` and `MTPError`. Both are `package`, not public, so no app can see them.
 
 ## [1.0.0-beta.1] - 2026-11-17
 
@@ -110,7 +124,8 @@ The first release: reading the OP-1, writing and deleting its files safely, and 
 - **A simulated OP-1** for tests and previews: `FieldDevice.simulated(_:)`.
 - **`FieldError`,** one error type with a code, and `changed` listing what was already written or deleted.
 
-[Unreleased]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.2...HEAD
+[1.0.0-beta.2]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-beta.1...1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-alpha.3...1.0.0-beta.1
 [1.0.0-alpha.3]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-alpha.2...1.0.0-alpha.3
 [1.0.0-alpha.2]: https://github.com/jnjosh/FieldTapeKit/compare/1.0.0-alpha.1...1.0.0-alpha.2
