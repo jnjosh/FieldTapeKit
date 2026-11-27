@@ -77,6 +77,8 @@ Build FieldTapeKit's documentation from the root, with its Snippets, and with Do
 ./scripts/build-docs.sh
 ```
 
+**The USB driver prototype** (ADR 0004) is generated with XcodeGen from `research/OP1Driver/project.yml`, and built like the probe, from `research/OP1Driver/`, with `-project OP1Driver.xcodeproj -scheme OP1Driver`. It needs an active paid Apple Developer Program team to sign, which `Q285243259` is again since its renewal on 2026-11-26.
+
 There's no linter or formatter yet. The package's tests use Swift Testing. The probe's 21 XCTest tests in `research/OP1ProbeTests` stay as they are. Commands for installing on a device and pulling logs off it are in [research/PROBE-NOTES.md](research/PROBE-NOTES.md).
 
 ### Environment Setup
@@ -321,9 +323,11 @@ docs/RELEASING.md           — The checks before tagging a release, and how ver
 docs/DOCUMENTATION_GUIDE.md — The documentation standard, and how FieldTapeKit applies it
 docs/plans/adr-0002-implementation.md — The 24-step plan for building ADR 0002, each step committable
 docs/plans/read-stall-investigation.md — The plan for finding and fixing the read stall, from FieldCheck
+docs/plans/driver-transport.md — The plan for the USB driver as the only iOS and iPadOS transport (ADR 0004); accepted
 docs/swift-disk-access-guide.md — Research on Swift file APIs, an input to ADR 0002
 docs/adrs/                  — Architecture decisions: 0001 transport, 0002 public API and
-                              0003 firmware check tool (all accepted)
+                              0003 firmware check tool (all accepted), 0004 USB driver on the
+                              iPad (accepted; prototype in research/)
 research/                   — The probe: exploratory, frozen as a record once FieldCheck replaces it
 research/OP1Probe/          — Single-file SwiftUI probe app; its PTP/MTP layer is the code to carry forward
 research/OP1ProbeTests/     — Unit tests for PTP parsing, command encoding and tape checks

@@ -1,0 +1,497 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		196CBFF0A25C0643E8AEF288 /* OP1UserClient.iig in Sources */ = {isa = PBXBuildFile; fileRef = E4DAE28FCAEFB5D15D0CDE8C /* OP1UserClient.iig */; };
+		293DAF576F7857B0D9B53206 /* OP1DriverApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82408FB21044EC273FDC4C3B /* OP1DriverApp.swift */; };
+		2D4C3D7D9FB12B389CC88CA0 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E1B720F951F7C1EA53833F6B /* IOKit.framework */; };
+		4D687D34E8059D837F7A4510 /* OP1Driver.iig in Sources */ = {isa = PBXBuildFile; fileRef = B1D2F9C6BE005D098475CE97 /* OP1Driver.iig */; };
+		7F81F5011AFD83535D583E15 /* WriteTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E50F01056D6BF27E7E269D /* WriteTest.swift */; };
+		955B639D27C5D573FF571EA7 /* OP1Driver.dext in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = F608E99A41AB657FF8D5AA56 /* OP1Driver.dext */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A43F32D79E373DD720ADFA29 /* OP1UserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C72F7BCDC9ED366AD60949B1 /* OP1UserClient.cpp */; };
+		CDD81570568AEE2097D16C94 /* ReadTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9499D04CEAD3B0F8BE4AB6F /* ReadTest.swift */; };
+		D7454E445835C19D40EC5179 /* OP1Driver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 42A68B3D97F3670A53FB0D7C /* OP1Driver.cpp */; };
+		F2EC1B3D9BA86C5C945542BB /* Settings.bundle in Resources */ = {isa = PBXBuildFile; fileRef = CCCEA25E5AB161D3E7D60737 /* Settings.bundle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		71037D6C7F4DF9E4959F00BC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 388AEAE70C011201D2DD5A76 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 01723F0467A9809E99E3B373;
+			remoteInfo = OP1Driver;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E04C560DB302721C163E6859 /* Embed System Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				955B639D27C5D573FF571EA7 /* OP1Driver.dext in Embed System Extensions */,
+			);
+			name = "Embed System Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0BD2DF5CA72DBD228C3D4DB7 /* Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Bridging-Header.h"; sourceTree = "<group>"; };
+		42A68B3D97F3670A53FB0D7C /* OP1Driver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OP1Driver.cpp; sourceTree = "<group>"; };
+		6BB0C0B842BA0554676A936A /* OP1DriverApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OP1DriverApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		82408FB21044EC273FDC4C3B /* OP1DriverApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OP1DriverApp.swift; sourceTree = "<group>"; };
+		A9334EC6198D569B3B5A4545 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A9E3C876C8F435CA7C37B7AE /* OP1DriverStatus.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OP1DriverStatus.h; sourceTree = "<group>"; };
+		ABFD4E8D8A7C02AAC775C0A9 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		B1D2F9C6BE005D098475CE97 /* OP1Driver.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = OP1Driver.iig; sourceTree = "<group>"; };
+		B9499D04CEAD3B0F8BE4AB6F /* ReadTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadTest.swift; sourceTree = "<group>"; };
+		C72F7BCDC9ED366AD60949B1 /* OP1UserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OP1UserClient.cpp; sourceTree = "<group>"; };
+		CCCEA25E5AB161D3E7D60737 /* Settings.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.cfbundle; path = Settings.bundle; sourceTree = "<group>"; };
+		E1B720F951F7C1EA53833F6B /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		E4DAE28FCAEFB5D15D0CDE8C /* OP1UserClient.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = OP1UserClient.iig; sourceTree = "<group>"; };
+		F608E99A41AB657FF8D5AA56 /* OP1Driver.dext */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.driver-extension"; path = OP1Driver.dext; sourceTree = BUILT_PRODUCTS_DIR; };
+		F8E50F01056D6BF27E7E269D /* WriteTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WriteTest.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		9EDEF557731B0FF2DCB19D18 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D4C3D7D9FB12B389CC88CA0 /* IOKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		22FAC260852B9DAE55094ECC /* Driver */ = {
+			isa = PBXGroup;
+			children = (
+				42A68B3D97F3670A53FB0D7C /* OP1Driver.cpp */,
+				B1D2F9C6BE005D098475CE97 /* OP1Driver.iig */,
+				C72F7BCDC9ED366AD60949B1 /* OP1UserClient.cpp */,
+				E4DAE28FCAEFB5D15D0CDE8C /* OP1UserClient.iig */,
+			);
+			path = Driver;
+			sourceTree = "<group>";
+		};
+		31B4E427D86C48A03C51D534 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A9E3C876C8F435CA7C37B7AE /* OP1DriverStatus.h */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		7687C533D850F6BA43463E01 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E1B720F951F7C1EA53833F6B /* IOKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		AFDA87577DF88BF81BDB1D14 = {
+			isa = PBXGroup;
+			children = (
+				F34C6D573B7F1BC3F82382BF /* App */,
+				22FAC260852B9DAE55094ECC /* Driver */,
+				31B4E427D86C48A03C51D534 /* Shared */,
+				7687C533D850F6BA43463E01 /* Frameworks */,
+				DA75BE4FBFA53E63BB2AFD6D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DA75BE4FBFA53E63BB2AFD6D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F608E99A41AB657FF8D5AA56 /* OP1Driver.dext */,
+				6BB0C0B842BA0554676A936A /* OP1DriverApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F34C6D573B7F1BC3F82382BF /* App */ = {
+			isa = PBXGroup;
+			children = (
+				ABFD4E8D8A7C02AAC775C0A9 /* App.entitlements */,
+				0BD2DF5CA72DBD228C3D4DB7 /* Bridging-Header.h */,
+				A9334EC6198D569B3B5A4545 /* Info.plist */,
+				82408FB21044EC273FDC4C3B /* OP1DriverApp.swift */,
+				B9499D04CEAD3B0F8BE4AB6F /* ReadTest.swift */,
+				CCCEA25E5AB161D3E7D60737 /* Settings.bundle */,
+				F8E50F01056D6BF27E7E269D /* WriteTest.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		01723F0467A9809E99E3B373 /* OP1Driver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E38843CCBA4BA739AB4D743 /* Build configuration list for PBXNativeTarget "OP1Driver" */;
+			buildPhases = (
+				CFC9415D2E6FE97E4A8C44BA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = OP1Driver;
+			packageProductDependencies = (
+			);
+			productName = OP1Driver;
+			productReference = F608E99A41AB657FF8D5AA56 /* OP1Driver.dext */;
+			productType = "com.apple.product-type.driver-extension";
+		};
+		82C6662F853932B744AD8A36 /* OP1DriverApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 83E7F70A8FC7DABE26E5C5E3 /* Build configuration list for PBXNativeTarget "OP1DriverApp" */;
+			buildPhases = (
+				E69F4CC1888CEEA36B338805 /* Sources */,
+				144532648121F97A27BA0E5A /* Resources */,
+				9EDEF557731B0FF2DCB19D18 /* Frameworks */,
+				E04C560DB302721C163E6859 /* Embed System Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				ACEEB88572C9CDB4BD4D49B0 /* PBXTargetDependency */,
+			);
+			name = OP1DriverApp;
+			packageProductDependencies = (
+			);
+			productName = OP1DriverApp;
+			productReference = 6BB0C0B842BA0554676A936A /* OP1DriverApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		388AEAE70C011201D2DD5A76 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					01723F0467A9809E99E3B373 = {
+						DevelopmentTeam = Q285243259;
+						ProvisioningStyle = Automatic;
+					};
+					82C6662F853932B744AD8A36 = {
+						DevelopmentTeam = Q285243259;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 61EA99FD7C738F87B7A1C8AA /* Build configuration list for PBXProject "OP1Driver" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = AFDA87577DF88BF81BDB1D14;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				01723F0467A9809E99E3B373 /* OP1Driver */,
+				82C6662F853932B744AD8A36 /* OP1DriverApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		144532648121F97A27BA0E5A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F2EC1B3D9BA86C5C945542BB /* Settings.bundle in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CFC9415D2E6FE97E4A8C44BA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7454E445835C19D40EC5179 /* OP1Driver.cpp in Sources */,
+				4D687D34E8059D837F7A4510 /* OP1Driver.iig in Sources */,
+				A43F32D79E373DD720ADFA29 /* OP1UserClient.cpp in Sources */,
+				196CBFF0A25C0643E8AEF288 /* OP1UserClient.iig in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E69F4CC1888CEEA36B338805 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				293DAF576F7857B0D9B53206 /* OP1DriverApp.swift in Sources */,
+				CDD81570568AEE2097D16C94 /* ReadTest.swift in Sources */,
+				7F81F5011AFD83535D583E15 /* WriteTest.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		ACEEB88572C9CDB4BD4D49B0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 01723F0467A9809E99E3B373 /* OP1Driver */;
+			targetProxy = 71037D6C7F4DF9E4959F00BC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2C86BEA3FCF696842BB72D54 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = Q285243259;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		33956C42AD90607E8204DF7B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CODE_SIGN_ENTITLEMENTS = Driver/Driver.entitlements;
+				DRIVERKIT_DEPLOYMENT_TARGET = 27.0;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Shared";
+				INFOPLIST_FILE = Driver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-framework DriverKit -framework USBDriverKit";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jnjosh.OP1Driver.Driver;
+				SDKROOT = driverkit;
+				SUPPORTED_PLATFORMS = driverkit;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		431D159C5B9252898C14FCE3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = Q285243259;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		486DFA2EC887EC31F858F338 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jnjosh.OP1Driver;
+				PRODUCT_NAME = OP1Driver;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		DAEF1B89567A0C9CF57D8ECF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jnjosh.OP1Driver;
+				PRODUCT_NAME = OP1Driver;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		FD582A5438E58179B84FB7B0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CODE_SIGN_ENTITLEMENTS = Driver/Driver.entitlements;
+				DRIVERKIT_DEPLOYMENT_TARGET = 27.0;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Shared";
+				INFOPLIST_FILE = Driver/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-framework DriverKit -framework USBDriverKit";
+				PRODUCT_BUNDLE_IDENTIFIER = com.jnjosh.OP1Driver.Driver;
+				SDKROOT = driverkit;
+				SUPPORTED_PLATFORMS = driverkit;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5E38843CCBA4BA739AB4D743 /* Build configuration list for PBXNativeTarget "OP1Driver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD582A5438E58179B84FB7B0 /* Debug */,
+				33956C42AD90607E8204DF7B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		61EA99FD7C738F87B7A1C8AA /* Build configuration list for PBXProject "OP1Driver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				431D159C5B9252898C14FCE3 /* Debug */,
+				2C86BEA3FCF696842BB72D54 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		83E7F70A8FC7DABE26E5C5E3 /* Build configuration list for PBXNativeTarget "OP1DriverApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DAEF1B89567A0C9CF57D8ECF /* Debug */,
+				486DFA2EC887EC31F858F338 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 388AEAE70C011201D2DD5A76 /* Project object */;
+}

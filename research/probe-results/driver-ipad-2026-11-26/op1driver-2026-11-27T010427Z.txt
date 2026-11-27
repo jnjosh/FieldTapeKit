@@ -1,0 +1,450 @@
+[    0.00] OP-1 Driver prototype on iPad, iPadOS 27.2.1
+[    0.08] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
+[   15.70] Stage 6: GetDeviceInfo answered
+[   15.70] Last error: 0x00000000
+[   15.70] Message: GetDeviceInfo answered OK: 237 bytes in 2 reads, 475 us
+[   15.70] Device: 0x2367:0x0102, configuration 1
+[   15.70] Interface 0: class 0x06/0x01/0x01, bulk in 0x89 (max packet 512), bulk out 0x0a, interrupt in 0x83
+[   15.70] GetDeviceInfo: response 0x2001, 237 bytes, 2 reads, 475 µs
+[   15.70] Device info: teenage engineering, OP-1, version 1.7.3, serial L1PXE14W
+[   15.70] Operations: 0x1002 0x1003 0x1001 0x1004 0x1005 0x1009 0x1014 0x1015 0x1016 0x100b 0x100d 0x1006 0x1007 0x1008 0x100c 0x101b 0x9801 0x9802 0x9803 0x9804 0x9805
+[   15.70] Data: ed00000002000110000000006400060000006400146d006900630072006f0073006f00660074002e0063006f006d003a00200031002e0030003b000000000015
+[   40.62] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[   40.64] Read test: Mode: libmtp's reads (512 bytes first), first read of each container 512 bytes
+[   40.64] Read test: OpenSession: 0x2001
+[   41.01] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x00000032, 22056500 bytes
+[   42.30] Read test: Read 1 of 100: 1.268 s, 17.4 MB/s, 1349 reads, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497 (matches the recorded copy)
+[   43.56] Read test: Read 2 of 100: 1.243 s, 17.7 MB/s, the same bytes
+[   44.87] Read test: Read 3 of 100: 1.302 s, 16.9 MB/s, the same bytes
+[   46.15] Read test: Read 4 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[   47.43] Read test: Read 5 of 100: 1.271 s, 17.4 MB/s, the same bytes
+[   48.72] Read test: Read 6 of 100: 1.269 s, 17.4 MB/s, the same bytes
+[   49.96] Read test: Read 7 of 100: 1.224 s, 18.0 MB/s, the same bytes
+[   51.26] Read test: Read 8 of 100: 1.285 s, 17.2 MB/s, the same bytes
+[   52.49] Read test: Read 9 of 100: 1.221 s, 18.1 MB/s, the same bytes
+[   53.78] Read test: Read 10 of 100: 1.278 s, 17.3 MB/s, the same bytes
+[   55.06] Read test: Read 11 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[   56.30] Read test: Read 12 of 100: 1.223 s, 18.0 MB/s, the same bytes
+[   57.59] Read test: Read 13 of 100: 1.280 s, 17.2 MB/s, the same bytes
+[   58.87] Read test: Read 14 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[   60.14] Read test: Read 15 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[   61.44] Read test: Read 16 of 100: 1.282 s, 17.2 MB/s, the same bytes
+[   62.72] Read test: Read 17 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[   63.99] Read test: Read 18 of 100: 1.264 s, 17.5 MB/s, the same bytes
+[   65.26] Read test: Read 19 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[   66.54] Read test: Read 20 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[   67.81] Read test: Read 21 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[   69.05] Read test: Read 22 of 100: 1.222 s, 18.1 MB/s, the same bytes
+[   70.31] Read test: Read 23 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[   71.57] Read test: Read 24 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[   72.83] Read test: Read 25 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[   74.12] Read test: Read 26 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[   75.39] Read test: Read 27 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[   76.68] Read test: Read 28 of 100: 1.278 s, 17.3 MB/s, the same bytes
+[   77.96] Read test: Read 29 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[   79.21] Read test: Read 30 of 100: 1.236 s, 17.8 MB/s, the same bytes
+[   80.51] Read test: Read 31 of 100: 1.281 s, 17.2 MB/s, the same bytes
+[   81.78] Read test: Read 32 of 100: 1.264 s, 17.4 MB/s, the same bytes
+[   83.05] Read test: Read 33 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[   84.31] Read test: Read 34 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[   85.56] Read test: Read 35 of 100: 1.236 s, 17.8 MB/s, the same bytes
+[   86.81] Read test: Read 36 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[   88.10] Read test: Read 37 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[   89.37] Read test: Read 38 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[   90.59] Read test: Read 39 of 100: 1.210 s, 18.2 MB/s, the same bytes
+[   91.85] Read test: Read 40 of 100: 1.243 s, 17.7 MB/s, the same bytes
+[   93.18] Read test: Read 41 of 100: 1.319 s, 16.7 MB/s, the same bytes
+[   94.48] Read test: Read 42 of 100: 1.283 s, 17.2 MB/s, the same bytes
+[   95.76] Read test: Read 43 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[   97.03] Read test: Read 44 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[   98.31] Read test: Read 45 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[   99.59] Read test: Read 46 of 100: 1.271 s, 17.4 MB/s, the same bytes
+[  100.87] Read test: Read 47 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[  102.14] Read test: Read 48 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  103.43] Read test: Read 49 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  104.71] Read test: Read 50 of 100: 1.271 s, 17.4 MB/s, the same bytes
+[  106.01] Read test: Read 51 of 100: 1.288 s, 17.1 MB/s, the same bytes
+[  107.29] Read test: Read 52 of 100: 1.264 s, 17.5 MB/s, the same bytes
+[  108.56] Read test: Read 53 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  109.84] Read test: Read 54 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  111.12] Read test: Read 55 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[  112.38] Read test: Read 56 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  113.63] Read test: Read 57 of 100: 1.236 s, 17.9 MB/s, the same bytes
+[  114.88] Read test: Read 58 of 100: 1.232 s, 17.9 MB/s, the same bytes
+[  116.15] Read test: Read 59 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  117.39] Read test: Read 60 of 100: 1.232 s, 17.9 MB/s, the same bytes
+[  118.65] Read test: Read 61 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  119.92] Read test: Read 62 of 100: 1.250 s, 17.7 MB/s, the same bytes
+[  121.22] Read test: Read 63 of 100: 1.292 s, 17.1 MB/s, the same bytes
+[  122.49] Read test: Read 64 of 100: 1.248 s, 17.7 MB/s, the same bytes
+[  123.75] Read test: Read 65 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[  125.03] Read test: Read 66 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  126.32] Read test: Read 67 of 100: 1.272 s, 17.3 MB/s, the same bytes
+[  127.61] Read test: Read 68 of 100: 1.280 s, 17.2 MB/s, the same bytes
+[  128.88] Read test: Read 69 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[  130.14] Read test: Read 70 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  131.37] Read test: Read 71 of 100: 1.216 s, 18.1 MB/s, the same bytes
+[  132.65] Read test: Read 72 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  133.92] Read test: Read 73 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  135.17] Read test: Read 74 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[  136.43] Read test: Read 75 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  137.66] Read test: Read 76 of 100: 1.218 s, 18.1 MB/s, the same bytes
+[  138.94] Read test: Read 77 of 100: 1.264 s, 17.5 MB/s, the same bytes
+[  140.22] Read test: Read 78 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  141.50] Read test: Read 79 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  142.80] Read test: Read 80 of 100: 1.280 s, 17.2 MB/s, the same bytes
+[  144.09] Read test: Read 81 of 100: 1.279 s, 17.2 MB/s, the same bytes
+[  145.35] Read test: Read 82 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  146.61] Read test: Read 83 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[  147.87] Read test: Read 84 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  149.17] Read test: Read 85 of 100: 1.285 s, 17.2 MB/s, the same bytes
+[  150.41] Read test: Read 86 of 100: 1.230 s, 17.9 MB/s, the same bytes
+[  151.66] Read test: Read 87 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[  152.91] Read test: Read 88 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  154.17] Read test: Read 89 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[  155.41] Read test: Read 90 of 100: 1.229 s, 18.0 MB/s, the same bytes
+[  156.68] Read test: Read 91 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  157.97] Read test: Read 92 of 100: 1.272 s, 17.3 MB/s, the same bytes
+[  159.24] Read test: Read 93 of 100: 1.250 s, 17.6 MB/s, the same bytes
+[  160.48] Read test: Read 94 of 100: 1.225 s, 18.0 MB/s, the same bytes
+[  161.76] Read test: Read 95 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  163.03] Read test: Read 96 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  164.31] Read test: Read 97 of 100: 1.269 s, 17.4 MB/s, the same bytes
+[  165.58] Read test: Read 98 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  166.86] Read test: Read 99 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[  168.11] Read test: Read 100 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  168.11] Read test: Device Resets: 0
+[  168.11] Read test: 100 of 100 worked, with 0 stalls recovered. 1.210 to 1.319 s a read, 1.256 s on average, 17.6 MB/s.
+[  186.93] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[  186.94] Read test: Mode: libmtp's reads and requests, first read of each container 512 bytes
+[  186.94] Read test: OpenSession: 0x201e, already open
+[  186.95] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x00000032, 22056500 bytes
+[  186.95] Read test: GetObjectPropsSupported: USB 0x00000000, response 0x2001, 26 bytes
+[  186.95] Read test: GetObjectPropValue, ObjectSize: USB 0x00000000, response 0x2001, 8 bytes
+[  188.13] Read test: Read 1 of 100: 1.177 s, 18.7 MB/s, 1349 reads, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497 (matches the recorded copy)
+[  189.38] Read test: Read 2 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  190.63] Read test: Read 3 of 100: 1.230 s, 17.9 MB/s, the same bytes
+[  191.91] Read test: Read 4 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  193.18] Read test: Read 5 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  194.45] Read test: Read 6 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  195.73] Read test: Read 7 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  197.00] Read test: Read 8 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[  198.29] Read test: Read 9 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  199.57] Read test: Read 10 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  200.84] Read test: Read 11 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  202.11] Read test: Read 12 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  203.37] Read test: Read 13 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  204.63] Read test: Read 14 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  205.91] Read test: Read 15 of 100: 1.269 s, 17.4 MB/s, the same bytes
+[  207.16] Read test: Read 16 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[  208.39] Read test: Read 17 of 100: 1.216 s, 18.1 MB/s, the same bytes
+[  209.66] Read test: Read 18 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  210.91] Read test: Read 19 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  212.17] Read test: Read 20 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  213.44] Read test: Read 21 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  214.71] Read test: Read 22 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  215.99] Read test: Read 23 of 100: 1.269 s, 17.4 MB/s, the same bytes
+[  217.26] Read test: Read 24 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[  218.56] Read test: Read 25 of 100: 1.284 s, 17.2 MB/s, the same bytes
+[  219.86] Read test: Read 26 of 100: 1.278 s, 17.3 MB/s, the same bytes
+[  221.14] Read test: Read 27 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[  222.42] Read test: Read 28 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  223.65] Read test: Read 29 of 100: 1.212 s, 18.2 MB/s, the same bytes
+[  224.88] Read test: Read 30 of 100: 1.220 s, 18.1 MB/s, the same bytes
+[  226.13] Read test: Read 31 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  227.40] Read test: Read 32 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[  228.66] Read test: Read 33 of 100: 1.243 s, 17.7 MB/s, the same bytes
+[  229.92] Read test: Read 34 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  231.18] Read test: Read 35 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  232.45] Read test: Read 36 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[  233.70] Read test: Read 37 of 100: 1.242 s, 17.8 MB/s, the same bytes
+[  234.99] Read test: Read 38 of 100: 1.271 s, 17.3 MB/s, the same bytes
+[  236.28] Read test: Read 39 of 100: 1.282 s, 17.2 MB/s, the same bytes
+[  237.56] Read test: Read 40 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  238.83] Read test: Read 41 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  240.12] Read test: Read 42 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[  241.39] Read test: Read 43 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  242.64] Read test: Read 44 of 100: 1.242 s, 17.8 MB/s, the same bytes
+[  243.89] Read test: Read 45 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  245.15] Read test: Read 46 of 100: 1.249 s, 17.7 MB/s, the same bytes
+[  246.43] Read test: Read 47 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  247.67] Read test: Read 48 of 100: 1.230 s, 17.9 MB/s, the same bytes
+[  248.92] Read test: Read 49 of 100: 1.234 s, 17.9 MB/s, the same bytes
+[  250.15] Read test: Read 50 of 100: 1.216 s, 18.1 MB/s, the same bytes
+[  251.43] Read test: Read 51 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  252.72] Read test: Read 52 of 100: 1.273 s, 17.3 MB/s, the same bytes
+[  253.96] Read test: Read 53 of 100: 1.226 s, 18.0 MB/s, the same bytes
+[  255.23] Read test: Read 54 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[  256.51] Read test: Read 55 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  257.78] Read test: Read 56 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  259.03] Read test: Read 57 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[  260.29] Read test: Read 58 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  261.53] Read test: Read 59 of 100: 1.223 s, 18.0 MB/s, the same bytes
+[  262.78] Read test: Read 60 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  264.04] Read test: Read 61 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  265.32] Read test: Read 62 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[  266.57] Read test: Read 63 of 100: 1.242 s, 17.8 MB/s, the same bytes
+[  267.81] Read test: Read 64 of 100: 1.218 s, 18.1 MB/s, the same bytes
+[  269.07] Read test: Read 65 of 100: 1.248 s, 17.7 MB/s, the same bytes
+[  270.34] Read test: Read 66 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[  271.61] Read test: Read 67 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  272.87] Read test: Read 68 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[  274.14] Read test: Read 69 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  275.39] Read test: Read 70 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  276.65] Read test: Read 71 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[  277.93] Read test: Read 72 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  279.17] Read test: Read 73 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  280.41] Read test: Read 74 of 100: 1.225 s, 18.0 MB/s, the same bytes
+[  281.68] Read test: Read 75 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  282.91] Read test: Read 76 of 100: 1.218 s, 18.1 MB/s, the same bytes
+[  284.18] Read test: Read 77 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  285.44] Read test: Read 78 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  286.72] Read test: Read 79 of 100: 1.264 s, 17.4 MB/s, the same bytes
+[  288.00] Read test: Read 80 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  289.34] Read test: Read 81 of 100: 1.319 s, 16.7 MB/s, the same bytes
+[  290.61] Read test: Read 82 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  291.89] Read test: Read 83 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  293.18] Read test: Read 84 of 100: 1.280 s, 17.2 MB/s, the same bytes
+[  294.43] Read test: Read 85 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  295.70] Read test: Read 86 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[  296.98] Read test: Read 87 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[  298.26] Read test: Read 88 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[  299.53] Read test: Read 89 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  300.77] Read test: Read 90 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  302.07] Read test: Read 91 of 100: 1.281 s, 17.2 MB/s, the same bytes
+[  303.30] Read test: Read 92 of 100: 1.218 s, 18.1 MB/s, the same bytes
+[  304.55] Read test: Read 93 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[  305.83] Read test: Read 94 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  307.08] Read test: Read 95 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  308.36] Read test: Read 96 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[  309.62] Read test: Read 97 of 100: 1.241 s, 17.8 MB/s, the same bytes
+[  310.88] Read test: Read 98 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  312.15] Read test: Read 99 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  313.43] Read test: Read 100 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[  313.44] Read test: Device Resets: 0
+[  313.44] Read test: 100 of 100 worked, with 0 stalls recovered. 1.177 to 1.319 s a read, 1.250 s on average, 17.6 MB/s.
+[  317.06] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
+[  319.13] Stage 6: GetDeviceInfo answered
+[  319.13] Last error: 0x00000000
+[  319.13] Message: GetDeviceInfo answered OK: 237 bytes in 2 reads, 257 us
+[  319.13] Device: 0x2367:0x0102, configuration 1
+[  319.13] Interface 0: class 0x06/0x01/0x01, bulk in 0x89 (max packet 512), bulk out 0x0a, interrupt in 0x83
+[  319.13] GetDeviceInfo: response 0x2001, 237 bytes, 2 reads, 257 µs
+[  319.13] Device info: teenage engineering, OP-1, version 1.7.3, serial L1PXE14W
+[  319.13] Operations: 0x1002 0x1003 0x1001 0x1004 0x1005 0x1009 0x1014 0x1015 0x1016 0x100b 0x100d 0x1006 0x1007 0x1008 0x100c 0x101b 0x9801 0x9802 0x9803 0x9804 0x9805
+[  319.13] Data: ed00000002000110000000006400060000006400146d006900630072006f0073006f00660074002e0063006f006d003a00200031002e0030003b000000000015
+[  325.99] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[  326.01] Read test: Mode: libmtp's reads (512 bytes first), first read of each container 512 bytes
+[  326.01] Read test: OpenSession: 0x2001
+[  326.38] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x0000006f, 22056500 bytes
+[  327.57] Read test: Read 1 of 100: 1.177 s, 18.7 MB/s, 1349 reads, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497 (matches the recorded copy)
+[  328.86] Read test: Read 2 of 100: 1.276 s, 17.3 MB/s, the same bytes
+[  330.13] Read test: Read 3 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  331.42] Read test: Read 4 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[  332.70] Read test: Read 5 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  333.99] Read test: Read 6 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  335.26] Read test: Read 7 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  336.52] Read test: Read 8 of 100: 1.249 s, 17.7 MB/s, the same bytes
+[  337.76] Read test: Read 9 of 100: 1.220 s, 18.1 MB/s, the same bytes
+[  339.02] Read test: Read 10 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  340.28] Read test: Read 11 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  341.52] Read test: Read 12 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  342.80] Read test: Read 13 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  344.08] Read test: Read 14 of 100: 1.276 s, 17.3 MB/s, the same bytes
+[  345.38] Read test: Read 15 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[  346.64] Read test: Read 16 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  347.88] Read test: Read 17 of 100: 1.225 s, 18.0 MB/s, the same bytes
+[  349.13] Read test: Read 18 of 100: 1.236 s, 17.8 MB/s, the same bytes
+[  350.40] Read test: Read 19 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  351.67] Read test: Read 20 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  352.90] Read test: Read 21 of 100: 1.213 s, 18.2 MB/s, the same bytes
+[  354.17] Read test: Read 22 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  355.44] Read test: Read 23 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  356.72] Read test: Read 24 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  357.99] Read test: Read 25 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  359.27] Read test: Read 26 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  360.56] Read test: Read 27 of 100: 1.275 s, 17.3 MB/s, the same bytes
+[  361.83] Read test: Read 28 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  363.13] Read test: Read 29 of 100: 1.280 s, 17.2 MB/s, the same bytes
+[  364.39] Read test: Read 30 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  365.65] Read test: Read 31 of 100: 1.242 s, 17.8 MB/s, the same bytes
+[  366.91] Read test: Read 32 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  368.17] Read test: Read 33 of 100: 1.250 s, 17.6 MB/s, the same bytes
+[  369.42] Read test: Read 34 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[  370.68] Read test: Read 35 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  371.92] Read test: Read 36 of 100: 1.224 s, 18.0 MB/s, the same bytes
+[  373.20] Read test: Read 37 of 100: 1.272 s, 17.3 MB/s, the same bytes
+[  374.48] Read test: Read 38 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  375.74] Read test: Read 39 of 100: 1.251 s, 17.6 MB/s, the same bytes
+[  377.00] Read test: Read 40 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  378.27] Read test: Read 41 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  379.54] Read test: Read 42 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  380.83] Read test: Read 43 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[  382.11] Read test: Read 44 of 100: 1.264 s, 17.4 MB/s, the same bytes
+[  383.38] Read test: Read 45 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  384.65] Read test: Read 46 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  385.93] Read test: Read 47 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  387.21] Read test: Read 48 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  388.48] Read test: Read 49 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  389.76] Read test: Read 50 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  391.02] Read test: Read 51 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  392.30] Read test: Read 52 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  393.55] Read test: Read 53 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[  394.78] Read test: Read 54 of 100: 1.215 s, 18.2 MB/s, the same bytes
+[  396.06] Read test: Read 55 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  397.32] Read test: Read 56 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  398.60] Read test: Read 57 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  399.86] Read test: Read 58 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  401.12] Read test: Read 59 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  402.39] Read test: Read 60 of 100: 1.255 s, 17.6 MB/s, the same bytes
+[  403.64] Read test: Read 61 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[  404.89] Read test: Read 62 of 100: 1.232 s, 17.9 MB/s, the same bytes
+[  406.15] Read test: Read 63 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  407.41] Read test: Read 64 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  408.68] Read test: Read 65 of 100: 1.250 s, 17.6 MB/s, the same bytes
+[  409.95] Read test: Read 66 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  411.22] Read test: Read 67 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[  412.50] Read test: Read 68 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  413.80] Read test: Read 69 of 100: 1.288 s, 17.1 MB/s, the same bytes
+[  415.09] Read test: Read 70 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[  416.37] Read test: Read 71 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[  417.65] Read test: Read 72 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  418.92] Read test: Read 73 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  420.20] Read test: Read 74 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  421.47] Read test: Read 75 of 100: 1.257 s, 17.5 MB/s, the same bytes
+[  422.75] Read test: Read 76 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  424.01] Read test: Read 77 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  425.26] Read test: Read 78 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  426.51] Read test: Read 79 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  427.77] Read test: Read 80 of 100: 1.249 s, 17.7 MB/s, the same bytes
+[  429.00] Read test: Read 81 of 100: 1.215 s, 18.2 MB/s, the same bytes
+[  430.27] Read test: Read 82 of 100: 1.250 s, 17.7 MB/s, the same bytes
+[  431.53] Read test: Read 83 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  432.80] Read test: Read 84 of 100: 1.248 s, 17.7 MB/s, the same bytes
+[  434.06] Read test: Read 85 of 100: 1.249 s, 17.7 MB/s, the same bytes
+[  435.32] Read test: Read 86 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  436.58] Read test: Read 87 of 100: 1.250 s, 17.6 MB/s, the same bytes
+[  437.85] Read test: Read 88 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  439.13] Read test: Read 89 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  440.42] Read test: Read 90 of 100: 1.273 s, 17.3 MB/s, the same bytes
+[  441.70] Read test: Read 91 of 100: 1.264 s, 17.5 MB/s, the same bytes
+[  442.96] Read test: Read 92 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[  444.24] Read test: Read 93 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  445.51] Read test: Read 94 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  446.79] Read test: Read 95 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  448.08] Read test: Read 96 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[  449.36] Read test: Read 97 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  450.66] Read test: Read 98 of 100: 1.287 s, 17.1 MB/s, the same bytes
+[  451.94] Read test: Read 99 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[  453.12] Read test: Read 100 of 100: 1.167 s, 18.9 MB/s, the same bytes
+[  453.12] Read test: Device Resets: 0
+[  453.12] Read test: 100 of 100 worked, with 0 stalls recovered. 1.167 to 1.288 s a read, 1.253 s on average, 17.6 MB/s.
+[  487.56] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[  487.57] Read test: Mode: libmtp's reads and requests, first read of each container 512 bytes
+[  487.57] Read test: OpenSession: 0x201e, already open
+[  487.58] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x0000006f, 22056500 bytes
+[  487.58] Read test: GetObjectPropsSupported: USB 0x00000000, response 0x2001, 26 bytes
+[  487.58] Read test: GetObjectPropValue, ObjectSize: USB 0x00000000, response 0x2001, 8 bytes
+[  488.71] Read test: Read 1 of 100: 1.123 s, 19.6 MB/s, 1349 reads, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497 (matches the recorded copy)
+[  490.00] Read test: Read 2 of 100: 1.278 s, 17.3 MB/s, the same bytes
+[  491.28] Read test: Read 3 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  492.55] Read test: Read 4 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  493.80] Read test: Read 5 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  495.05] Read test: Read 6 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  496.30] Read test: Read 7 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[  497.61] Read test: Read 8 of 100: 1.296 s, 17.0 MB/s, the same bytes
+[  498.88] Read test: Read 9 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  500.13] Read test: Read 10 of 100: 1.232 s, 17.9 MB/s, the same bytes
+[  501.40] Read test: Read 11 of 100: 1.264 s, 17.4 MB/s, the same bytes
+[  502.65] Read test: Read 12 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  503.90] Read test: Read 13 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[  505.15] Read test: Read 14 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  506.43] Read test: Read 15 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  507.70] Read test: Read 16 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[  508.96] Read test: Read 17 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  510.24] Read test: Read 18 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[  511.51] Read test: Read 19 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  512.78] Read test: Read 20 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[  514.07] Read test: Read 21 of 100: 1.279 s, 17.3 MB/s, the same bytes
+[  515.34] Read test: Read 22 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  516.58] Read test: Read 23 of 100: 1.225 s, 18.0 MB/s, the same bytes
+[  517.83] Read test: Read 24 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[  519.09] Read test: Read 25 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[  520.34] Read test: Read 26 of 100: 1.234 s, 17.9 MB/s, the same bytes
+[  521.59] Read test: Read 27 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[  522.83] Read test: Read 28 of 100: 1.226 s, 18.0 MB/s, the same bytes
+[  524.13] Read test: Read 29 of 100: 1.276 s, 17.3 MB/s, the same bytes
+[  525.38] Read test: Read 30 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[  526.65] Read test: Read 31 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  527.93] Read test: Read 32 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  529.21] Read test: Read 33 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  530.48] Read test: Read 34 of 100: 1.252 s, 17.6 MB/s, the same bytes
+[  531.74] Read test: Read 35 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  532.99] Read test: Read 36 of 100: 1.236 s, 17.8 MB/s, the same bytes
+[  534.27] Read test: Read 37 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  535.55] Read test: Read 38 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  536.84] Read test: Read 39 of 100: 1.274 s, 17.3 MB/s, the same bytes
+[  538.07] Read test: Read 40 of 100: 1.214 s, 18.2 MB/s, the same bytes
+[  539.34] Read test: Read 41 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[  540.58] Read test: Read 42 of 100: 1.224 s, 18.0 MB/s, the same bytes
+[  541.88] Read test: Read 43 of 100: 1.284 s, 17.2 MB/s, the same bytes
+[  543.14] Read test: Read 44 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  544.43] Read test: Read 45 of 100: 1.273 s, 17.3 MB/s, the same bytes
+[  545.68] Read test: Read 46 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  546.96] Read test: Read 47 of 100: 1.261 s, 17.5 MB/s, the same bytes
+[  548.24] Read test: Read 48 of 100: 1.265 s, 17.4 MB/s, the same bytes
+[  549.53] Read test: Read 49 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[  550.81] Read test: Read 50 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[  552.08] Read test: Read 51 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  553.34] Read test: Read 52 of 100: 1.245 s, 17.7 MB/s, the same bytes
+[  554.59] Read test: Read 53 of 100: 1.230 s, 17.9 MB/s, the same bytes
+[  555.85] Read test: Read 54 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  557.13] Read test: Read 55 of 100: 1.264 s, 17.4 MB/s, the same bytes
+[  558.37] Read test: Read 56 of 100: 1.223 s, 18.0 MB/s, the same bytes
+[  559.64] Read test: Read 57 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  560.90] Read test: Read 58 of 100: 1.243 s, 17.7 MB/s, the same bytes
+[  562.16] Read test: Read 59 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  563.44] Read test: Read 60 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  564.70] Read test: Read 61 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  565.96] Read test: Read 62 of 100: 1.244 s, 17.7 MB/s, the same bytes
+[  567.27] Read test: Read 63 of 100: 1.296 s, 17.0 MB/s, the same bytes
+[  568.56] Read test: Read 64 of 100: 1.276 s, 17.3 MB/s, the same bytes
+[  569.85] Read test: Read 65 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  571.11] Read test: Read 66 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  572.37] Read test: Read 67 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[  573.64] Read test: Read 68 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[  574.90] Read test: Read 69 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  576.16] Read test: Read 70 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  577.39] Read test: Read 71 of 100: 1.216 s, 18.1 MB/s, the same bytes
+[  578.66] Read test: Read 72 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  579.90] Read test: Read 73 of 100: 1.224 s, 18.0 MB/s, the same bytes
+[  581.15] Read test: Read 74 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  582.41] Read test: Read 75 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[  583.67] Read test: Read 76 of 100: 1.247 s, 17.7 MB/s, the same bytes
+[  584.96] Read test: Read 77 of 100: 1.273 s, 17.3 MB/s, the same bytes
+[  586.24] Read test: Read 78 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[  587.52] Read test: Read 79 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  588.76] Read test: Read 80 of 100: 1.232 s, 17.9 MB/s, the same bytes
+[  590.03] Read test: Read 81 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  591.28] Read test: Read 82 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  592.53] Read test: Read 83 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[  593.81] Read test: Read 84 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[  595.06] Read test: Read 85 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[  596.32] Read test: Read 86 of 100: 1.249 s, 17.7 MB/s, the same bytes
+[  597.56] Read test: Read 87 of 100: 1.229 s, 18.0 MB/s, the same bytes
+[  598.82] Read test: Read 88 of 100: 1.241 s, 17.8 MB/s, the same bytes
+[  600.09] Read test: Read 89 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[  601.36] Read test: Read 90 of 100: 1.253 s, 17.6 MB/s, the same bytes
+[  602.65] Read test: Read 91 of 100: 1.268 s, 17.4 MB/s, the same bytes
+[  603.91] Read test: Read 92 of 100: 1.246 s, 17.7 MB/s, the same bytes
+[  605.18] Read test: Read 93 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[  606.46] Read test: Read 94 of 100: 1.264 s, 17.4 MB/s, the same bytes
+[  607.71] Read test: Read 95 of 100: 1.232 s, 17.9 MB/s, the same bytes
+[  608.98] Read test: Read 96 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[  610.24] Read test: Read 97 of 100: 1.242 s, 17.8 MB/s, the same bytes
+[  611.51] Read test: Read 98 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[  612.75] Read test: Read 99 of 100: 1.220 s, 18.1 MB/s, the same bytes
+[  614.00] Read test: Read 100 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[  614.00] Read test: Device Resets: 0
+[  614.00] Read test: 100 of 100 worked, with 0 stalls recovered. 1.123 to 1.296 s a read, 1.249 s on average, 17.7 MB/s.
+[  617.65] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.

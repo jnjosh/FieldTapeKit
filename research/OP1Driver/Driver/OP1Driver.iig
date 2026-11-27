@@ -1,0 +1,36 @@
+// A USBDriverKit driver for the OP-1 in MTP mode (ADR 0004, prototype). For now it only answers the first question:
+// can it claim the OP-1 on the iPad? It opens the device, finds the bulk pipes and sends one GetDeviceInfo, which
+// changes nothing on the OP-1, then reports what it found to the app.
+
+#ifndef OP1Driver_h
+#define OP1Driver_h
+
+#include <Availability.h>
+#include <DriverKit/IOService.iig>
+
+class OP1Driver: public IOService
+{
+public:
+    virtual bool init() override;
+    virtual kern_return_t Start(IOService * provider) override;
+    virtual kern_return_t Stop(IOService * provider) override;
+    virtual void free() override;
+    virtual kern_return_t NewUserClient(uint32_t type, IOUserClient ** userClient) override;
+
+    // Copies an OP1DriverStatus into `status`.
+    void CopyStatus(void * status) LOCALONLY;
+
+    // One MTP transaction. With `hasDataOut`, `dataOut` is sent as the data phase going out, which may be empty.
+    // Writes an OP1DriverTransaction, then the data phase's payload coming back, to `output`, which holds `capacity`
+    // bytes.
+    kern_return_t Transact(const uint8_t * command, uint32_t commandLength, bool hasDataOut, const uint8_t * dataOut,
+                           uint64_t dataOutLength, uint8_t * output, uint64_t capacity) LOCALONLY;
+
+    // Recovery after a stalled transaction. Writes an OP1DriverRecovery to `recovery`.
+    void Recover(uint32_t transactionID, uint32_t level, void * recovery) LOCALONLY;
+
+    // The size of the first bulk read of each container. Returns false if it isn't a multiple of 512 from 512 to 16384.
+    bool SetFirstReadSize(uint32_t size) LOCALONLY;
+};
+
+#endif

@@ -1,0 +1,61 @@
+[    0.00] OP-1 Driver prototype on iPad, iPadOS 27.2.1
+[    1.01] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
+[   13.28] Stage 6: GetDeviceInfo answered
+[   13.28] Last error: 0x00000000
+[   13.28] Message: GetDeviceInfo answered OK: 237 bytes in 2 reads, 253 us
+[   13.28] Device: 0x2367:0x0102, configuration 1
+[   13.28] Interface 0: class 0x06/0x01/0x01, bulk in 0x89 (max packet 512), bulk out 0x0a, interrupt in 0x83
+[   13.28] GetDeviceInfo: response 0x2001, 237 bytes, 2 reads, 253 µs
+[   13.28] Device info: teenage engineering, OP-1, version 1.7.3, serial L1PXE14W
+[   13.28] Operations: 0x1002 0x1003 0x1001 0x1004 0x1005 0x1009 0x1014 0x1015 0x1016 0x100b 0x100d 0x1006 0x1007 0x1008 0x100c 0x101b 0x9801 0x9802 0x9803 0x9804 0x9805
+[   13.28] Data: ed00000002000110000000006400060000006400146d006900630072006f0073006f00660074002e0063006f006d003a00200031002e0030003b000000000015
+[   27.99] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[   28.00] Read test: Mode: libmtp's reads (512 bytes first), first read of each container 512 bytes
+[   28.00] Read test: OpenSession: 0x2001
+[   28.37] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x00000032, 22056500 bytes
+[   29.70] Read test: Read 1 of 100: 1.310 s, 16.8 MB/s, 1349 reads, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497 (matches the recorded copy)
+[   30.98] Read test: Read 2 of 100: 1.264 s, 17.5 MB/s, the same bytes
+[   32.23] Read test: Read 3 of 100: 1.233 s, 17.9 MB/s, the same bytes
+[   33.49] Read test: Read 4 of 100: 1.241 s, 17.8 MB/s, the same bytes
+[   34.79] Read test: Read 5 of 100: 1.293 s, 17.1 MB/s, the same bytes
+[   36.11] Read test: Read 6 of 100: 1.310 s, 16.8 MB/s, the same bytes
+[   37.37] Read test: Read 7 of 100: 1.239 s, 17.8 MB/s, the same bytes
+[   38.64] Read test: Read 8 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[   39.89] Read test: Read 9 of 100: 1.238 s, 17.8 MB/s, the same bytes
+[   41.14] Read test: Read 10 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[   42.39] Read test: Read 11 of 100: 1.237 s, 17.8 MB/s, the same bytes
+[   43.68] Read test: Read 12 of 100: 1.277 s, 17.3 MB/s, the same bytes
+[   44.99] Read test: Read 13 of 100: 1.292 s, 17.1 MB/s, the same bytes
+[   46.23] Read test: Read 14 of 100: 1.231 s, 17.9 MB/s, the same bytes
+[   47.49] Read test: Read 15 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[   48.77] Read test: Read 16 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[   50.04] Read test: Read 17 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[   51.32] Read test: Read 18 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[   52.59] Read test: Read 19 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[   53.88] Read test: Read 20 of 100: 1.277 s, 17.3 MB/s, the same bytes
+[   55.15] Read test: Read 21 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[   56.44] Read test: Read 22 of 100: 1.273 s, 17.3 MB/s, the same bytes
+[   57.69] Read test: Read 23 of 100: 1.235 s, 17.9 MB/s, the same bytes
+[   58.95] Read test: Read 24 of 100: 1.249 s, 17.7 MB/s, the same bytes
+[   60.22] Read test: Read 25 of 100: 1.254 s, 17.6 MB/s, the same bytes
+[   61.50] Read test: Read 26 of 100: 1.266 s, 17.4 MB/s, the same bytes
+[   62.78] Read test: Read 27 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[   64.04] Read test: Read 28 of 100: 1.248 s, 17.7 MB/s, the same bytes
+[   65.32] Read test: Read 29 of 100: 1.263 s, 17.5 MB/s, the same bytes
+[   66.59] Read test: Read 30 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[   67.87] Read test: Read 31 of 100: 1.259 s, 17.5 MB/s, the same bytes
+[   69.12] Read test: Read 32 of 100: 1.240 s, 17.8 MB/s, the same bytes
+[   70.33] Read test: Read 33 of 100: 1.198 s, 18.4 MB/s, the same bytes
+[   71.61] Read test: Read 34 of 100: 1.267 s, 17.4 MB/s, the same bytes
+[   72.89] Read test: Read 35 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[   74.18] Read test: Read 36 of 100: 1.285 s, 17.2 MB/s, the same bytes
+[   75.47] Read test: Read 37 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[   76.74] Read test: Read 38 of 100: 1.258 s, 17.5 MB/s, the same bytes
+[   78.02] Read test: Read 39 of 100: 1.262 s, 17.5 MB/s, the same bytes
+[   79.31] Read test: Read 40 of 100: 1.280 s, 17.2 MB/s, the same bytes
+[   80.58] Read test: Read 41 of 100: 1.256 s, 17.6 MB/s, the same bytes
+[   81.86] Read test: Read 42 of 100: 1.270 s, 17.4 MB/s, the same bytes
+[   83.14] Read test: Read 43 of 100: 1.260 s, 17.5 MB/s, the same bytes
+[   84.43] Read test: Read 44 of 100: 1.279 s, 17.3 MB/s, the same bytes
+[   90.41] Read test: Read 45 of 100 stalled at 5.977 s: USB 0xe00002d6, response 0x0000, 16859636 of 22056500 bytes so far
+[   90.41] Read test: Stopped. 44 of 100 worked, with 0 stalls recovered before this.

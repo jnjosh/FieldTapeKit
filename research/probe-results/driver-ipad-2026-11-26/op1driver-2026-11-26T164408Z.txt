@@ -1,0 +1,21 @@
+[    0.00] OP-1 Driver prototype on iPad, iPadOS 27.2.1
+[    1.45] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
+[   39.07] Stage 6: GetDeviceInfo answered
+[   39.07] Last error: 0x00000000
+[   39.07] Message: GetDeviceInfo answered OK: 237 bytes in 2 reads, 388 us
+[   39.07] Device: 0x2367:0x0102, configuration 1
+[   39.07] Interface 0: class 0x06/0x01/0x01, bulk in 0x89 (max packet 512), bulk out 0x0a, interrupt in 0x83
+[   39.07] GetDeviceInfo: response 0x2001, 237 bytes, 2 reads, 388 µs
+[   39.07] Device info: teenage engineering, OP-1, version 1.7.3, serial L1PXE14W
+[   39.07] Operations: 0x1002 0x1003 0x1001 0x1004 0x1005 0x1009 0x1014 0x1015 0x1016 0x100b 0x100d 0x1006 0x1007 0x1008 0x100c 0x101b 0x9801 0x9802 0x9803 0x9804 0x9805
+[   39.07] Data: ed00000002000110000000006400060000006400146d006900630072006f0073006f00660074002e0063006f006d003a00200031002e0030003b000000000015
+[   44.35] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[   44.37] Read test: OpenSession: 0x2001
+[   44.74] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x000000ac, 22056500 bytes
+[   50.07] Read test: Read 1 of 100 stalled at 5.329 s: USB 0xe00002d6, response 0x0000, 4456436 of 22056500 bytes so far
+[   50.34] Read test: Recovery 1, pipes and Cancel: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, reset 0x0, status 0x2001 after 1 polls, drained 0 bytes, 0.273 s
+[   55.42] Read test: Small request after recovery 1, GetStorageIDs: USB 0xe00002d6, response 0x0000, 0 bytes
+[   55.65] Read test: Recovery 2, Device Reset: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, reset 0x0, status 0x2001 after 2 polls, drained 0 bytes, 0.220 s
+[   60.73] Read test: OpenSession after Device Reset: USB 0xe00002d6, response 0x0000, 0 bytes
+[   65.82] Read test: Small request after Device Reset, GetStorageIDs: USB 0xe00002d6, response 0x0000, 0 bytes
+[   65.82] Read test: Stopped: no session after Device Reset. 0 of 100 worked.

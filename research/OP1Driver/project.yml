@@ -1,0 +1,63 @@
+# ADR 0004's prototype: a USBDriverKit driver for the OP-1 on the iPad, and the app that carries it.
+# Generate the project with `xcodegen generate` from this folder. Don't edit the .xcodeproj by hand.
+name: OP1Driver
+options:
+  bundleIdPrefix: com.jnjosh
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: Q285243259
+    CODE_SIGN_STYLE: Automatic
+targets:
+  OP1DriverApp:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - target: OP1Driver
+        embed: true
+      - sdk: IOKit.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jnjosh.OP1Driver
+        PRODUCT_NAME: OP1Driver
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_OBJC_BRIDGING_HEADER: App/Bridging-Header.h
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: OP-1 Driver
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+  OP1Driver:
+    type: driver-extension
+    platform: iOS
+    sources:
+      - path: Driver
+        excludes: [Info.plist, Driver.entitlements]
+      - path: Shared
+    settings:
+      base:
+        SDKROOT: driverkit
+        SUPPORTED_PLATFORMS: driverkit
+        DRIVERKIT_DEPLOYMENT_TARGET: "27.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jnjosh.OP1Driver.Driver
+        INFOPLIST_FILE: Driver/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Driver/Driver.entitlements
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Shared
+        OTHER_LDFLAGS: -framework DriverKit -framework USBDriverKit
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
+schemes:
+  OP1Driver:
+    build:
+      targets:
+        OP1DriverApp: all

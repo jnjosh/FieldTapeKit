@@ -1,0 +1,22 @@
+[    0.00] OP-1 Driver prototype on iPad, iPadOS 27.2.1
+[    0.52] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
+[   17.97] Stage 6: GetDeviceInfo answered
+[   17.97] Last error: 0x00000000
+[   17.97] Message: GetDeviceInfo answered OK: 237 bytes in 2 reads, 250 us
+[   17.97] Device: 0x2367:0x0102, configuration 1
+[   17.97] Interface 0: class 0x06/0x01/0x01, bulk in 0x89 (max packet 512), bulk out 0x0a, interrupt in 0x83
+[   17.97] GetDeviceInfo: response 0x2001, 237 bytes, 2 reads, 250 µs
+[   17.97] Device info: teenage engineering, OP-1, version 1.7.3, serial L1PXE14W
+[   17.97] Operations: 0x1002 0x1003 0x1001 0x1004 0x1005 0x1009 0x1014 0x1015 0x1016 0x100b 0x100d 0x1006 0x1007 0x1008 0x100c 0x101b 0x9801 0x9802 0x9803 0x9804 0x9805
+[   17.97] Data: ed00000002000110000000006400060000006400146d006900630072006f0073006f00660074002e0063006f006d003a00200031002e0030003b000000000015
+[   28.41] Write test: tapes/driver-test, 5 times, from tapes/2026-220#01/track_4.wav
+[   28.42] Write test: OpenSession: 0x2001
+[   28.79] Write test: tapes/ holds 2 of 8 tapes
+[   30.14] Write test: Read the source, tapes/2026-220#01/track_4.wav: 22056500 bytes, 1.326 s, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+[   33.80] Write test: Cycle 1 of 5: folder and file made, SendObject 2.314 s in all (9.5 MB/s): 2.245 s sending in 1347 writes, then 0.070 s until the OP-1 answered. Read back in 1.269 s, the same SHA-256. Deleted, and gone from tapes/.
+[   37.43] Write test: Cycle 2 of 5: folder and file made, SendObject 2.301 s in all (9.6 MB/s): 2.233 s sending in 1347 writes, then 0.068 s until the OP-1 answered. Read back in 1.271 s, the same SHA-256. Deleted, and gone from tapes/.
+[   40.96] Write test: Cycle 3 of 5: folder and file made, SendObject 2.180 s in all (10.1 MB/s): 2.118 s sending in 1347 writes, then 0.062 s until the OP-1 answered. Read back in 1.267 s, the same SHA-256. Deleted, and gone from tapes/.
+[   44.50] Write test: Cycle 4 of 5: folder and file made, SendObject 2.219 s in all (9.9 MB/s): 2.157 s sending in 1347 writes, then 0.062 s until the OP-1 answered. Read back in 1.260 s, the same SHA-256. Deleted, and gone from tapes/.
+[   48.21] Write test: Cycle 5 of 5: folder and file made, SendObject 2.347 s in all (9.4 MB/s): 2.284 s sending in 1347 writes, then 0.064 s until the OP-1 answered. Read back in 1.284 s, the same SHA-256. Deleted, and gone from tapes/.
+[   48.21] Write test: 5 of 5 cycles worked. SendObject took 2.180 to 2.347 s. tapes/ is as it was.
+[  152.47] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.

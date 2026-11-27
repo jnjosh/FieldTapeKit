@@ -824,6 +824,210 @@ The run is `firmware/1.7.3/runs/fieldcheck-2026-11-26T151503Z.txt`. It read `tap
 
 **The one reader known to be both fast and free of stalls** is libmtp's: one GetObject, read 16 KiB at a time from the host (2026-11-25). An app on iOS can't set ImageCaptureCore's transfer size, so that needs a different way to reach the USB device, such as ADR 0001's fallback, a USB driver.
 
+## The USB driver prototype builds, but a personal team can't sign it (ADR 0004, 2026-11-26)
+
+`research/OP1Driver/` is ADR 0004's prototype: a USBDriverKit driver and an iPad app that carries it. Its project is generated with XcodeGen from `research/OP1Driver/project.yml`. It asks only the first question so far: can a driver claim the OP-1 in MTP mode on the iPad?
+
+**What it does:**
+- **The driver matches the OP-1's USB device,** `0x2367:0x0102`, not an interface. So the system's composite driver doesn't publish the interfaces that iPadOS's camera stack would take.
+- **It opens the device and sets its configuration without matching interfaces.** Then it opens the interface that has a bulk in and a bulk out pipe, and logs every interface's class and endpoints.
+- **It sends one GetDeviceInfo, outside a session, and reads the answer 16 KiB at a time,** as libmtp does. That changes nothing on the OP-1.
+- **The app shows how far the driver got,** through a user client, and decodes the DeviceInfo's manufacturer, model, version, serial and operations. Each launch writes `op1driver-<timestamp>.txt` to Documents.
+
+- **Added the same day, for ADR 0004's second question: a read test.** The driver has a second user-client call that does one MTP transaction with no data-out phase, reading the bulk pipe 16 KiB at a time, with 5 s allowed for each read. With it, the app:
+  - opens a session (and never closes it, since that may end MTP mode),
+  - finds `tapes/2026-220#01/track_4.wav` by listing,
+  - reads it whole with GetObject, up to 100 times, stopping at the first failure.
+  - Each read is timed and checked by SHA-256 against the first, and the first against the copy recorded on 2026-11-08 (`9aecf102…ecb69497`).
+  - It only reads.
+
+**Built, not run.** With signing off, the driver and the app compile against the DriverKit 27.2 and iOS 27.2 SDKs. The app carries the driver in `SystemExtensions/OP1Driver.dext`.
+
+**The run, once it signs:**
+1. On the iPad, set Auto-Lock to Never.
+2. Build and run `research/OP1Driver/OP1Driver.xcodeproj`, scheme OP1Driver, on the iPad from Xcode, with the iPad unlocked.
+3. Turn on the driver in Settings › Apps › OP-1 Driver.
+4. Plug the OP-1 into the iPad and enter MTP mode on the OP-1.
+5. Go back to OP-1 Driver. If its status reaches "GetDeviceInfo answered", tap **Read track 4 100 times**, and keep it in front. At about 1.2 s a read, it takes a few minutes.
+6. Share `op1driver-<timestamp>.txt` from its Documents. If the driver never starts, the iPad's log in the Mac's Console app, filtered by `OP1Driver`, shows why.
+7. **To give the OP-1 back to FieldCheck,** turn the driver off in Settings, then leave MTP mode on the OP-1 and enter it again. While the driver is on, it takes the OP-1 whenever it's plugged in. Set Auto-Lock back.
+
+**Signing fails: Xcode takes the team for a personal team.** With automatic signing, Xcode said that personal teams, including the owner's, "do not support the DriverKit USB Transport (development) and DriverKit (development) capabilities", nor DriverKit Communicates with Drivers. Personal teams are the free kind, and DriverKit's development entitlements need a paid one.
+
+**But the owner has a paid account, and the team looks paid:** an iPhone Distribution certificate for `Q285243259`, valid to 2027-03-05, and team profiles that last a year and list 22 devices. A free team has neither. Xcode's own record, though, lists only one team, `Q285243259`, as "Joshua Johnson (Personal Team)", with `isFreeProvisioningTeam = 1`. Why isn't known: a stale record in Xcode, a lapsed or renewing membership, or an agreement waiting to be accepted on developer.apple.com.
+
+**The cause: the membership had lapsed.** It didn't renew automatically, though a card was on file. The owner renewed it on 2026-11-26. A build tried right after still failed the same way, and Xcode still recorded a personal team, since developer.apple.com didn't show the renewal yet.
+
+**It signs now (2026-11-27):** once the renewal went through, Xcode recorded the team as an Individual team, not a free one. Xcode's Signing & Capabilities pane then said the team "does not have a program membership that is eligible for this feature", but `xcodebuild -allowProvisioningUpdates` built and signed both targets. The driver has `com.apple.developer.driverkit` and `com.apple.developer.driverkit.transport.usb` for vendor 9063, and the app has `com.apple.developer.driverkit.communicates-with-drivers`, all with team `Q285243259`. Both profiles list the iPad Pro (`00008132-001448DA2199001C`). **Xcode's own Run kept failing with the "not eligible" error until Xcode was restarted,** so the running app still held the account as it was before the renewal.
+
+**On the iPad, Settings › General had no Drivers entry** after the first install (2026-11-27). Apple's forums give three known causes: iPadOS bugs, which were fixed in 18.1; driverd failing to load the extension, which shows in a sysdiagnose; and the app's settings page not being built. Apple's past workaround for the last one is a Settings bundle, which forces the app to have a page in Settings, so the app now has one. **The toggle was on the app's own page, Settings › Apps › OP-1 Driver,** on iPadOS 27.2.1, not under General. Whether the Settings bundle was needed for it isn't known. Not run on the iPad yet.
+
+## The driver claims the OP-1, reads it at full speed, and still stalls (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-26T162958Z.txt`. It was the prototype's first run, with the driver turned on in Settings › Apps › OP-1 Driver.
+
+**ADR 0004's first question: yes, a driver can claim the OP-1 on the iPad.** The driver matched the OP-1's USB device ahead of iPadOS's camera stack, opened it, set configuration 1 and opened interface 0, a still image interface (class 6/1/1). That interface has bulk in 0x89 and bulk out 0x0a, each with 512-byte packets, and interrupt in 0x83. GetDeviceInfo answered OK in 250 µs, with 237 bytes in two 16 KiB reads. It reported teenage engineering, OP-1, version 1.7.3, serial L1PXE14W, and 21 operations, five of them vendor ones (0x9801–0x9805).
+
+**But first it claimed the OP-1's disk mode, and sent it a PTP command.** At 219 s the driver matched a device with the same IDs, `0x2367:0x0102`, whose interface 0 is mass storage (class 8/6/0x50, bulk in 0x87, bulk out 0x08). That's the "OP-1 Disk" the Mac saw on the way into MTP mode (2026-11-25, above). The driver sent its 12-byte GetDeviceInfo on that bulk out pipe, which a mass storage device takes as a malformed command block, and its first read failed with 0xe0005000. Six seconds later the OP-1 reappeared in MTP mode, and the driver claimed that. Nothing was seen to change on the OP-1. **Fixed the same day:** the driver now checks for a still image interface before it opens or sends anything, and gives any other device back.
+
+**ADR 0004's second question: no, reading 16 KiB at a time doesn't avoid the stall.** The read test opened a session and found `tapes/2026-220#01/track_4.wav` (handle 0x32, 22,056,500 bytes) in 0.37 s. Then it read the track with GetObject, 16 KiB per USB read:
+
+| Read | Result |
+| --- | --- |
+| 1 | 1.169 s, 18.9 MB/s, 1,348 USB reads, SHA-256 `9aecf102…ecb69497`, the recorded copy |
+| 2 | Stalled: USB read 1,057 got nothing in 5 s and timed out (0xe00002d6), after 17,301,492 bytes of the file |
+
+- **The stall came on a 16 KiB boundary:** the 1,056 reads before it got 17,301,504 bytes of the data container, exactly 1,056 × 16 KiB, with every read full.
+- **So the size of each host read isn't the trigger on the iPad,** which narrows H10 back down. The OP-1 stalled mid-transfer with only 16 KiB reads, the same as libmtp's, and on a host where nothing else, not even ImageCaptureCore, touched it.
+- **What's left between this run and libmtp's 100 clean reads on the Mac:** the host (iPad against Mac), libmtp's 512-byte first read, which offsets every later read, and the timeout. Here it was 5 s per read. So whether the OP-1 would have gone on after a longer pause isn't known, though ImageCaptureCore's stalls never recovered in 60 s.
+- **What still never stalled:** GetPartialObjects of 16,000 bytes, 54 passes and 400 MiB on the Mac and the iPad, though they're far too slow.
+- **Speed is fine:** 18.9 MB/s, as fast as ImageCaptureCore's whole-file reads.
+
+**What the driver gives that ImageCaptureCore didn't:** control of the pipes after a stall. It can abort the transfer, clear the endpoint, send PTP's USB class requests (Cancel, Get Device Status, Device Reset), and resume with GetPartialObject from the last byte received. None of that has been tried yet.
+
+**Built the same day, at the owner's yes: recovery after a stall.** It uses only standard USB and PTP requests, none of them writes. When a read stalls, the driver:
+1. Aborts both bulk pipes and clears both endpoints.
+2. Sends PTP's Cancel Request (class request 0x64) for the stalled transaction.
+3. Polls Get Device Status (0x67) until it answers OK, up to 50 times, 100 ms apart.
+4. Drains what's left on the bulk in pipe.
+
+The read test then resumes the file with one GetPartialObject from the last byte received. It allows up to 5 recoveries a read, checks every read by SHA-256 as before, and logs each stall, recovery and resume. It stops if the OP-1 isn't ready after a recovery. It builds and signs, and hasn't run yet.
+
+## Recovery clears the pipes and the OP-1 says it's ready, but sends no more data (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-26T163904Z.txt`, the recovery build's first run. The disk-mode fix held: the driver started only on the OP-1 in MTP mode.
+
+- **Read 1 stalled,** after 13,615,092 bytes of the track: 831 full 16 KiB reads of the data container, then nothing in 5 s. So it's on a 16 KiB boundary again, and on the first read of the connection, so it isn't how many reads came before.
+- **Recovery went as planned, each time in about 0.2 s:**
+  - Aborting the pipes answered 0xe00002c2, a bad argument, most likely because nothing was pending once the read had timed out.
+  - Clearing both endpoints worked.
+  - The Cancel Request was accepted.
+  - Get Device Status answered OK, 0x2001, on the first poll.
+  - Nothing was left to drain.
+- **But the OP-1 sent nothing more.** Each of the 5 resumes was a GetPartialObject from byte 13,615,092. The command went out, and no data came back in 5 s, though seeking that far should take about 0.8 s (2026-11-26, above). The test stopped after 5 recoveries, 32 s into the read.
+- **The driver lost the OP-1 12 s later.** The log doesn't say whether that was a replug.
+
+**What it shows:** after a stall, the OP-1's control endpoint answers, and PTP's own status says it's ready. But its bulk data doesn't flow, even for a new request after a Cancel. So the stuck part is past what clearing the host's pipes reaches: in the OP-1's MTP engine, or in how it feeds its bulk in endpoint. That fits ImageCaptureCore's stalls never recovering either.
+
+**Not tried yet:**
+- A small request after recovery, such as GetStorageIDs, to tell "no data at all" from "no file data".
+- PTP's Device Reset Request (class request 0x66), which ends the session, then a new OpenSession.
+- A USB port reset, which may take the OP-1 out of MTP mode, as libmtp's reset did on the Mac.
+
+**Built the same day, at the owner's yes: Device Reset.** It's still only standard USB and PTP requests, and none of them writes. After a stall, the read test now:
+1. Runs the same recovery as before.
+2. Sends a small request, GetStorageIDs, to see whether any data flows.
+3. Sends PTP's Device Reset Request (class request 0x66), which ends the session, then polls Get Device Status until it answers OK.
+4. Opens a new session, sends GetStorageIDs again, and finds the track again, in case its handle changed.
+5. Resumes the read with GetPartialObject.
+
+It builds and signs, and hasn't run yet.
+
+## After a stall the OP-1 answers no MTP request at all, even after a Device Reset (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-26T164408Z.txt`, the Device Reset build's first run.
+
+- **Read 1 stalled after 4,456,436 bytes,** 272 full 16 KiB reads, on a 16 KiB boundary again.
+- **The same recovery as before:** clearing the pipes worked, Cancel was accepted, and Get Device Status said OK at once.
+- **Then GetStorageIDs got nothing,** not even a response, in 5 s. So after a stall it isn't only file data that stops: the OP-1 answers no MTP request on the bulk pipes.
+- **The Device Reset Request was accepted,** and Get Device Status said OK on the second poll.
+- **Then OpenSession got no response either,** nor did another GetStorageIDs. The test stopped.
+
+**What it shows:** after a stall, the OP-1 takes commands on its bulk out pipe, and answers USB and PTP class requests on its control endpoint. Get Device Status even says it's ready. But its MTP side never answers again, whatever the request, even after PTP's own reset. Nothing a host can send through standard requests brings it back. Only leaving MTP mode and entering it again does. A USB port reset is the only thing left untried, and on the Mac a reset took the OP-1 out of MTP mode (2026-11-25).
+
+**How often the driver stalls:** 3 of the 4 whole-file reads in today's three runs stalled, after 17.3, 13.6 and 4.5 MB. ImageCaptureCore stalled about 1 read in 3, and libmtp on the Mac none in 100.
+
+**Where that leaves ADR 0004:** the driver claims the OP-1 and reads at full speed, but it stalls at least as often as ImageCaptureCore, and it can't recover a stall either. The one host and reader known not to stall is libmtp on the Mac. Its request sequence, and its 512-byte first read, are the differences the driver hasn't copied yet.
+
+## Copying libmtp's reads in the driver (built 2026-11-26, not run)
+
+**What libmtp does for each file,** from `probe-results/libmtp-reads-2026-11-25/libmtp-debug-excerpt.txt`:
+1. **GetObjectPropsSupported (0x9801)** for the file's format, which answers 38 bytes.
+2. **GetObjectPropValue (0x9803),** which answers an 8-byte value, most likely ObjectSize (0xDC04).
+3. **GetObject.** It reads the start of each container in **512 bytes**, then 16 KiB at a time. Responses come in one 512-byte read.
+
+**A new hypothesis, H13: a stall comes when a host read ends exactly where the OP-1 finishes a 16 KiB block of its own.**
+- Every stall so far ended on a 16 KiB boundary of the transfer: ImageCaptureCore's on the Mac (2026-11-25), and all three of the driver's today, which were 1,056, 831 and 272 full reads into the data. **Corrected below:** the driver's three only look that way, because it didn't count what a failed read got.
+- The driver's 16 KiB reads all end on those boundaries.
+- libmtp's 512-byte first read puts every later read 512 bytes off them, and libmtp never stalled in 100 reads.
+- A GetPartialObject of 16,000 bytes ends mid-block, in a short packet, and those never stalled either.
+
+**Built, at the owner's yes:**
+- The driver takes the size of each container's first read from the app (selector 3). It's 16 KiB by default, and 512 for libmtp's reads.
+- The read test has three modes:
+  1. **16 KiB reads,** as in today's runs.
+  2. **libmtp's reads, 512 bytes first.** This is the default, and it changes only the read sizes.
+  3. **libmtp's reads and requests.** It adds 0x9801 and 0x9803 before each GetObject. Both only read, and both are standard MTP, but they aren't in ADR 0002's list of operations.
+- A stall now ends the test, since no recovery worked.
+
+It builds and signs, and hasn't run yet.
+
+## libmtp's 512-byte first read: 44 clean reads, then a stall (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-26T170610Z.txt`, in mode 2, libmtp's reads: 512 bytes first, then 16 KiB.
+
+- **Reads 1 to 44 worked,** 1.198 to 1.310 s each, about 17.5 MB/s. Every one matched the recorded copy's SHA-256 (`9aecf102…ecb69497`).
+- **Read 45 stalled** after 16,859,636 bytes of the track: 512 + 1,029 × 16 KiB of the data container, then a read that timed out after 5 s.
+- **Speed:** about 0.08 s a read slower than the 16 KiB mode's 1.17 s.
+
+**It's far better, but not a fix.** With 16 KiB reads, 3 of 4 whole-file reads stalled today. Here, 1 of 45 did. Even at ImageCaptureCore's rate, 1 in 3, 44 clean reads in a row would happen by chance about 2 times in 100 million. So where the host's reads end matters a great deal. But libmtp on the Mac went 100 for 100, and this stalled at 45.
+
+**A correction: the driver's stall positions don't show a 16 KiB boundary.** The driver threw away whatever a failed read got before it timed out. So every stall it logged looked as if it came at the end of a read, on a boundary of the read pattern: 16 KiB before, and 512 + n × 16 KiB here. Where in the data the OP-1 really stopped isn't known for any of the four. The Mac's kernel did count the bytes in its stalled transfers (2026-11-25), so those 16 KiB multiples stand, though they may be the Mac's 16 KiB memory pages. H13, a stall when a host read ends on one of the OP-1's 16 KiB blocks, is unproven either way. **Fixed the same day:** the driver now keeps what a failed read got, and the log gives the stall's offset in the data and past a 16 KiB boundary.
+
+**What's left from libmtp:** its two requests before each GetObject (mode 3), and the Mac host itself.
+
+## libmtp's reads and requests: 100 of 100 on the iPad (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-26T171052Z.txt`, in mode 3, libmtp's whole pattern. Before each GetObject it sent GetObjectPropsSupported (0x9801) for the WAV format and GetObjectPropValue (0x9803) for ObjectSize, then read 512 bytes first and 16 KiB after.
+
+- **100 of 100 reads worked, in one session.** That's 2.2 GB, each read 1.176 to 1.283 s, 1.249 s on average, 17.7 MB/s. Every one had the recorded SHA-256 (`9aecf102…ecb69497`). It's the first run of whole-file reads on the iPad with no stall, by any path.
+- **The two requests answered OK:** 26 bytes of supported properties, the 38-byte container libmtp got, and an 8-byte ObjectSize.
+- **Against the other modes:** at the 16 KiB mode's 3 stalls in 4, or ImageCaptureCore's 1 in 3, 100 clean reads couldn't happen by chance (about 10⁻⁶¹ and 10⁻¹⁸). At mode 2's 1 stall in 45, they would about 1 time in 10. So libmtp's read pattern clearly matters. Whether its two requests matter on top of it isn't shown yet.
+
+**What it means for ADR 0004:** all three questions now have a working answer on the iPad.
+1. The driver claims the OP-1.
+2. With libmtp's pattern, whole-file reads didn't stall in 100 tries.
+3. It reads at 17.7 MB/s.
+
+What isn't known: which part of the pattern matters, whether it holds over more runs and other files, and whether writes behave.
+
+**Next, to separate the two:** more 100-read runs of mode 2 and mode 3, each on its own connection.
+
+## Repeat runs: modes 2 and 3, 400 of 400 on the iPad (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-27T010427Z.txt`, one launch with two connections. On each connection it ran mode 2 (512 bytes first) for 100 reads, then mode 3 (the two property requests as well) for 100, in the same session. The OP-1 left MTP mode and entered it again between the connections, and the track's handle changed from 0x32 to 0x6f.
+
+- **All four runs were 100 of 100,** each read with the recorded SHA-256, 1.12 to 1.32 s, 17.6 to 17.7 MB/s on average. That's 8.8 GB with no stall.
+- **Totals so far:** mode 2 has 1 stall in 245 reads (the fourth run's stall at read 45, then 200 clean). Mode 3 has none in 300.
+- **Mode 2 stalls less often than 1 in 45.** At that rate, 200 clean reads in a row would happen about 1 time in 90. Its rate looks more like 1 in a few hundred.
+- **The data can't separate modes 2 and 3.** If mode 2 stalls 1 time in 245, mode 3 would still get 300 clean reads by luck about 3 times in 10. Telling them apart would take thousands of reads of each.
+- **Speed:** the two requests cost nothing measurable.
+
+**What it means:** the 512-byte first read is most of the fix, maybe all of it. Whether the two requests help on top of it isn't known, and more runs of this size won't settle it. ImageCaptureCore's 1 stall in 3 and the 16 KiB mode's 3 in 4 are out of reach of either.
+
+**What a stall would still cost:** nothing recovers one but leaving MTP mode and entering it again, so even a rare stall ends the copy, and the person must reconnect. A read changes nothing on the OP-1, so nothing is lost.
+
+## Writes through the driver: built, not run yet (OP1Driver, 2026-11-26)
+
+Step 1 of `docs/plans/driver-transport.md`, for ADR 0004's fourth question.
+- **The driver now sends a data phase** through a new selector 4: the command, then a data container in 16 KiB writes, the first with the 12-byte header, and a zero-length packet when the container is a multiple of 512 bytes, as libmtp does. It waits up to 60 s for the response after the data, not 5 s, since the OP-1 may write to flash first, and it times the sending and the wait apart.
+- **The app's write test** reads track 4 with libmtp's whole pattern and checks it's the recorded copy. Then, 5 times, it makes `tapes/driver-test`, sends the track into it as `track_4.wav`, checks its listed size, reads it back and matches it by SHA-256, deletes the file and the folder, and checks the folder is gone.
+  - It won't start if `tapes/driver-test` already exists or all 8 slots are taken, so it changes nothing that's already there.
+  - It stops at the first failure. After a USB failure, as in a stall, it sends nothing more and says what's left. After a refusal it deletes what it made, once.
+- Builds for iOS.
+
+## Writes through the driver: 5 of 5 on the iPad (OP1Driver, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The log is `probe-results/driver-ipad-2026-11-26/op1driver-2026-11-27T022950Z.txt`. `tapes/` held 2 of 8 tapes, and the source read as the recorded copy (`9aecf102…ecb69497`) in 1.33 s.
+
+- **All 5 cycles worked.** Each made `tapes/driver-test`, wrote the 22,056,500-byte track into it, read it back with the same SHA-256, deleted the file and then the folder, and found the folder gone. `tapes/` ended as it began.
+- **SendObject took 2.18 to 2.35 s, 9.4 to 10.1 MB/s:** 2.12 to 2.28 s sending, in 1,347 writes of up to 16 KiB, then 62 to 70 ms until the OP-1 answered. ImageCaptureCore wrote the same track on the iPad in 2.99 s, 7.4 MB/s (2026-11-08), so the driver is faster at writing too.
+- **The read-backs** took 1.26 to 1.28 s, as the read runs did, with no stall.
+- **The OP-1 then left MTP mode cleanly** while the driver held it, the owner reports. The log shows the driver's service gone after that.
+- **The wait for the answer after the data is short:** about 70 ms after 22 MB. The 60 s limit has plenty to spare. The production driver can keep it, or use a smaller one with room to spare.
+
+**What it means for ADR 0004:** question 4 has a working answer. SendObjectInfo, SendObject and DeleteObject work through the driver, for a folder and a full-size track, and the OP-1 leaves MTP mode cleanly. All four of its questions now have working answers on the iPad. Not tried: replacing a file that's there, `tape.json`, and a whole tape restore, which steps 5 and 6 of the plan cover through FieldTapeKit.
+
 ## Entering MTP mode from the app (paused 2026-11-08: possible, a future feature)
 
 **Status:** paused by the user as too fragile for now, and kept as a possible future feature for the framework. What works: detecting a plugged-in OP-1 over USB MIDI, `greet`, and switching it into MTP mode with `mode`, from both the Mac and the iPad. What doesn't yet: on the iPad, ImageCaptureCore never saw the OP-1 after any switch in that session. Even MTP mode entered with the buttons failed until the OP-1 was restarted. Not tested: Leave MTP mode (closing the session), and a full app-triggered switch on a freshly restarted OP-1. To pick this up, start there, and restart the OP-1 whenever it shows connected but the app sees nothing. **The MIDI code was removed from the probe on 2026-11-08,** at the user's request, so it can't recreate the stuck state. That was `OP1MIDI.swift` (the `TESysEx` encoder and the CoreMIDI client), its tests, and the MIDI toggle and Enter and Leave MTP mode buttons. The format and bytes are kept below, and the Mac tools `tools/op1-midi-listen.swift` and `tools/op1-sysex.swift` remain. They only send when run by hand. The probe still logs each device's USB IDs.

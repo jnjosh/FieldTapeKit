@@ -43,6 +43,14 @@ Requested 2026-11-17, by the owner's app, which keeps a cabinet of `.reelarchive
 
 ## Known limits to lift
 
+### Telling an app why no OP-1 shows up
+
+From the driver transport plan, 2026-11-26 (`docs/plans/driver-transport.md`, decision 5). On iOS and iPadOS, FieldTapeKit finds OP-1s only through its USB driver (ADR 0004's change log). So an app sees nothing on an iPhone, on an iPad without M-series, or when the driver is installed but off in Settings, and can't tell which. An app would want to point the person to Settings › Apps › the app › Drivers. It needs a decision on the API, and on whether FieldTapeKit can tell an installed but disabled driver from a missing one.
+
+### The iPhone, and iPads without M-series
+
+Left out on 2026-11-26 by ADR 0004's change log: those devices can't load the driver, and ImageCaptureCore isn't used on iOS any more. Bringing them back means using `ImageCaptureTransport` again there, with its stall, or a fix to the stall from Teenage Engineering or Apple.
+
 ### Writing album sides on the OP-1
 
 Turned off on 2026-11-16, decided by the owner (ADR 0002's change log). `restoreSide` is built and tested in the simulator, and the 1.7.3 profile turns it off. What's known (PROBE-NOTES.md, 2026-11-16):

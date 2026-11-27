@@ -1,0 +1,27 @@
+[    0.00] OP-1 Driver prototype on iPad, iPadOS 27.2.1
+[    0.81] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
+[    8.06] Stage 6: GetDeviceInfo answered
+[    8.06] Last error: 0x00000000
+[    8.06] Message: GetDeviceInfo answered OK: 237 bytes in 2 reads, 213 us
+[    8.06] Device: 0x2367:0x0102, configuration 1
+[    8.06] Interface 0: class 0x06/0x01/0x01, bulk in 0x89 (max packet 512), bulk out 0x0a, interrupt in 0x83
+[    8.06] GetDeviceInfo: response 0x2001, 237 bytes, 2 reads, 213 µs
+[    8.06] Device info: teenage engineering, OP-1, version 1.7.3, serial L1PXE14W
+[    8.06] Operations: 0x1002 0x1003 0x1001 0x1004 0x1005 0x1009 0x1014 0x1015 0x1016 0x100b 0x100d 0x1006 0x1007 0x1008 0x100c 0x101b 0x9801 0x9802 0x9803 0x9804 0x9805
+[    8.06] Data: ed00000002000110000000006400060000006400146d006900630072006f0073006f00660074002e0063006f006d003a00200031002e0030003b000000000015
+[   15.19] Read test: tapes/2026-220#01/track_4.wav, up to 100 times
+[   15.21] Read test: OpenSession: 0x2001
+[   15.58] Read test: Found tapes/2026-220#01/track_4.wav: handle 0x0000006f, 22056500 bytes
+[   21.30] Read test: Read 1 of 100 stalled at 5.719 s: USB 0xe00002d6, response 0x0000, 13615092 of 22056500 bytes so far
+[   21.55] Read test: Recovery: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, status 0x2001 after 1 polls, drained 0 bytes, 0.249 s
+[   26.60] Read test: Read 1 of 100 stalled at 11.022 s: USB 0xe00002d6, response 0x0000, 13615092 of 22056500 bytes so far
+[   26.81] Read test: Recovery: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, status 0x2001 after 1 polls, drained 0 bytes, 0.205 s
+[   31.88] Read test: Read 1 of 100 stalled at 16.296 s: USB 0xe00002d6, response 0x0000, 13615092 of 22056500 bytes so far
+[   32.10] Read test: Recovery: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, status 0x2001 after 1 polls, drained 0 bytes, 0.227 s
+[   37.14] Read test: Read 1 of 100 stalled at 21.561 s: USB 0xe00002d6, response 0x0000, 13615092 of 22056500 bytes so far
+[   37.36] Read test: Recovery: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, status 0x2001 after 1 polls, drained 0 bytes, 0.218 s
+[   42.41] Read test: Read 1 of 100 stalled at 26.829 s: USB 0xe00002d6, response 0x0000, 13615092 of 22056500 bytes so far
+[   42.63] Read test: Recovery: abort 0xe00002c2/0xe00002c2, clear 0x0/0x0, cancel 0x0, status 0x2001 after 1 polls, drained 0 bytes, 0.225 s
+[   47.66] Read test: Read 1 of 100 stalled at 32.078 s: USB 0xe00002d6, response 0x0000, 13615092 of 22056500 bytes so far
+[   47.66] Read test: Stopped. 0 of 100 worked, with 5 stalls recovered before this.
+[   60.14] No OP1Driver service. Either the driver is off in Settings, or it hasn't matched an OP-1.
