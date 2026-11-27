@@ -1,0 +1,60 @@
+[   0.00] FieldCheck 1.0 on iPad, iPadOS 27.2.1
+[   0.44] Watching for an OP-1 in MTP mode
+[  30.69] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[  30.69] Storage: 6429185024 bytes, 6290281472 free
+[  51.80] Explore: copied tapes/2026-220#01/track_4.wav to explore/track_4.wav, 22056500 bytes
+[  54.82] Explore: copied tapes/2026-220#01/track_4.wav to explore/track_4 2.wav, 22056500 bytes
+[  86.69] ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 110.64] Explore: couldn't copy tapes/2026-220#01/track_4.wav: The OP-1 sent a reply that couldn't be read.
+[ 110.74] The last 50 MTP requests, up to the one that got no answer:
+[ 110.74]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.74]   → getObjectHandles 0xFFFFFFFF 0x0 0x2C
+[ 110.74]   ← getObjectHandles 0x2001, 28 bytes in, 2 ms
+[ 110.74]   → getObjectInfo 0x2D
+[ 110.74]   ← getObjectInfo 0x2001, 140 bytes in, 1 ms
+[ 110.74]   → getObjectInfo 0x2E
+[ 110.74]   ← getObjectInfo 0x2001, 142 bytes in, 1 ms
+[ 110.74]   → getObjectInfo 0x2F
+[ 110.74]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.74]   → getObjectInfo 0x30
+[ 110.74]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.74]   → getObjectInfo 0x31
+[ 110.74]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x32
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.75]   → getObject 0x32
+[ 110.75]   ← getObject 0x2001, 22056500 bytes in, 1119 ms
+[ 110.75]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[ 110.75]   ← getObjectHandles 0x2001, 20 bytes in, 4 ms
+[ 110.75]   → getObjectInfo 0x1
+[ 110.75]   ← getObjectInfo 0x2001, 132 bytes in, 3 ms
+[ 110.75]   → getObjectInfo 0x16
+[ 110.75]   ← getObjectInfo 0x2001, 130 bytes in, 2 ms
+[ 110.75]   → getObjectInfo 0x2B
+[ 110.75]   ← getObjectInfo 0x2001, 132 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x3A
+[ 110.75]   ← getObjectInfo 0x2001, 136 bytes in, 1 ms
+[ 110.75]   → getObjectHandles 0xFFFFFFFF 0x0 0x2B
+[ 110.75]   ← getObjectHandles 0x2001, 12 bytes in, 2 ms
+[ 110.75]   → getObjectInfo 0x2C
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x33
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 2 ms
+[ 110.75]   → getObjectHandles 0xFFFFFFFF 0x0 0x2C
+[ 110.75]   ← getObjectHandles 0x2001, 28 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x2D
+[ 110.75]   ← getObjectInfo 0x2001, 140 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x2E
+[ 110.75]   ← getObjectInfo 0x2001, 142 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x2F
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x30
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.75]   → getObjectInfo 0x31
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 2 ms
+[ 110.75]   → getObjectInfo 0x32
+[ 110.75]   ← getObjectInfo 0x2001, 144 bytes in, 1 ms
+[ 110.75]   → getObject 0x32
+[ 110.75]   ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 110.75]   ✕ getObject: unreadable response
+[ 110.75] Disconnected

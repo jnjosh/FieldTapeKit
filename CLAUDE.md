@@ -320,6 +320,7 @@ docs/FUTURE.md              — Future features, including requests from apps; e
 docs/RELEASING.md           — The checks before tagging a release, and how versions are chosen
 docs/DOCUMENTATION_GUIDE.md — The documentation standard, and how FieldTapeKit applies it
 docs/plans/adr-0002-implementation.md — The 24-step plan for building ADR 0002, each step committable
+docs/plans/read-stall-investigation.md — The plan for finding and fixing the read stall, from FieldCheck
 docs/swift-disk-access-guide.md — Research on Swift file APIs, an input to ADR 0002
 docs/adrs/                  — Architecture decisions: 0001 transport, 0002 public API and
                               0003 firmware check tool (all accepted)

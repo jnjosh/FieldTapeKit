@@ -1,0 +1,14 @@
+[   0.00] FieldCheck 1.0 on iPad, iPadOS 27.2.1
+[   0.43] Watching for an OP-1 in MTP mode
+[   4.80] · catalog ready: 0 media files, 0 top-level items
+[   4.81] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[   4.81] Storage: 6429185024 bytes, 6290281472 free
+[   8.89] · event 0x4006 0x5001 0x0 0x0
+[  38.77] Repeated read: tapes/2026-220#01/track_4.wav, up to 1 times, First 4 MiB, 16,000-byte pieces, 0s between reads
+[  84.33] Repeated read: 1 of 1: 4194304 bytes in 45s 563ms, SHA-256 88323c176d7dc2650b1bd5408e798e4582c93cdd031b30345a0239c28dc968ff, from offset 0, 56ms a piece in the first 10, 283ms a piece in the last 10
+[  84.33] Repeated read: 1 of 1 worked
+[  96.24] Repeated read: tapes/2026-220#01/track_4.wav, up to 3 times, Last 4 MiB, 16,000-byte pieces, 0s between reads
+[ 399.71] Repeated read: 1 of 3: 4194304 bytes in 303s 475ms, SHA-256 cc494390ec535ff657701fb41756e6d870ce66bde5e0d46147ac9c76bf579b1c, from offset 17862196, 1,042ms a piece in the first 10, 1,263ms a piece in the last 10
+[ 703.09] Repeated read: 2 of 3: 4194304 bytes in 303s 384ms, the same bytes, from offset 17862196, 1,038ms a piece in the first 10, 1,263ms a piece in the last 10
+[1006.38] Repeated read: 3 of 3: 4194304 bytes in 303s 288ms, the same bytes, from offset 17862196, 1,037ms a piece in the first 10, 1,267ms a piece in the last 10
+[1006.38] Repeated read: 3 of 3 worked

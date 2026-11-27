@@ -1,0 +1,412 @@
+[   0.00] FieldCheck 1.0 on Mac, macOS 27.2.1
+[   0.09] Watching for an OP-1 in MTP mode
+[  22.06] · catalog ready: 0 media files, 0 top-level items
+[  22.06] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[  22.06] Storage: 6429185024 bytes, 6290281472 free
+[  61.12] · event 0x4006 0x5001 0x0 0x0
+[  61.80] Repeated read: tapes/2026-220#01/track_4.wav, up to 50 times, First 4 MiB, 1 MiB pieces, 0s between reads
+[  93.73] ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 122.74] Repeated read: 1 of 50: read 1 failed after 60s 929ms: The operation couldn’t be completed. (FieldTapeKit.MTPError error 1.)
+[ 122.74] The last 50 MTP requests, up to the one that got no answer:
+[ 122.74]   → getObjectInfo 0x36
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 21168044 bytes
+[ 122.74]   → getObjectInfo 0x37
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 17992844 bytes
+[ 122.74]   → getObjectInfo 0x38
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 17992844 bytes
+[ 122.74]   → getObjectInfo 0x39
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 21172100 bytes
+[ 122.74]   → getObject 0x34
+[ 122.74]   ← getObject 0x2001, 510 bytes in, 1 ms
+[ 122.74]   · event 0x4006 0x5001 0x0 0x0
+[ 122.74]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[ 122.74]   ← getObjectHandles 0x2001, 20 bytes in, 16 ms
+[ 122.74]   → getObjectInfo 0x1
+[ 122.74]   ← getObjectInfo 0x2001, 132 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 122.74]   → getObjectInfo 0x16
+[ 122.74]   ← getObjectInfo 0x2001, 130 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 122.74]   → getObjectInfo 0x2B
+[ 122.74]   ← getObjectInfo 0x2001, 132 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 122.74]   → getObjectInfo 0x3A
+[ 122.74]   ← getObjectInfo 0x2001, 136 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 122.74]   → getObjectHandles 0xFFFFFFFF 0x0 0x2B
+[ 122.74]   ← getObjectHandles 0x2001, 12 bytes in, 0 ms
+[ 122.74]   → getObjectInfo 0x2C
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 122.74]   → getObjectInfo 0x33
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 122.74]   → getObjectHandles 0xFFFFFFFF 0x0 0x2C
+[ 122.74]   ← getObjectHandles 0x2001, 28 bytes in, 0 ms
+[ 122.74]   → getObjectInfo 0x2D
+[ 122.74]   ← getObjectInfo 0x2001, 140 bytes in, 0 ms, format 0x3004, 323 bytes
+[ 122.74]   → getObjectInfo 0x2E
+[ 122.74]   ← getObjectInfo 0x2001, 142 bytes in, 0 ms, format 0x3000, 104 bytes
+[ 122.74]   → getObjectInfo 0x2F
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[ 122.74]   → getObjectInfo 0x30
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[ 122.74]   → getObjectInfo 0x31
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[ 122.74]   → getObjectInfo 0x32
+[ 122.74]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 22056500 bytes
+[ 122.74]   → getPartialObject 0x32 0x0 0x100000
+[ 122.74]   ← getPartialObject 0x2001, 1048576 bytes in, 60 ms
+[ 122.74]   → getPartialObject 0x32 0x100000 0x100000
+[ 122.74]   ← getPartialObject 0x2001, 1048576 bytes in, 161 ms
+[ 122.74]   → getPartialObject 0x32 0x200000 0x100000
+[ 122.74]   ← getPartialObject 0x2001, 1048576 bytes in, 218 ms
+[ 122.74]   → getPartialObject 0x32 0x300000 0x100000
+[ 122.74]   ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 122.74]   ✕ getPartialObject: unreadable response, 0 bytes, with 0 bytes of data, after 60456 ms
+[ 122.74] Repeated read: 0 of 50 worked, then it stopped
+[ 142.54] Stall recovery: closing the session and opening it again
+[ 142.55] · closing ImageCaptureCore's session
+[ 142.56] · opening ImageCaptureCore's session
+[ 142.56] · session opened
+[ 174.50] ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 238.17] The last 50 MTP requests, up to the one that got no answer:
+[ 238.17]   → getObjectInfo 0x39
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 21172100 bytes
+[ 238.17]   → getObject 0x34
+[ 238.17]   ← getObject 0x2001, 510 bytes in, 1 ms
+[ 238.17]   · event 0x4006 0x5001 0x0 0x0
+[ 238.17]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[ 238.17]   ← getObjectHandles 0x2001, 20 bytes in, 16 ms
+[ 238.17]   → getObjectInfo 0x1
+[ 238.17]   ← getObjectInfo 0x2001, 132 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 238.17]   → getObjectInfo 0x16
+[ 238.17]   ← getObjectInfo 0x2001, 130 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 238.17]   → getObjectInfo 0x2B
+[ 238.17]   ← getObjectInfo 0x2001, 132 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 238.17]   → getObjectInfo 0x3A
+[ 238.17]   ← getObjectInfo 0x2001, 136 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 238.17]   → getObjectHandles 0xFFFFFFFF 0x0 0x2B
+[ 238.17]   ← getObjectHandles 0x2001, 12 bytes in, 0 ms
+[ 238.17]   → getObjectInfo 0x2C
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 238.17]   → getObjectInfo 0x33
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[ 238.17]   → getObjectHandles 0xFFFFFFFF 0x0 0x2C
+[ 238.17]   ← getObjectHandles 0x2001, 28 bytes in, 0 ms
+[ 238.17]   → getObjectInfo 0x2D
+[ 238.17]   ← getObjectInfo 0x2001, 140 bytes in, 0 ms, format 0x3004, 323 bytes
+[ 238.17]   → getObjectInfo 0x2E
+[ 238.17]   ← getObjectInfo 0x2001, 142 bytes in, 0 ms, format 0x3000, 104 bytes
+[ 238.17]   → getObjectInfo 0x2F
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[ 238.17]   → getObjectInfo 0x30
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[ 238.17]   → getObjectInfo 0x31
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[ 238.17]   → getObjectInfo 0x32
+[ 238.17]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 22056500 bytes
+[ 238.17]   → getPartialObject 0x32 0x0 0x100000
+[ 238.17]   ← getPartialObject 0x2001, 1048576 bytes in, 60 ms
+[ 238.17]   → getPartialObject 0x32 0x100000 0x100000
+[ 238.17]   ← getPartialObject 0x2001, 1048576 bytes in, 161 ms
+[ 238.17]   → getPartialObject 0x32 0x200000 0x100000
+[ 238.17]   ← getPartialObject 0x2001, 1048576 bytes in, 218 ms
+[ 238.17]   → getPartialObject 0x32 0x300000 0x100000
+[ 238.17]   ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 238.17]   ✕ getPartialObject: unreadable response, 0 bytes, with 0 bytes of data, after 60456 ms
+[ 238.17]   · closing ImageCaptureCore's session
+[ 238.17]   · opening ImageCaptureCore's session
+[ 238.17]   · session opened
+[ 238.17]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[ 238.17]   ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 238.17]   ✕ getObjectHandles: no answer after 90.0 seconds, so the session is disconnected
+[ 238.17] Stall recovery: reopened, but listing the root failed: The OP-1 is no longer connected.
+[ 246.98] ← late: getObjectHandles answered after 104s 420ms, and was dropped
+[ 246.99] Disconnected
+[ 247.04] · catalog ready: 0 media files, 0 top-level items
+[ 249.68] · catalog ready: 0 media files, 0 top-level items
+[ 249.68] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[ 249.68] Storage: 6429185024 bytes, 6290281472 free
+[ 272.54] Repeated read: tapes/2026-220#01/track_4.wav, up to 50 times, First 4 MiB, 256 KiB pieces, 0s between reads
+[ 275.34] Repeated read: 1 of 50: 4194304 bytes in 2s 793ms, SHA-256 88323c176d7dc2650b1bd5408e798e4582c93cdd031b30345a0239c28dc968ff
+[ 278.15] Repeated read: 2 of 50: 4194304 bytes in 2s 808ms, the same bytes
+[ 280.98] Repeated read: 3 of 50: 4194304 bytes in 2s 827ms, the same bytes
+[ 283.79] Repeated read: 4 of 50: 4194304 bytes in 2s 807ms, the same bytes
+[ 286.63] Repeated read: 5 of 50: 4194304 bytes in 2s 828ms, the same bytes
+[ 289.44] Repeated read: 6 of 50: 4194304 bytes in 2s 806ms, the same bytes
+[ 292.25] Repeated read: 7 of 50: 4194304 bytes in 2s 812ms, the same bytes
+[ 295.06] Repeated read: 8 of 50: 4194304 bytes in 2s 805ms, the same bytes
+[ 297.88] Repeated read: 9 of 50: 4194304 bytes in 2s 811ms, the same bytes
+[ 300.70] Repeated read: 10 of 50: 4194304 bytes in 2s 823ms, the same bytes
+[ 303.52] Repeated read: 11 of 50: 4194304 bytes in 2s 814ms, the same bytes
+[ 306.33] Repeated read: 12 of 50: 4194304 bytes in 2s 804ms, the same bytes
+[ 309.14] Repeated read: 13 of 50: 4194304 bytes in 2s 810ms, the same bytes
+[ 311.98] Repeated read: 14 of 50: 4194304 bytes in 2s 828ms, the same bytes
+[ 314.78] Repeated read: 15 of 50: 4194304 bytes in 2s 803ms, the same bytes
+[ 317.59] Repeated read: 16 of 50: 4194304 bytes in 2s 803ms, the same bytes
+[ 320.41] Repeated read: 17 of 50: 4194304 bytes in 2s 815ms, the same bytes
+[ 323.23] Repeated read: 18 of 50: 4194304 bytes in 2s 815ms, the same bytes
+[ 326.04] Repeated read: 19 of 50: 4194304 bytes in 2s 805ms, the same bytes
+[ 328.88] Repeated read: 20 of 50: 4194304 bytes in 2s 830ms, the same bytes
+[ 331.71] Repeated read: 21 of 50: 4194304 bytes in 2s 821ms, the same bytes
+[ 334.52] Repeated read: 22 of 50: 4194304 bytes in 2s 810ms, the same bytes
+[ 337.34] Repeated read: 23 of 50: 4194304 bytes in 2s 813ms, the same bytes
+[ 340.15] Repeated read: 24 of 50: 4194304 bytes in 2s 804ms, the same bytes
+[ 373.17] ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 402.00] Repeated read: 25 of 50: read 25 failed after 61s 845ms: The operation couldn’t be completed. (FieldTapeKit.MTPError error 1.)
+[ 402.00] The last 50 MTP requests, up to the one that got no answer:
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 96 ms
+[ 402.00]   → getPartialObject 0x6F 0xC0000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 109 ms
+[ 402.00]   → getPartialObject 0x6F 0x100000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 124 ms
+[ 402.00]   → getPartialObject 0x6F 0x140000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 146 ms
+[ 402.00]   → getPartialObject 0x6F 0x180000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 150 ms
+[ 402.00]   → getPartialObject 0x6F 0x1C0000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 164 ms
+[ 402.00]   → getPartialObject 0x6F 0x200000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 178 ms
+[ 402.00]   → getPartialObject 0x6F 0x240000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 194 ms
+[ 402.00]   → getPartialObject 0x6F 0x280000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 208 ms
+[ 402.00]   → getPartialObject 0x6F 0x2C0000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 222 ms
+[ 402.00]   → getPartialObject 0x6F 0x300000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 239 ms
+[ 402.00]   → getPartialObject 0x6F 0x340000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 252 ms
+[ 402.00]   → getPartialObject 0x6F 0x380000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 270 ms
+[ 402.00]   → getPartialObject 0x6F 0x3C0000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 282 ms
+[ 402.00]   → getPartialObject 0x6F 0x0 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 78 ms
+[ 402.00]   → getPartialObject 0x6F 0x40000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 81 ms
+[ 402.00]   → getPartialObject 0x6F 0x80000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 97 ms
+[ 402.00]   → getPartialObject 0x6F 0xC0000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 111 ms
+[ 402.00]   → getPartialObject 0x6F 0x100000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 123 ms
+[ 402.00]   → getPartialObject 0x6F 0x140000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 136 ms
+[ 402.00]   → getPartialObject 0x6F 0x180000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 149 ms
+[ 402.00]   → getPartialObject 0x6F 0x1C0000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 165 ms
+[ 402.00]   → getPartialObject 0x6F 0x200000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 179 ms
+[ 402.00]   → getPartialObject 0x6F 0x240000 0x40000
+[ 402.00]   ← getPartialObject 0x2001, 262144 bytes in, 202 ms
+[ 402.00]   → getPartialObject 0x6F 0x280000 0x40000
+[ 402.00]   ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 402.00]   ✕ getPartialObject: unreadable response, 0 bytes, with 0 bytes of data, after 60516 ms
+[ 402.00] Repeated read: 24 of 50 worked, then it stopped
+[ 527.35] Stall recovery: closing the session and opening it again
+[ 527.37] · closing ImageCaptureCore's session
+[ 527.37] · opening ImageCaptureCore's session
+[ 527.38] · session opened
+[ 559.17] ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 622.99] The last 50 MTP requests, up to the one that got no answer:
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 146 ms
+[ 622.99]   → getPartialObject 0x6F 0x180000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 150 ms
+[ 622.99]   → getPartialObject 0x6F 0x1C0000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 164 ms
+[ 622.99]   → getPartialObject 0x6F 0x200000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 178 ms
+[ 622.99]   → getPartialObject 0x6F 0x240000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 194 ms
+[ 622.99]   → getPartialObject 0x6F 0x280000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 208 ms
+[ 622.99]   → getPartialObject 0x6F 0x2C0000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 222 ms
+[ 622.99]   → getPartialObject 0x6F 0x300000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 239 ms
+[ 622.99]   → getPartialObject 0x6F 0x340000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 252 ms
+[ 622.99]   → getPartialObject 0x6F 0x380000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 270 ms
+[ 622.99]   → getPartialObject 0x6F 0x3C0000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 282 ms
+[ 622.99]   → getPartialObject 0x6F 0x0 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 78 ms
+[ 622.99]   → getPartialObject 0x6F 0x40000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 81 ms
+[ 622.99]   → getPartialObject 0x6F 0x80000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 97 ms
+[ 622.99]   → getPartialObject 0x6F 0xC0000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 111 ms
+[ 622.99]   → getPartialObject 0x6F 0x100000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 123 ms
+[ 622.99]   → getPartialObject 0x6F 0x140000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 136 ms
+[ 622.99]   → getPartialObject 0x6F 0x180000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 149 ms
+[ 622.99]   → getPartialObject 0x6F 0x1C0000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 165 ms
+[ 622.99]   → getPartialObject 0x6F 0x200000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 179 ms
+[ 622.99]   → getPartialObject 0x6F 0x240000 0x40000
+[ 622.99]   ← getPartialObject 0x2001, 262144 bytes in, 202 ms
+[ 622.99]   → getPartialObject 0x6F 0x280000 0x40000
+[ 622.99]   ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 622.99]   ✕ getPartialObject: unreadable response, 0 bytes, with 0 bytes of data, after 60516 ms
+[ 622.99]   · closing ImageCaptureCore's session
+[ 622.99]   · opening ImageCaptureCore's session
+[ 622.99]   · session opened
+[ 622.99]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[ 622.99]   ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 622.99]   ✕ getObjectHandles: no answer after 90.0 seconds, so the session is disconnected
+[ 623.00] Stall recovery: reopened, but listing the root failed: The OP-1 is no longer connected.
+[ 628.00] ← late: getObjectHandles answered after 100s 626ms, and was dropped
+[ 628.02] · catalog ready: 0 media files, 0 top-level items
+[ 628.11] Disconnected
+[ 631.07] · catalog ready: 0 media files, 0 top-level items
+[ 631.07] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[ 631.07] Storage: 6429185024 bytes, 6290281472 free
+[ 650.02] Repeated read: tapes/2026-220#01/track_4.wav, up to 50 times, First 4 MiB, 64 KiB pieces, 0s between reads
+[ 661.00] Repeated read: 1 of 50: 4194304 bytes in 10s 978ms, SHA-256 88323c176d7dc2650b1bd5408e798e4582c93cdd031b30345a0239c28dc968ff
+[ 671.99] Repeated read: 2 of 50: 4194304 bytes in 10s 981ms, the same bytes
+[ 682.95] Repeated read: 3 of 50: 4194304 bytes in 10s 953ms, the same bytes
+[ 693.91] Repeated read: 4 of 50: 4194304 bytes in 10s 961ms, the same bytes
+[ 704.85] Repeated read: 5 of 50: 4194304 bytes in 10s 929ms, the same bytes
+[ 715.78] Repeated read: 6 of 50: 4194304 bytes in 10s 930ms, the same bytes
+[ 726.73] Repeated read: 7 of 50: 4194304 bytes in 10s 946ms, the same bytes
+[ 737.67] Repeated read: 8 of 50: 4194304 bytes in 10s 935ms, the same bytes
+[ 748.61] Repeated read: 9 of 50: 4194304 bytes in 10s 934ms, the same bytes
+[ 759.57] Repeated read: 10 of 50: 4194304 bytes in 10s 955ms, the same bytes
+[ 770.54] Repeated read: 11 of 50: 4194304 bytes in 10s 969ms, the same bytes
+[ 781.53] Repeated read: 12 of 50: 4194304 bytes in 10s 982ms, the same bytes
+[ 792.57] Repeated read: 13 of 50: 4194304 bytes in 11s 34ms, the same bytes
+[ 803.55] Repeated read: 14 of 50: 4194304 bytes in 10s 980ms, the same bytes
+[ 814.59] Repeated read: 15 of 50: 4194304 bytes in 11s 34ms, the same bytes
+[ 825.60] Repeated read: 16 of 50: 4194304 bytes in 11s 4ms, the same bytes
+[ 836.56] Repeated read: 17 of 50: 4194304 bytes in 10s 950ms, the same bytes
+[ 847.51] Repeated read: 18 of 50: 4194304 bytes in 10s 947ms, the same bytes
+[ 858.47] Repeated read: 19 of 50: 4194304 bytes in 10s 951ms, the same bytes
+[ 869.42] Repeated read: 20 of 50: 4194304 bytes in 10s 948ms, the same bytes
+[ 880.42] Repeated read: 21 of 50: 4194304 bytes in 10s 994ms, the same bytes
+[ 891.41] Repeated read: 22 of 50: 4194304 bytes in 10s 985ms, the same bytes
+[ 902.38] Repeated read: 23 of 50: 4194304 bytes in 10s 960ms, the same bytes
+[ 913.34] Repeated read: 24 of 50: 4194304 bytes in 10s 960ms, the same bytes
+[ 924.29] Repeated read: 25 of 50: 4194304 bytes in 10s 940ms, the same bytes
+[ 935.21] Repeated read: 26 of 50: 4194304 bytes in 10s 925ms, the same bytes
+[ 946.17] Repeated read: 27 of 50: 4194304 bytes in 10s 948ms, the same bytes
+[ 957.11] Repeated read: 28 of 50: 4194304 bytes in 10s 939ms, the same bytes
+[ 968.08] Repeated read: 29 of 50: 4194304 bytes in 10s 961ms, the same bytes
+[ 979.05] Repeated read: 30 of 50: 4194304 bytes in 10s 964ms, the same bytes
+[ 990.14] Repeated read: 31 of 50: 4194304 bytes in 11s 86ms, the same bytes
+[1023.17] ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[1052.07] Repeated read: 32 of 50: read 32 failed after 61s 923ms: The operation couldn’t be completed. (FieldTapeKit.MTPError error 1.)
+[1052.07] The last 50 MTP requests, up to the one that got no answer:
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 257 ms
+[1052.07]   → getPartialObject 0xAC 0x390000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 260 ms
+[1052.07]   → getPartialObject 0xAC 0x3A0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 275 ms
+[1052.07]   → getPartialObject 0xAC 0x3B0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 268 ms
+[1052.07]   → getPartialObject 0xAC 0x3C0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 275 ms
+[1052.07]   → getPartialObject 0xAC 0x3D0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 278 ms
+[1052.07]   → getPartialObject 0xAC 0x3E0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 284 ms
+[1052.07]   → getPartialObject 0xAC 0x3F0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 284 ms
+[1052.07]   → getPartialObject 0xAC 0x0 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 80 ms
+[1052.07]   → getPartialObject 0xAC 0x10000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 62 ms
+[1052.07]   → getPartialObject 0xAC 0x20000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 66 ms
+[1052.07]   → getPartialObject 0xAC 0x30000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 70 ms
+[1052.07]   → getPartialObject 0xAC 0x40000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 73 ms
+[1052.07]   → getPartialObject 0xAC 0x50000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 77 ms
+[1052.07]   → getPartialObject 0xAC 0x60000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 81 ms
+[1052.07]   → getPartialObject 0xAC 0x70000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 83 ms
+[1052.07]   → getPartialObject 0xAC 0x80000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 86 ms
+[1052.07]   → getPartialObject 0xAC 0x90000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 92 ms
+[1052.07]   → getPartialObject 0xAC 0xA0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 95 ms
+[1052.07]   → getPartialObject 0xAC 0xB0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 99 ms
+[1052.07]   → getPartialObject 0xAC 0xC0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 102 ms
+[1052.07]   → getPartialObject 0xAC 0xD0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 104 ms
+[1052.07]   → getPartialObject 0xAC 0xE0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 110 ms
+[1052.07]   → getPartialObject 0xAC 0xF0000 0x10000
+[1052.07]   ← getPartialObject 0x2001, 65536 bytes in, 113 ms
+[1052.07]   → getPartialObject 0xAC 0x100000 0x10000
+[1052.07]   ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[1052.07]   ✕ getPartialObject: unreadable response, 0 bytes, with 0 bytes of data, after 60517 ms
+[1052.07] Repeated read: 31 of 50 worked, then it stopped
+[1071.29] Stall recovery: closing the session and opening it again
+[1071.30] · closing ImageCaptureCore's session
+[1071.31] · opening ImageCaptureCore's session
+[1071.31] · session opened
+[1103.17] ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[1167.17] The last 50 MTP requests, up to the one that got no answer:
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 268 ms
+[1167.17]   → getPartialObject 0xAC 0x3C0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 275 ms
+[1167.17]   → getPartialObject 0xAC 0x3D0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 278 ms
+[1167.17]   → getPartialObject 0xAC 0x3E0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 284 ms
+[1167.17]   → getPartialObject 0xAC 0x3F0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 284 ms
+[1167.17]   → getPartialObject 0xAC 0x0 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 80 ms
+[1167.17]   → getPartialObject 0xAC 0x10000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 62 ms
+[1167.17]   → getPartialObject 0xAC 0x20000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 66 ms
+[1167.17]   → getPartialObject 0xAC 0x30000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 70 ms
+[1167.17]   → getPartialObject 0xAC 0x40000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 73 ms
+[1167.17]   → getPartialObject 0xAC 0x50000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 77 ms
+[1167.17]   → getPartialObject 0xAC 0x60000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 81 ms
+[1167.17]   → getPartialObject 0xAC 0x70000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 83 ms
+[1167.17]   → getPartialObject 0xAC 0x80000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 86 ms
+[1167.17]   → getPartialObject 0xAC 0x90000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 92 ms
+[1167.17]   → getPartialObject 0xAC 0xA0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 95 ms
+[1167.17]   → getPartialObject 0xAC 0xB0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 99 ms
+[1167.17]   → getPartialObject 0xAC 0xC0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 102 ms
+[1167.17]   → getPartialObject 0xAC 0xD0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 104 ms
+[1167.17]   → getPartialObject 0xAC 0xE0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 110 ms
+[1167.17]   → getPartialObject 0xAC 0xF0000 0x10000
+[1167.17]   ← getPartialObject 0x2001, 65536 bytes in, 113 ms
+[1167.17]   → getPartialObject 0xAC 0x100000 0x10000
+[1167.17]   ⋯ getPartialObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[1167.17]   ✕ getPartialObject: unreadable response, 0 bytes, with 0 bytes of data, after 60517 ms
+[1167.17]   · closing ImageCaptureCore's session
+[1167.17]   · opening ImageCaptureCore's session
+[1167.17]   · session opened
+[1167.17]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[1167.17]   ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[1167.17]   ✕ getObjectHandles: no answer after 90.0 seconds, so the session is disconnected
+[1167.17] Stall recovery: reopened, but listing the root failed: The OP-1 is no longer connected.
+[1172.38] ← late: getObjectHandles answered after 101s 66ms, and was dropped
+[1172.40] Disconnected
+[1172.45] · catalog ready: 0 media files, 0 top-level items

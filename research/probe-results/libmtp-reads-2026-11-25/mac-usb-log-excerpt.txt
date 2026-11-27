@@ -1,0 +1,30 @@
+# The Mac's system log, 16:32:53 to 16:35:49, -0500: the USB kernel driver's lines about the OP-1. ptpcamerad has no lines in it at all.
+2026-11-25 16:32:53.430 Df kernel[0:4ef436] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/8102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:32:53.438 Df kernel[0:4ef436] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 16:32:56.922 Df kernel[0:71b] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/8102/0257 (OP-1): hardware connection lost
+2026-11-25 16:32:56.924 E  kernel[0:4e67de] (IOUSBHostFamily) AppleUSBXHCIRequest: AppleUSBIORequest::complete: device 1 (OP-1@00100000) endpoint 0x87: status 0xe00002ed (transaction error): 0 bytes transferred
+2026-11-25 16:32:57.151 Df kernel[0:4ef436] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/0102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:32:57.159 Df kernel[0:4ef436] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 16:33:17.893 Df kernel[0:4ef8cc] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/0102/0257 (OP-1): reset API call
+2026-11-25 16:33:18.037 Df kernel[0:4ef8cc] process op1-libmtp-reads[94038] caught waking the CPU 45001 times over ~2 seconds, averaging 21119 wakes / second and violating a limit of 45000 wakes over 300 seconds.
+2026-11-25 16:33:18.229 Df kernel[0:4ef080] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/8102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:33:18.237 Df kernel[0:4ef080] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 16:33:18.238 E  kernel[0:4ef8df] (IOUSBHostFamily) op1-libmtp-reads@(null): AppleUSBHostUserClient::openGated: failed to open OP-1@00100000: provider is already opened for exclusive access by AppleUSBHostCompositeDevice
+2026-11-25 16:33:25.041 E  kernel[0:71b] (IOUSBHostFamily) AppleUSBXHCIRequest: AppleUSBIORequest::complete: device 1 (OP-1@00100000) endpoint 0x87: status 0xe00002ed (transaction error): 0 bytes transferred
+2026-11-25 16:33:25.146 Df kernel[0:71b] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/8102/0257 (OP-1): hardware connection lost
+2026-11-25 16:33:25.146 E  kernel[0:383b] (IOUSBHostFamily) AppleUSBXHCIPipe: IOUSBHostPipe::abortGated: device 1 (OP-1@00100000) endpoint 0x87: aborting 1 requests
+2026-11-25 16:33:25.373 Df kernel[0:4ef436] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/0102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:33:25.383 Df kernel[0:4ef436] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 16:33:33.091 Df kernel[0:4efbb3] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/0102/0257 (OP-1): reset API call
+2026-11-25 16:33:33.245 Df kernel[0:4efbb3] process op1-libmtp-reads[94146] caught waking the CPU 45001 times over ~2 seconds, averaging 22001 wakes / second and violating a limit of 45000 wakes over 300 seconds.
+2026-11-25 16:33:33.431 Df kernel[0:4ef080] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/8102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:33:33.442 Df kernel[0:4ef080] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 16:33:42.289 E  kernel[0:71b] (IOUSBHostFamily) AppleUSBXHCIRequest: AppleUSBIORequest::complete: device 1 (OP-1@00100000) endpoint 0x87: status 0xe00002ed (transaction error): 0 bytes transferred
+2026-11-25 16:33:42.393 Df kernel[0:71b] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/8102/0257 (OP-1): hardware connection lost
+2026-11-25 16:33:42.395 E  kernel[0:383b] (IOUSBHostFamily) AppleUSBXHCIPipe: IOUSBHostPipe::abortGated: device 1 (OP-1@00100000) endpoint 0x87: aborting 1 requests
+2026-11-25 16:33:42.620 Df kernel[0:4efbcd] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/0102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:33:42.630 Df kernel[0:4efbcd] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 16:35:48.289 Df kernel[0:4efe07] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/0102/0257 (OP-1): reset API call
+2026-11-25 16:35:48.429 Df kernel[0:4efe07] process op1-libmtp-reads[94199] caught waking the CPU 45001 times over ~123 seconds, averaging 365 wakes / second and violating a limit of 45000 wakes over 300 seconds.
+2026-11-25 16:35:48.626 Df kernel[0:4f03a0] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/8102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 16:35:48.636 Df kernel[0:4f03a0] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1

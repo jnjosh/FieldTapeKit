@@ -623,6 +623,207 @@ The safety rules held in both runs: nothing changed on the OP-1, and the error c
 - Whether the iPhone reads it.
 - The second run's track 4 size.
 
+## The stall isn't about one file: the same read works twice, then stalls (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-25)
+
+Log `firmware/1.7.3/runs/fieldcheck-2026-11-25T173619Z.txt`. The owner copied `tapes/2026-220#01/track_4.wav` (22,056,500 bytes) three times from Explore, on one connection. It's the stall plan's step 1 on a different track from the planned one, without the replugs between tries.
+
+- **Copies 1 and 2 worked.** They are identical, SHA-256 `9aecf102…`, the same as every earlier run and as the 2026-11-18 archive. The second read took 1.1 s.
+- **Copy 3 stalled on the same request,** GetObject `0x32`, sent about 2 s after copy 2 finished. The listing just before it answered in 1 to 2 ms per request. It was noted slow at 30 s.
+- **It ended after about 54 s, not 60,** with an empty answer, and "Disconnected" 0.1 s later. Every earlier empty answer timed came at about 60 s. Whether the owner unplugged then, or the device went away by itself, isn't known.
+
+**The cabinet's archives, copied to the Mac, are intact.** Every file in all four matches its `reel.json` by SHA-256: 2026-220#01, 2026-276#01 twice, and 2026-286#01.
+
+**They also correct the 2026-11-18 reading, that the stall may be about one recording:**
+- 2026-276#01's track 4 (21,172,100 bytes, `714da5ed…`) was read whole for the archive made at 08:19:30, stalled at 08:19:33, and was read whole again for the archive made at 08:25:31.
+- The second run's `tape.json` (323 bytes), blank tracks and archive match 2026-220#01, so the track that stalled was most likely today's. It was read whole for the archive made at 08:23:55, then stalled at 08:26:55.
+- The 2026-11-16 logs have stalls that aren't a large read at all: a SendObjectInfo of 78 bytes, and the read-back of a 705,644-byte track. "Every stall is a track 4" holds only for the three FieldCabinet runs.
+
+**What it rules out:** a particular file's contents or size, since the same request works and then stalls. Neither does it take a lot of traffic first: one stall on 2026-11-16 (`…130232Z`) was the second request traced, and the second FieldCabinet run stalled on its first large read.
+
+**Still open:** the host, ImageCaptureCore's own traffic, and the raw passthrough. The active tape wasn't tested on purpose. The iPhone hasn't stalled, but it has only two full runs, and today's rate was one read in three, so it needs many repeats before it counts as clear.
+
+## The iPhone stalls too, on its first large read (FieldCheck, iPhone, iOS 27.2, 2026-11-25)
+
+Log `firmware/1.7.3/runs/fieldcheck-2026-11-25T174257Z.txt`, minutes after the iPad's run, with the same OP-1 and the same file, `tapes/2026-220#01/track_4.wav`.
+
+- **The first copy stalled,** about 20 s after connecting: sent at about 28.3 s, noted slow at 30 s, and an empty answer 59.6 s after it was sent.
+- **The owner touched nothing for about 2 minutes.** FieldCheck still said connected, with no "Disconnected" in the log. The OP-1 said connected and wasn't frozen.
+- **The connection hadn't recovered.** A second copy got no further than its listing: a GetObjectHandles, sent at about 199.7 s, came back empty after 58.6 s.
+
+**So no host is immune:** the iPad, the Mac and the iPhone have all stalled. The iPhone's earlier clean record was thin. Of its two FieldCheck runs, only 2026-11-16's read the 22 MB track. FieldTapeKit's session code has changed only in its logging since the iPhone's last clean run.
+
+**A stall doesn't clear by waiting,** at least for 2 minutes, and the OP-1 isn't always removed and found again by itself, as it was in the first two FieldCabinet runs.
+
+**What the runs share:** this OP-1, perhaps the cable (not recorded for today), and FieldTapeKit through ImageCaptureCore. FieldKit's clean 100 MB on the Mac (2026-11-16) is the only result that points away from the OP-1 and the cable, and it's one session. FieldKit copying the same track at least 10 times is the next test.
+
+## FieldKit copies the same track ten times without a stall (the owner, FieldKit on the Mac, macOS 27.2.1, 2026-11-25)
+
+About 3 minutes after the iPhone's stall, the owner copied `tapes/2026-220#01/track_4.wav` ten times in FieldKit, which uses libmtp and libusb rather than ImageCaptureCore.
+
+- **All ten are right:** 22,056,500 bytes each, SHA-256 `9aecf102…`, the same as every earlier copy. None stalled.
+- **They were made 4 to 5 s apart,** from 12:50:34 to 12:51:15, by the date each was added to Downloads. All ten show the same modification date, 2026-11-18 08:24:38, so those dates say nothing about when they were copied.
+- **Most likely ten separate reads, but not proven.** Each is its own file, and they take up different amounts of disk, so they aren't clones of one file. FieldKit does have a preview cache, and nothing recorded its USB traffic.
+- **Not recorded:** the cable, though the owner doesn't think it's the cause, and whether all ten were on one connection.
+
+**Against FieldTapeKit's 2 stalls in 4 reads of the same track today,** ten clean reads in a row would be about 1 chance in 1,000 if FieldKit stalled as often. That rate comes from only four reads, on two hosts, and FieldTapeKit hasn't run on this Mac today. It still makes the OP-1 or the cable alone (H9) unlikely, and points to ImageCaptureCore, or to how FieldTapeKit uses it (H7, H8).
+
+## The repeated read stalls on the 4th read, with and without a pause (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-25)
+
+Log `firmware/1.7.3/runs/fieldcheck-2026-11-25T180124Z.txt`, two runs of `tapes/2026-220#01/track_4.wav`, each on its own connection.
+
+| Run | Reads that worked | The stall |
+| --- | --- | --- |
+| No pause | 3, about 1.16 s each | Read 4's GetObject, empty after 60.7 s |
+| 10 s pause | 3, about 1.16 s each | Read 4's GetObject, empty after 61.1 s |
+
+- **Both stalled on read 4,** about 3 s after the first read began without a pause, and about 35 s after with one. So a 10 s pause didn't help, and it isn't time since the first read. Two runs can't show that read 4 is a pattern: the iPad's earlier run today stalled on its third copy.
+- **ImageCaptureCore reported nothing during either stall.** The only `·` lines are the catalog's, 0 media files and 0 items, at each connect. No PTP event, item or error. It can still be busy without saying so.
+- **Nothing came back:** 0 bytes of response and 0 of data. That's all ImageCaptureCore passed on, so it doesn't show whether the OP-1 sent any of the file.
+- **Read 4's listing answered in 0 to 5 ms per request, right before the stall.** In each trace, the only request that didn't answer is the GetObject.
+- **Not total bytes:** the stalls came after 66 MB here twice, after 44 MB on the iPad earlier today, after none in this connection's log on the iPhone, and after 135 MB in the first FieldCabinet run.
+- **Not known:** whether the number of requests since connecting matters, since the log keeps only the last 50.
+- **The owner ended both connections,** at 149 s and 275 s, by unplugging after each failure had been reported. So neither stall made the OP-1 disconnect in the 27 s and 9 s before that.
+
+**Today's count through FieldTapeKit:** 12 reads of this track, 8 worked and 4 stalled. At that rate, FieldKit's ten clean copies would be about a 1 in 60 chance, not the 1 in 1,000 worked out from 4 reads above.
+
+**A difference not tested yet:** FieldTapeKit lists folders before every read, 15 small requests here. FieldKit's requests haven't been recorded.
+
+## The iPhone's repeated read stalls on read 1, then on read 6 (FieldCheck, iPhone, iOS 27.2, 2026-11-25)
+
+Log `firmware/1.7.3/runs/fieldcheck-2026-11-25T180722Z.txt`, the same two runs as the iPad, each on its own connection.
+
+| Run | Reads that worked | The stall |
+| --- | --- | --- |
+| No pause | 0 | Read 1's GetObject, empty after 61.1 s |
+| 10 s pause | 5, about 1.18 s each | Read 6's GetObject, empty after 61.2 s |
+
+- **No fixed read number:** 4 and 4 on the iPad, 1 and 6 here, and 3 and 1 in the earlier copies. The iPad's matching 4s look like chance.
+- **No sign that a pause helps:** 5 reads against 0 here, but 3 against 3 on the iPad. One run of each on each host.
+- **The same otherwise as the iPad:** nothing reported by ImageCaptureCore during the stall, 0 bytes of response and 0 of data, and the listing just before it answered in about 1 to 17 ms per request.
+- **Only a big read stalled first.** In the traces, the listings around it and the one small GetObject, 510 bytes, answered. 2026-11-16's stalls on small requests haven't been seen today, except after a stall.
+- **Both disconnects were the owner,** 181 s and 400 s after the failure was reported. Nothing was sent in between, so it isn't known whether the connection recovered, but ImageCaptureCore didn't drop it.
+
+**Today's count through FieldTapeKit:** 19 reads of this track, 13 worked and 6 stalled. At that rate, FieldKit's ten clean copies would be about a 1 in 44 chance.
+
+## What a stall is: the OP-1's data stops partway through a USB transfer (FieldCheck, Mac, macOS 27.2.1, 2026-11-25)
+
+Log `firmware/1.7.3/runs/fieldcheck-2026-11-25T190901Z.txt`, and the Mac's system log around it in `probe-results/mac-stall-2026-11-25/log-excerpt.txt`. Repeated read of `tapes/2026-220#01/track_4.wav`, no pause: read 1 worked in 1.1 s, read 2 stalled.
+
+At the end of the stall, in the same millisecond:
+- **ImageCaptureCore's `ptpcamerad`:** `HostUSB ! readBulkData: (timedout) 0x100000:0xe0004051`.
+- **The USB kernel driver:** `device 1 (OP-1@00100000) endpoint 0x89: status 0xe00002d6 (timeout): 901120 bytes transferred`.
+
+So:
+- **The GetObject was accepted and data was moving.** The host's bulk read had 901,120 bytes, 880 KiB or 55 × 16 KiB, when no more came.
+- **The 60 s is the host's limit** on that read, and FieldTapeKit's empty answer is `ptpcamerad` giving up. It passed on none of the 901,120 bytes.
+- **Where in the file isn't known.** The log doesn't say how many transfers came before the one that timed out.
+- **`ptpcamerad` logged nothing else** from the request to the timeout, and nothing after it until the device went away. So there's no sign of traffic of its own (H7), nor of it clearing the endpoint or cancelling the transfer after the timeout. That fits every later request stalling until a replug, though the log can't prove it.
+- **It doesn't say whose fault it is.** The host was waiting for data that didn't come. The OP-1 may have stopped sending, or the host's controller may have lost track. Three hosts show it, which makes one host's hardware unlikely.
+
+**How FieldKit differs, from its bundled `libmtp` (disassembled, arm64):** its read loop asks for at most 16 KiB per `libusb_bulk_transfer`, one after another. ImageCaptureCore's read was for at least 901,120 bytes in one. So there's a gap between FieldKit's requests every 16 KiB, and none in ours. **That the size of the host's transfer is what trips the OP-1 is a hypothesis, H10, not shown.** An app can't set ImageCaptureCore's transfer size. 1 MiB GetPartialObjects have stalled too; smaller ones have only been tried a few at a time (2026-11-08), without a stall.
+
+**Also seen:**
+- The stall's 61.1 s is 1.1 s over the host's 60 s. The five stalls timed to the millisecond are 60.7 to 61.2 s. A whole read takes 1.1 s, so the transfer that timed out may have begun late in the file. It may also be slack in the timer.
+- The OP-1 was first attached as "OP-1 Disk", a mass storage device with the same USB IDs as MTP mode (`2367:0102`), then in normal mode (`8102`), then MTP mode. `device.identity` also needs the device to be a camera, so FieldTapeKit can't take it for an OP-1 in MTP mode.
+- The disconnect at 141 s, 47 s after the failure, was followed 0.2 s later by the OP-1 in normal mode. That looks like leaving MTP mode.
+- PTP event 0x4006 for the battery came 12 s before the stall, and nothing during it.
+
+**Today's count through FieldTapeKit:** 21 reads of this track, 14 worked and 7 stalled, one in three on all three hosts together. At that rate, FieldKit's ten clean copies would be about a 1 in 58 chance.
+
+## Small pieces stall too, always on a 16 KiB boundary, and reopening the session doesn't help (FieldCheck, Mac, macOS 27.2.1, 2026-11-25)
+
+Log `firmware/1.7.3/runs/fieldcheck-2026-11-25T191948Z.txt`, and the Mac's system log in `probe-results/mac-stall-2026-11-25/pieces-log-excerpt.txt`. The first 4 MiB of `tapes/2026-220#01/track_4.wav`, over and over, each size on its own connection.
+
+| Pieces | Read before the stall | Received in the stalled USB transfer |
+| --- | --- | --- |
+| 1 MiB | 3 pieces, 3 MiB | 655,360 bytes, 40 × 16 KiB |
+| 256 KiB | 24 passes and 10 pieces, 98.5 MiB | 98,304 bytes, 6 × 16 KiB |
+| 64 KiB | 31 passes and 16 pieces, 125 MiB | 49,152 bytes, 3 × 16 KiB |
+| Whole file, the earlier Mac run | 1 read, 21 MiB | 901,120 bytes, 55 × 16 KiB |
+
+- **All four stalls stopped at an exact multiple of 16 KiB** of the stalled transfer. Two readings: the OP-1 sends 16 KiB at a time and didn't queue the next, or the Mac counts in its 16 KiB memory pages. The log can't tell them apart.
+- **H10 isn't right down to 64 KiB:** host requests that small stall too. Pieces of 16 KiB or less, as in FieldKit's reads, weren't tried.
+- **Whether smaller pieces stall less often isn't clear.** Today's whole-file reads stalled once per 42 MiB on average. The 256 and 64 KiB runs read 223.5 MiB with 2 stalls, where that rate would give about 5. Two or fewer would happen by chance about 1 time in 10.
+- **Not a fix either way:** 64 KiB pieces took 11 s for the first 4 MiB, and each piece costs more further into the file, so a 22 MB track would take minutes.
+
+**Reopening the session doesn't recover it, 3 of 3 (H11).** ImageCaptureCore closed and opened its session in about 20 ms. The next request's read got 0 bytes and timed out after 60 s, then was still waiting when the OP-1 left MTP mode. `ptpcamerad` logged no abort of the stuck pipe at the reopen, only when the device went away.
+
+**What recovers it:** the owner reentered MTP mode on the OP-1, and the Mac then found it again with new handles, about 2 to 3 s after it left. The log shows the OP-1 going from MTP mode (`0102`) to normal (`8102`) and back. The OP-1 wasn't restarted, as far as the log shows.
+
+**Where that leaves the cause:** the OP-1 stops answering on its data pipe, on three hosts, with reads from 64 KiB to a whole file, and stays that way until it leaves MTP mode. That fits a fault in its MTP code. It isn't proven: FieldKit's ten clean reads of the same file show the OP-1 can do it, and what ImageCaptureCore does differently, beyond the size of each USB read, isn't known.
+
+## libmtp reads the track 100 times on the Mac without a stall (macOS 27.2.1, 2026-11-25)
+
+`research/tools/op1-libmtp-reads.c` reads one file up to 100 times with Homebrew's libmtp 1.1.23, in one session. It only reads, keeps nothing, and stops at the first failure. It replaces running `mtp-getfile` in a loop, since each of those opens and closes its own session, and closing it may end MTP mode. libmtp's device table has the OP-1 Field (`2367:0102`), and its read loop has the same 16 KiB limit as FieldKit's. Build it with:
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer xcrun clang -std=gnu17 -Wall -Wextra -O2 -I/opt/homebrew/opt/libmtp/include -L/opt/homebrew/opt/libmtp/lib -lmtp research/tools/op1-libmtp-reads.c -o research/tools/op1-libmtp-reads
+```
+
+**Run by the owner,** on `tapes/2026-220#01/track_4.wav`, logs in `probe-results/libmtp-reads-2026-11-25/`:
+
+- **100 of 100 worked in one session,** 2.2 GB in about 2 minutes. Every read was 22,056,500 bytes, SHA-256 `9aecf102…` on the first and the same bytes on the rest. Each took 1.14 to 1.54 s, 1.23 s on average, close to ImageCaptureCore's 1.1 to 1.2 s.
+- **By chance?** No: FieldTapeKit's whole-file reads stalled 7 times in 21. At that rate, 100 clean reads have a chance of about 10⁻¹⁸. Even at one stall per 20 reads, it's under 1%.
+- **How libmtp reads,** from the one-read debug log: 512 bytes first, then 16,384 at a time, 1,346 times, then the last 3,136. Before each file it sends GetObjectPropsSupported and one GetObjectPropValue. It doesn't list folders again.
+- **`ptpcamerad` wasn't involved:** the Mac's log has no lines from it, and no error on the OP-1's data pipe, endpoint 0x89.
+- **Ending a libmtp session takes the OP-1 out of MTP mode.** libmtp sends CloseSession and resets the USB device, and the OP-1 came back in normal mode (`8102`) about 0.35 s later, all 3 times. That includes an earlier run of the tool, at 16:33:16, whose output wasn't kept.
+
+**What it shows:** the OP-1, this Mac and its port can serve this file repeatedly without a stall. The cable isn't recorded for the run. So a stall needs something in how ImageCaptureCore, or FieldTapeKit through it, reads.
+
+**What it doesn't show:** which difference matters. At least four do differ: the size of each host USB read (16 KiB against at least 901,120 bytes, or 64 KiB in pieces), how the host handles the transfers, the requests around each read, and the 512-byte first read. It doesn't clear the OP-1 either: a device that stops answering for good until it leaves MTP mode, when a host reads another way, can still be at fault. The ImageCaptureCore and libmtp runs weren't interleaved: the last ImageCaptureCore run was two hours earlier.
+
+**Not tried:** GetPartialObjects whose whole data phase, with its 12-byte header, fits in 16 KiB. That's the one difference an app can copy on iOS, since it can't set ImageCaptureCore's transfer size.
+
+**Built the same day, not run yet:** FieldCheck's repeated read can read the first 4 MiB in 16,000-byte pieces, 263 GetPartialObjects a pass. 16,000 bytes keeps each data phase under 16 KiB and off a multiple of 512, so it ends in a short packet. Expected, from the 64 KiB run's 0.17 s a piece: about 45 s a pass. At the earlier pieces runs' rate, about one stall in 75 MiB, 50 clean passes (200 MiB) would happen by chance about 7 times in 100, so a clean run points to the size without proving it. One stall shows the size isn't enough. On the Mac, the kernel's line for a stall gives the bytes in the stalled USB read, which shows whether ImageCaptureCore asked for only one piece.
+
+## 16,000-byte pieces don't stall: 50 of 50 (FieldCheck, Mac, macOS 27.2.1, 2026-11-25)
+
+The run is `firmware/1.7.3/runs/fieldcheck-2026-11-26T025236Z.txt` (its name is in UTC; it ran from 21:53 to 22:31 EST). `tapes/2026-220#01/track_4.wav`, the first 4 MiB in 16,000-byte pieces, 50 times with no pause, in one session:
+
+- **50 of 50 passes worked,** each 4,194,304 bytes with the same SHA-256. That's 13,150 GetPartialObjects and 200 MiB with no stall.
+- **Each pass took 44.9 to 45.3 s,** as expected: about 0.17 s a piece, or about 93 KB/s.
+- **The Mac's system log is quiet:** ptpcamerad logged only the connection, at 21:52, and the kernel nothing about the OP-1's endpoints. Its only USB errors were the Studio Display's, at 22:10.
+
+**What it shows:** the stall is most likely in host USB reads of more than 16 KiB (H10, narrowed). The 64 KiB pieces stalled once in 125 MiB, and these ran 200 MiB without one. At the earlier rate, about one stall in 75 MiB, a clean 200 MiB would happen by chance about 7 times in 100, so it points to the size without proving it.
+
+**What it doesn't show:** that it holds on iOS, where the stalls happened most and where ImageCaptureCore may read differently. Or past 4 MiB into the file, where each piece costs more.
+
+**Not a fix as it stands:** at this speed a 22 MB track takes at least 4 minutes, and about 20 minutes from the 64 and 256 KiB runs' cost further into the file.
+
+## 16,000-byte pieces don't stall on the iPad either: 50 of 50 (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The run is `firmware/1.7.3/runs/fieldcheck-2026-11-26T134447Z.txt`. It was the same test as the Mac's: `tapes/2026-220#01/track_4.wav`, the first 4 MiB in 16,000-byte pieces, 50 times with no pause, in one session. Auto-Lock was off and FieldCheck stayed in front.
+
+- **50 of 50 passes worked,** each 4,194,304 bytes with SHA-256 `88323c17…28dc968ff`, the same as on the Mac. That's 13,150 GetPartialObjects and 200 MiB with no stall.
+- **Each pass took 45.4 to 45.6 s,** about 0.17 s a piece, or about 92 KB/s. That's a little slower than the Mac's 44.9 to 45.3 s, and just as steady.
+- **ImageCaptureCore reported nothing** after the catalog, which had 0 media files and 0 items at the connect.
+- **The disconnect at 5,039 s** came 44 minutes after the run ended, with nothing sent in between. The log doesn't say why.
+- **Failing fast (step 4) wasn't exercised,** since nothing stalled.
+
+**What it shows:** the iPad, the host with the most stalls, behaves like the Mac. With larger reads on 2026-11-25 it stalled on the 3rd or 4th whole-file read in all three runs. So host USB reads of more than 16 KiB are the trigger on iOS too (H10). At the pieces runs' rate, about one stall in 75 MiB, the two clean runs together, 400 MiB, would happen by chance about 1 time in 200.
+
+**What it doesn't show:** whether a piece costs more further into the file, past the first 4 MiB. The 64 and 256 KiB runs suggested it does. Nor whether a stall could come with no USB read over 16 KiB at all.
+
+**Still not a fix:** at 92 KB/s a 22 MB track takes at least 4 minutes, against about 1.2 s for a whole-file read that doesn't stall.
+
+## A piece costs more the further into the file it starts, in a straight line (FieldCheck, iPad, iPadOS 27.2.1, 2026-11-26)
+
+The run is `firmware/1.7.3/runs/fieldcheck-2026-11-26T151503Z.txt`. It read `tapes/2026-220#01/track_4.wav` in 16,000-byte pieces on one connection: the first 4 MiB once, then the last 4 MiB, from offset 17,862,196, 3 times. Each line gives the mean time of the first 10 and last 10 pieces of the pass.
+
+| Pass | Time | First 10 pieces | Last 10 pieces |
+| --- | --- | --- | --- |
+| First 4 MiB | 45.6 s | 56 ms | 283 ms |
+| Last 4 MiB, 3 times | 303.3 to 303.5 s | 1,037 to 1,042 ms | 1,263 to 1,267 ms |
+
+- **All 4 passes worked,** with no stall. The last 4 MiB had the same SHA-256 each time, `cc494390…f579b1c`. That makes 54 of 54 passes in 16,000-byte pieces on the Mac and the iPad.
+- **A piece costs about 54 ms plus 55 ms for each MB before it.** A straight line through the four means, by offset, fits each one within 4 ms. The three passes of the end were within 0.2 s of each other.
+- **55 ms per MB is about 18 MB/s, the speed of a whole-file read,** 22 MB in about 1.2 s. So for each GetPartialObject the OP-1 most likely reads its file from the start up to the offset. That's an inference from the timing, not seen directly.
+- **About 54 ms per request is left.** Whether it's ImageCaptureCore, the OP-1 or USB isn't known.
+
+**What it means:** reading a file in small pieces through GetPartialObject costs time that grows with the square of its size. A whole 22 MB track in 16,000-byte pieces would take 1,379 requests and about 15 minutes, against about 1.2 s for one GetObject. Larger pieces need fewer requests, but 64 KiB pieces stalled (2026-11-25). So small GetPartialObjects through ImageCaptureCore can't copy a tape fast enough. They do avoid the stall, as far as 54 passes show.
+
+**The one reader known to be both fast and free of stalls** is libmtp's: one GetObject, read 16 KiB at a time from the host (2026-11-25). An app on iOS can't set ImageCaptureCore's transfer size, so that needs a different way to reach the USB device, such as ADR 0001's fallback, a USB driver.
+
 ## Entering MTP mode from the app (paused 2026-11-08: possible, a future feature)
 
 **Status:** paused by the user as too fragile for now, and kept as a possible future feature for the framework. What works: detecting a plugged-in OP-1 over USB MIDI, `greet`, and switching it into MTP mode with `mode`, from both the Mac and the iPad. What doesn't yet: on the iPad, ImageCaptureCore never saw the OP-1 after any switch in that session. Even MTP mode entered with the buttons failed until the OP-1 was restarted. Not tested: Leave MTP mode (closing the session), and a full app-triggered switch on a freshly restarted OP-1. To pick this up, start there, and restart the OP-1 whenever it shows connected but the app sees nothing. **The MIDI code was removed from the probe on 2026-11-08,** at the user's request, so it can't recreate the stuck state. That was `OP1MIDI.swift` (the `TESysEx` encoder and the CoreMIDI client), its tests, and the MIDI toggle and Enter and Leave MTP mode buttons. The format and bytes are kept below, and the Mac tools `tools/op1-midi-listen.swift` and `tools/op1-sysex.swift` remain. They only send when run by hand. The probe still logs each device's USB IDs.

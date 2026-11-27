@@ -1,0 +1,79 @@
+Mac, macOS 27.2.1, FieldCheck, OP-1 firmware 1.7.3, 2026-11-25. From log stream --level debug. Only ImageCaptureCore's processes,
+the USB kernel driver and FieldTapeKit's big reads, with xpc, CFBundle, preferences and TCC lines left out. Times are -0500.
+
+2026-11-25 14:09:01.980 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]         ptpcamera[D] | Launching ptpcamera [D]
+2026-11-25 14:09:01.983 Df ptpcamerad[89639:4ccff2] [com.apple.xpc:connection] [0x101860e90] activating connection: mach=true listener=true peer=false name=com.apple.ptpcamerad
+2026-11-25 14:09:01.984 Df ptpcamerad[89639:4ccff6] [com.apple.imagecapture:ptpcamerad]        remoteManager | New Connection: 89633
+2026-11-25 14:09:01.984 Df ptpcamerad[89639:4ccff6] [com.apple.imagecapture:ptpcamerad]      PTPCameraDevice | + 89633-com.jnjosh.FieldCheck:[00001]
+2026-11-25 14:09:01.984 Df ptpcamerad[89639:4ccff6] [com.apple.xpc:connection] [0x1018612c0] activating connection: mach=false listener=false peer=true name=com.apple.ptpcamerad.peer[89633].0x1018612c0
+2026-11-25 14:09:01.984 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]        getDeviceList | requestDeviceListWithOptions:reply
+2026-11-25 14:09:06.155 Df kernel[0:71b] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/0102/0257 (OP-1 Disk): hardware connection lost
+2026-11-25 14:09:06.159 Df kernel[0:4ace47] (IOUSBMassStorageDriver) USB device 2367010200100000 - teenage engineering, OP-1 Disk - detected termination of interfaceNub, currentPowerState 1, provider is IOUSBMassStorageInterfaceNub
+2026-11-25 14:09:06.161 Df kernel[0:70] (IOUSBMassStorageDriver) IOUSBMassStorageDriver: 2367010200100000 stop ...
+2026-11-25 14:09:10.063 Df kernel[0:4cc610] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/8102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 14:09:10.072 Df kernel[0:4cc610] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 14:09:13.127 Df kernel[0:71b] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/8102/0257 (OP-1): hardware connection lost
+2026-11-25 14:09:13.130 E  kernel[0:4c8dfd] (IOUSBHostFamily) AppleUSBXHCIRequest: AppleUSBIORequest::complete: device 1 (OP-1@00100000) endpoint 0x87: status 0xe00002ed (transaction error): 0 bytes transferred
+2026-11-25 14:09:13.356 Df kernel[0:4cc1b7] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/0102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 14:09:13.365 Df kernel[0:4cc1b7] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1
+2026-11-25 14:09:13.379 Df ptpcamerad[89639:4ccff2] [com.apple.xpc:connection] [0x101861a60] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-11-25 14:09:13.379 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]      PTPCameraDevice | > New Device: LOC:1048576
+2026-11-25 14:09:13.379 Df ptpcamerad[89639:4ccff2] [com.apple.xpc:connection] [0x101861a60] Connection returned listener port: 0x2d0f
+2026-11-25 14:09:13.384 Df ptpcamerad[89639:4ccff7] [com.apple.xpc:connection] [0x7a1ec9c140] activating connection: mach=true listener=false peer=false name=com.apple.tccd
+2026-11-25 14:09:13.395 Df ptpcamerad[89639:4ccff7] [com.apple.xpc:connection] [0x7a1ec9c140] invalidated after the last release of the connection object
+2026-11-25 14:09:13.395 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]       sessionManager | <ICSessionManager: 0x7a1f004360>
+2026-11-25 14:09:13.396 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]                   CM | add: [89633]
+2026-11-25 14:09:13.396 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]                   CM | count: [00001]
+2026-11-25 14:09:13.396 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]         requestStart | Process: com.jnjosh.FieldCheck, Request Order Ascending: NO
+2026-11-25 14:09:13.402 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]              HostUSB | _maxPacketSizeBulkIn: 512
+2026-11-25 14:09:13.402 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]              HostUSB | _maxPacketSizeBulkOut: 512
+2026-11-25 14:09:13.402 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]              HostUSB | _maxPacketSizeInterruptIn: 16
+2026-11-25 14:09:13.402 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]              HostUSB | Interface Installed: YES
+2026-11-25 14:09:13.403 Df ptpcamerad[89639:4cd129] [com.apple.xpc:connection] [0x7a1ec9c280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-11-25 14:09:13.404 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]           deviceInfo | Dataset: <PTPDeviceInfoDataset 0x7a1f088700>{
+2026-11-25 14:09:13.404 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]              session | PTPCameraDevice Properties: {
+2026-11-25 14:09:13.405 I  FieldCheck[89633:4ccc86] [com.jnjosh.FieldTapeKit:connections] Found OP-1, opening a session
+2026-11-25 14:09:13.406 Df ptpcamerad[89639:4cd129] [com.apple.imagecapture:ptpcamerad]        Enum-Priority | >>> Set Prioritize Fidelity
+2026-11-25 14:09:13.406 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]                   CM | + note: [89633] - (
+2026-11-25 14:09:13.406 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]     enumerateContent | Requested From:89633
+2026-11-25 14:09:13.407 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]             storages | [PTPInitiator readStorages] storageIDs: (
+2026-11-25 14:09:13.413 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]              [prime] | Device supports PTP1.0 enumeration
+2026-11-25 14:09:13.786 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]              Folders | [4]
+2026-11-25 14:09:13.787 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]                Files | [0]
+2026-11-25 14:09:13.787 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad] (prime)ptpObjectCo.. | 0x00010001:4
+2026-11-25 14:09:13.788 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad]    notifyDeviceReady | 4 Preflighted
+2026-11-25 14:09:13.788 Df ptpcamerad[89639:4ccff7] [com.apple.imagecapture:ptpcamerad] Content ^Enumerati.. | Requested From:89633
+2026-11-25 14:09:13.789 I  FieldCheck[89633:4ccfe8] [com.jnjosh.FieldTapeKit:mtp] → getDeviceInfo
+2026-11-25 14:09:13.791 I  FieldCheck[89633:4ccfea] [com.jnjosh.FieldTapeKit:mtp] ← getDeviceInfo 0x2001, 225 bytes in, 1 ms
+2026-11-25 14:09:13.791 I  FieldCheck[89633:4ccfea] [com.jnjosh.FieldTapeKit:mtp] → getStorageIDs
+2026-11-25 14:09:13.792 I  FieldCheck[89633:4ccfa9] [com.jnjosh.FieldTapeKit:mtp] ← getStorageIDs 0x2001, 8 bytes in, 1 ms
+2026-11-25 14:09:13.792 I  FieldCheck[89633:4ccfa9] [com.jnjosh.FieldTapeKit:mtp] → getStorageInfo 0x10001
+2026-11-25 14:09:13.795 I  FieldCheck[89633:4ccfa9] [com.jnjosh.FieldTapeKit:mtp] ← getStorageInfo 0x2001, 38 bytes in, 2 ms
+2026-11-25 14:09:13.795 I  FieldCheck[89633:4ccc86] [com.jnjosh.FieldTapeKit:connections] Connected: firmware 1.7.3
+2026-11-25 14:09:13.795 I  FieldCheck[89633:4ccfa9] [com.jnjosh.FieldTapeKit:mtp] · catalog ready: 0 media files, 0 top-level items
+2026-11-25 14:09:21.476 I  FieldCheck[89633:4cd13a] [com.jnjosh.FieldTapeKit:mtp] · event 0x4006 0x5001 0x0 0x0
+2026-11-25 14:09:22.776 I  FieldCheck[89633:4cd1e1] [com.jnjosh.FieldTapeKit:mtp] → getObject 0x2D
+2026-11-25 14:09:22.781 I  FieldCheck[89633:4cd1e0] [com.jnjosh.FieldTapeKit:mtp] ← getObject 0x2001, 323 bytes in, 5 ms
+2026-11-25 14:09:22.802 I  FieldCheck[89633:4cd1e1] [com.jnjosh.FieldTapeKit:mtp] → getObject 0x34
+2026-11-25 14:09:22.805 I  FieldCheck[89633:4cd1e2] [com.jnjosh.FieldTapeKit:mtp] ← getObject 0x2001, 510 bytes in, 2 ms
+2026-11-25 14:09:33.995 I  FieldCheck[89633:4cd13d] [com.jnjosh.FieldTapeKit:mtp] → getObject 0x32
+2026-11-25 14:09:35.122 I  FieldCheck[89633:4ccfed] [com.jnjosh.FieldTapeKit:mtp] ← getObject 0x2001, 22056500 bytes in, 1126 ms
+2026-11-25 14:09:35.168 I  FieldCheck[89633:4ccfed] [com.jnjosh.FieldTapeKit:mtp] → getObject 0x32
+2026-11-25 14:10:05.818 Df FieldCheck[89633:4cd2ec] [com.jnjosh.FieldTapeKit:mtp] ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+2026-11-25 14:10:36.269 E  ptpcamerad[89639:4cd1b3] [com.apple.imagecapture:ptpcamerad]              HostUSB ! readBulkData: (timedout) 0x100000:0xe0004051
+2026-11-25 14:10:36.269 E  kernel[0:71b] (IOUSBHostFamily) AppleUSBXHCIRequest: AppleUSBIORequest::complete: device 1 (OP-1@00100000) endpoint 0x89: status 0xe00002d6 (timeout): 901120 bytes transferred
+2026-11-25 14:10:36.270 E  FieldCheck[89633:4cd3d0] [com.jnjosh.FieldTapeKit:mtp] ✕ getObject: unreadable response, 0 bytes, with 0 bytes of data, after 61101 ms
+2026-11-25 14:11:23.055 Df kernel[0:71b] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::terminateDevice: destroying 0x2367/0102/0257 (OP-1): hardware connection lost
+2026-11-25 14:11:23.068 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]      PTPCameraDevice | _USBPTPInterfaceDeath | locID - 0x00100000
+2026-11-25 14:11:23.068 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]      PTPCameraDevice | close device
+2026-11-25 14:11:23.068 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]      PTPCameraDevice | close: 00000000-0000-0000-4C31-505845313457
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4ccff2] [com.apple.xpc:connection] [0x7a1ec9c000] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4ccff2] [com.apple.imagecapture:ptpcamerad]                   CM | remove: [89633]
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4cd4e0] [com.apple.imagecapture:ptpcamerad]                   CM | xpc-term: [89633]
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4cd4e0] [com.apple.imagecapture:ptpcamerad]            PTPCamera | 0x1018611e0 |    dealloc locID - 0x00100000
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4cd4e0] [com.apple.imagecapture:ptpcamerad]         PTPInitiator | 0x101863230 |    dealloc locID - 0x00100000
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4cd4e0] [com.apple.imagecapture:ptpcamerad]         PTPTransport | 0x7a1f014460 |  abortPipe locID - 0x00100000
+2026-11-25 14:11:23.069 Df ptpcamerad[89639:4cd4e0] [com.apple.imagecapture:ptpcamerad]         PTPTransport | 0x7a1f014460 |    dealloc locID - 0x00100000
+2026-11-25 14:11:23.070 I  FieldCheck[89633:4ccc86] [com.jnjosh.FieldTapeKit:connections] Disconnected
+2026-11-25 14:11:23.286 Df kernel[0:4cd31e] (IOUSBHostFamily) usb-drd0-port-hs@00100000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2367/8102/0257 (OP-1 / 1) at 480 Mbps
+2026-11-25 14:11:23.293 Df kernel[0:4cd31e] (IOUSBHostFamily) OP-1@00100000: IOUSBHostDevice::setConfigurationGated: AppleUSBHostCompositeDevice selected configuration 1

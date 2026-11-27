@@ -1,0 +1,63 @@
+[   0.00] FieldCheck 1.0 on Mac, macOS 27.2.1
+[   0.09] Watching for an OP-1 in MTP mode
+[  12.07] · catalog ready: 0 media files, 0 top-level items
+[  12.07] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[  12.07] Storage: 6429185024 bytes, 6290281472 free
+[  19.71] · event 0x4006 0x5001 0x0 0x0
+[  32.20] Repeated read: tapes/2026-220#01/track_4.wav, up to 20 times, 0s between reads
+[  33.38] Repeated read: 1 of 20: 22056500 bytes in 1s 165ms, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+[  64.05] ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[  94.50] Repeated read: 2 of 20: read 2 failed after 61s 123ms: The OP-1 sent a reply that couldn't be read.
+[  94.50] The last 50 MTP requests, up to the one that got no answer:
+[  94.50]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[  94.50]   → getObjectHandles 0xFFFFFFFF 0x0 0x2C
+[  94.50]   ← getObjectHandles 0x2001, 28 bytes in, 0 ms
+[  94.50]   → getObjectInfo 0x2D
+[  94.50]   ← getObjectInfo 0x2001, 140 bytes in, 0 ms, format 0x3004, 323 bytes
+[  94.50]   → getObjectInfo 0x2E
+[  94.50]   ← getObjectInfo 0x2001, 142 bytes in, 0 ms, format 0x3000, 104 bytes
+[  94.50]   → getObjectInfo 0x2F
+[  94.50]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[  94.50]   → getObjectInfo 0x30
+[  94.50]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[  94.50]   → getObjectInfo 0x31
+[  94.50]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[  94.50]   → getObjectInfo 0x32
+[  94.50]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 22056500 bytes
+[  94.50]   → getObject 0x32
+[  94.50]   ← getObject 0x2001, 22056500 bytes in, 1126 ms
+[  94.50]   → getObjectHandles 0xFFFFFFFF 0x0 0xFFFFFFFF
+[  94.50]   ← getObjectHandles 0x2001, 20 bytes in, 7 ms
+[  94.50]   → getObjectInfo 0x1
+[  94.50]   ← getObjectInfo 0x2001, 132 bytes in, 0 ms, format 0x3001, 0 bytes
+[  94.50]   → getObjectInfo 0x16
+[  94.50]   ← getObjectInfo 0x2001, 130 bytes in, 1 ms, format 0x3001, 0 bytes
+[  94.50]   → getObjectInfo 0x2B
+[  94.51]   ← getObjectInfo 0x2001, 132 bytes in, 1 ms, format 0x3001, 0 bytes
+[  94.51]   → getObjectInfo 0x3A
+[  94.51]   ← getObjectInfo 0x2001, 136 bytes in, 0 ms, format 0x3001, 0 bytes
+[  94.51]   → getObjectHandles 0xFFFFFFFF 0x0 0x2B
+[  94.51]   ← getObjectHandles 0x2001, 12 bytes in, 0 ms
+[  94.51]   → getObjectInfo 0x2C
+[  94.51]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[  94.51]   → getObjectInfo 0x33
+[  94.51]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3001, 0 bytes
+[  94.51]   → getObjectHandles 0xFFFFFFFF 0x0 0x2C
+[  94.51]   ← getObjectHandles 0x2001, 28 bytes in, 0 ms
+[  94.51]   → getObjectInfo 0x2D
+[  94.51]   ← getObjectInfo 0x2001, 140 bytes in, 0 ms, format 0x3004, 323 bytes
+[  94.51]   → getObjectInfo 0x2E
+[  94.51]   ← getObjectInfo 0x2001, 142 bytes in, 0 ms, format 0x3000, 104 bytes
+[  94.51]   → getObjectInfo 0x2F
+[  94.51]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[  94.51]   → getObjectInfo 0x30
+[  94.51]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[  94.51]   → getObjectInfo 0x31
+[  94.51]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 44 bytes
+[  94.51]   → getObjectInfo 0x32
+[  94.51]   ← getObjectInfo 0x2001, 144 bytes in, 0 ms, format 0x3008, 22056500 bytes
+[  94.51]   → getObject 0x32
+[  94.51]   ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[  94.51]   ✕ getObject: unreadable response, 0 bytes, with 0 bytes of data, after 61101 ms
+[  94.51] Repeated read: 1 of 20 worked, then it stopped
+[ 141.30] Disconnected

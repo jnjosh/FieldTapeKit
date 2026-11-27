@@ -1,0 +1,8 @@
+[   0.00] FieldCheck 1.0 on iPhone, iOS 27.2
+[   1.52] Watching for an OP-1 in MTP mode
+[   7.81] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[   7.81] Storage: 6429185024 bytes, 6290281472 free
+[  58.34] ⋯ getObject: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[  87.98] Explore: couldn't copy tapes/2026-220#01/track_4.wav: The OP-1 sent a reply that couldn't be read.
+[ 229.75] ⋯ getObjectHandles: no answer after 30.0 seconds, waiting up to 90.0 seconds in all
+[ 258.31] Explore: couldn't copy tapes/2026-220#01/track_4.wav: The OP-1 sent a reply that couldn't be read.

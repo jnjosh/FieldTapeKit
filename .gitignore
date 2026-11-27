@@ -31,6 +31,7 @@ playground.xcworkspace
 # Mac tools in research/tools/, compiled by hand with xcrun swiftc: keep only the sources
 /research/tools/*
 !/research/tools/*.swift
+!/research/tools/*.c
 !/research/tools/*.md
 
 # Audio copied off the OP-1 during probe runs: kept locally, not committed for now

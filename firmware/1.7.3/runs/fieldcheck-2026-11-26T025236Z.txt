@@ -1,0 +1,58 @@
+[   0.00] FieldCheck 1.0 on Mac, macOS 27.2.1
+[   0.04] Watching for an OP-1 in MTP mode
+[   0.69] · catalog ready: 0 media files, 0 top-level items
+[   0.69] Connected: OP-1, firmware 1.7.3, serial L1PXE14W
+[   0.69] Storage: 6429185024 bytes, 6290281472 free
+[  40.83] · event 0x4006 0x5001 0x0 0x0
+[  43.27] Repeated read: tapes/2026-220#01/track_4.wav, up to 50 times, First 4 MiB, 16,000-byte pieces, 0s between reads
+[  88.49] Repeated read: 1 of 50: 4194304 bytes in 45s 217ms, SHA-256 88323c176d7dc2650b1bd5408e798e4582c93cdd031b30345a0239c28dc968ff
+[ 133.46] Repeated read: 2 of 50: 4194304 bytes in 44s 958ms, the same bytes
+[ 178.43] Repeated read: 3 of 50: 4194304 bytes in 44s 968ms, the same bytes
+[ 223.38] Repeated read: 4 of 50: 4194304 bytes in 44s 943ms, the same bytes
+[ 268.56] Repeated read: 5 of 50: 4194304 bytes in 45s 174ms, the same bytes
+[ 313.49] Repeated read: 6 of 50: 4194304 bytes in 44s 923ms, the same bytes
+[ 358.60] Repeated read: 7 of 50: 4194304 bytes in 45s 103ms, the same bytes
+[ 403.60] Repeated read: 8 of 50: 4194304 bytes in 44s 996ms, the same bytes
+[ 448.70] Repeated read: 9 of 50: 4194304 bytes in 45s 89ms, the same bytes
+[ 493.69] Repeated read: 10 of 50: 4194304 bytes in 44s 986ms, the same bytes
+[ 538.64] Repeated read: 11 of 50: 4194304 bytes in 44s 944ms, the same bytes
+[ 583.68] Repeated read: 12 of 50: 4194304 bytes in 45s 36ms, the same bytes
+[ 628.58] Repeated read: 13 of 50: 4194304 bytes in 44s 892ms, the same bytes
+[ 673.78] Repeated read: 14 of 50: 4194304 bytes in 45s 196ms, the same bytes
+[ 719.02] Repeated read: 15 of 50: 4194304 bytes in 45s 234ms, the same bytes
+[ 763.96] Repeated read: 16 of 50: 4194304 bytes in 44s 938ms, the same bytes
+[ 808.87] Repeated read: 17 of 50: 4194304 bytes in 44s 899ms, the same bytes
+[ 853.97] Repeated read: 18 of 50: 4194304 bytes in 45s 99ms, the same bytes
+[ 899.11] Repeated read: 19 of 50: 4194304 bytes in 45s 128ms, the same bytes
+[ 944.12] Repeated read: 20 of 50: 4194304 bytes in 45s 10ms, the same bytes
+[ 989.09] Repeated read: 21 of 50: 4194304 bytes in 44s 959ms, the same bytes
+[1034.06] Repeated read: 22 of 50: 4194304 bytes in 44s 960ms, the same bytes
+[1079.05] Repeated read: 23 of 50: 4194304 bytes in 44s 994ms, the same bytes
+[1124.15] Repeated read: 24 of 50: 4194304 bytes in 45s 92ms, the same bytes
+[1169.15] Repeated read: 25 of 50: 4194304 bytes in 44s 992ms, the same bytes
+[1214.14] Repeated read: 26 of 50: 4194304 bytes in 44s 978ms, the same bytes
+[1259.15] Repeated read: 27 of 50: 4194304 bytes in 45s 4ms, the same bytes
+[1304.49] Repeated read: 28 of 50: 4194304 bytes in 45s 338ms, the same bytes
+[1349.48] Repeated read: 29 of 50: 4194304 bytes in 44s 983ms, the same bytes
+[1394.40] Repeated read: 30 of 50: 4194304 bytes in 44s 910ms, the same bytes
+[1439.40] Repeated read: 31 of 50: 4194304 bytes in 44s 994ms, the same bytes
+[1484.43] Repeated read: 32 of 50: 4194304 bytes in 45s 21ms, the same bytes
+[1529.40] Repeated read: 33 of 50: 4194304 bytes in 44s 964ms, the same bytes
+[1574.40] Repeated read: 34 of 50: 4194304 bytes in 44s 990ms, the same bytes
+[1619.38] Repeated read: 35 of 50: 4194304 bytes in 44s 977ms, the same bytes
+[1664.50] Repeated read: 36 of 50: 4194304 bytes in 45s 113ms, the same bytes
+[1709.53] Repeated read: 37 of 50: 4194304 bytes in 45s 23ms, the same bytes
+[1754.53] Repeated read: 38 of 50: 4194304 bytes in 44s 991ms, the same bytes
+[1799.50] Repeated read: 39 of 50: 4194304 bytes in 44s 967ms, the same bytes
+[1844.55] Repeated read: 40 of 50: 4194304 bytes in 45s 43ms, the same bytes
+[1889.58] Repeated read: 41 of 50: 4194304 bytes in 45s 17ms, the same bytes
+[1934.58] Repeated read: 42 of 50: 4194304 bytes in 44s 998ms, the same bytes
+[1979.64] Repeated read: 43 of 50: 4194304 bytes in 45s 56ms, the same bytes
+[2024.62] Repeated read: 44 of 50: 4194304 bytes in 44s 968ms, the same bytes
+[2069.78] Repeated read: 45 of 50: 4194304 bytes in 45s 151ms, the same bytes
+[2114.82] Repeated read: 46 of 50: 4194304 bytes in 45s 34ms, the same bytes
+[2159.79] Repeated read: 47 of 50: 4194304 bytes in 44s 959ms, the same bytes
+[2204.80] Repeated read: 48 of 50: 4194304 bytes in 45s 7ms, the same bytes
+[2249.75] Repeated read: 49 of 50: 4194304 bytes in 44s 940ms, the same bytes
+[2294.80] Repeated read: 50 of 50: 4194304 bytes in 45s 42ms, the same bytes
+[2294.80] Repeated read: 50 of 50 worked

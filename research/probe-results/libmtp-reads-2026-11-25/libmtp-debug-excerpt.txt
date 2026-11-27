@@ -1,0 +1,82 @@
+# libmtp-debug.txt (5,437 lines), shortened: its first 60 and last 20 lines. The lines left out repeat the 16,384-byte reads.
+Device 0 (VID=2367 and PID=0102) is a Teenage engineering OP-1 field.
+Found 2367:0102
+Reading tapes/2026-220#01/track_4.wav, 22056500 bytes, up to 1 times in one session
+LIBMTP_Set_Debug: Setting debugging level to 4 (0x04) (on)
+LIBMTP ptp_usb_sendreq[1265]: REQUEST: 0x9801, Get object properties supported
+LIBMTP ptp_write_func[1101]: USB OUT==>
+LIBMTP ptp_usb_getdata[1417]: GET DATA PHASE
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (38 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1601]: RESPONSE: LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (12 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1628]: 2001
+LIBMTP ptp_usb_sendreq[1265]: REQUEST: 0x9803, Get object property value
+LIBMTP ptp_write_func[1101]: USB OUT==>
+LIBMTP ptp_usb_getdata[1417]: GET DATA PHASE
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (20 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1601]: RESPONSE: LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (12 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1628]: 2001
+LIBMTP ptp_usb_sendreq[1265]: REQUEST: 0x1009, Get object
+LIBMTP ptp_write_func[1101]: USB OUT==>
+LIBMTP ptp_usb_getdata[1417]: GET DATA PHASE
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (512 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x20000000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1fffc000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1fff8000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1fff4000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1fff0000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1ffec000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1ffe8000 bytes
+# ...
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (16384 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_read_func[870]: Remaining size to read: 0x1eaf8000 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x4000 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (3136 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1601]: RESPONSE: LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (12 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1628]: 2001
+[16:33:33] 1 of 1: 22056500 bytes in 1.411 s, SHA-256 9aecf10250d599ac807ab416de34f09f37cd6cae24f4e0d0ac5e2b02ecb69497
+1 of 1 worked
+LIBMTP ptp_usb_sendreq[1265]: REQUEST: 0x1003, Close session
+LIBMTP ptp_write_func[1101]: USB OUT==>
+LIBMTP ptp_usb_getresp[1601]: RESPONSE: LIBMTP ptp_read_func[870]: Remaining size to read: 0x0200 bytes
+LIBMTP ptp_read_func[899]: Reading in 0x0200 bytes
+LIBMTP ptp_read_func[908]: Result of read: 0x0000 (12 bytes)
+LIBMTP ptp_read_func[917]: <==USB IN
+LIBMTP ptp_usb_getresp[1628]: 2001
