@@ -27,7 +27,7 @@ import Testing
     @Test func aFailedRequestIsAnError() async throws {
         let start = Date.now.addingTimeInterval(-1)
         let simulator = SimulatedMTPDevice()
-        let device = try await FieldDevice.connect(over: simulator, usb: nil, timeout: .milliseconds(200),
+        let device = try await FieldDevice.connect(over: simulator, timeout: .milliseconds(200),
                                                    slowAfter: .milliseconds(100))
         await simulator.add(faults: [.noAnswer(request: await simulator.requestCount + 1)])
         await #expect(throws: FieldError.self) { _ = try await device.tapes() }

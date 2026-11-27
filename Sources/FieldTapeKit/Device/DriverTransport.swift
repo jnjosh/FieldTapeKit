@@ -103,8 +103,15 @@ final class DriverTransport: MTPTransport, @unchecked Sendable {
         }
     }
 
-    /// Reading as libmtp does: its two property requests before each GetObject (ADR 0002, safety rule 7).
-    var sendsObjectPropertyRequests: Bool { true }
+    /// FieldTapeDriver, with what it claimed and how OpenSession answered. It reads as libmtp does by default, with
+    /// its two property requests before each GetObject (ADR 0002, safety rule 7).
+    var details: TransportDetails {
+        TransportDetails(kind: .fieldTapeDriver, usb: usb,
+                         driver: DriverConnectionInfo(interfaceNumber: Int(info.interfaceNumber), bulkIn: Int(info.bulkIn),
+                                                      bulkOut: Int(info.bulkOut), maxPacketSize: Int(info.maxPacketSize),
+                                                      openSessionResponse: openSessionResponse),
+                         readPattern: .propertyRequestsFirst)
+    }
 
     func transact(command: Data, dataOut: Data?) async throws -> MTPTransaction {
         try await run { try self.transactNow(command: command, dataOut: dataOut) }

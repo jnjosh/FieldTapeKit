@@ -93,7 +93,7 @@ final class DriverMonitor {
             return
         }
         do {
-            let device = try await FieldDevice.connect(over: transport, usb: transport.usb)
+            let device = try await FieldDevice.connect(over: transport)
             // Gone while it was being opened.
             guard opening.remove(registryID) != nil else {
                 transport.markRemoved()

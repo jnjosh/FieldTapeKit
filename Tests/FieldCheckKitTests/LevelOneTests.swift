@@ -151,8 +151,8 @@ import Testing
     @Test func theDriversChecksRunThroughTheDriver() async throws {
         let simulator = await OP1Fixture.device()
         let simulated = FieldDevice.simulated(simulator)
-        let driven = FieldDevice(session: MTPSession(transport: simulator), info: simulated.info, profile: .v1_7_3, usb: .op1,
-                                 transport: .fieldTapeDriver, driverConnection: Self.claimed)
+        let driven = FieldDevice(session: MTPSession(transport: simulator), info: simulated.info, profile: .v1_7_3,
+                                 details: TransportDetails(kind: .fieldTapeDriver, usb: .op1, driver: Self.claimed))
         for id in ["device.interface", "read.property-requests", "read.no-stall", "session.implicit"] {
             let result = try await Self.run(id, on: driven)
             #expect(result.outcome == .pass, "\(id): \(result.summary)")
@@ -190,7 +190,7 @@ import Testing
         #expect(pass.summary == "Data arrived without its container header for getDeviceInfo and getStorageIDs.")
 
         let headed = FieldDevice(session: MTPSession(transport: HeaderedTransport(simulator)),
-                                 info: FieldDevice.simulated(simulator).info, profile: .v1_7_3, usb: .op1)
+                                 info: FieldDevice.simulated(simulator).info, profile: .v1_7_3)
         let fail = try await Self.run("session.data-phase", on: headed)
         #expect(fail.outcome == .fail)
         guard case .record(let observed) = fail.observed, case .record(let info) = observed["getDeviceInfo"] else {

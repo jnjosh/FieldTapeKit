@@ -256,6 +256,11 @@ actor SimulatedMTPDevice: MTPTransport {
 
     // MARK: MTPTransport
 
+    /// The simulated OP-1, as an OP-1 Field in MTP mode on 1.7.3 reports itself over USB.
+    static let details = TransportDetails(kind: .simulated, usb: .op1)
+
+    nonisolated var details: TransportDetails { Self.details }
+
     func transact(command: Data, dataOut: Data?) async throws -> MTPTransaction {
         requestCount += 1
         let request = requestCount

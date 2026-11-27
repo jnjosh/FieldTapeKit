@@ -48,6 +48,8 @@ package struct MTPReply: Sendable {
 /// opens one when it connects. A Session Not Open response is reported like any other refusal.
 package actor MTPSession {
     private let transport: any MTPTransport
+    /// How whole objects are read: the transport's default, unless the session was made with another.
+    package let readPattern: ReadPattern
     private let slowAfter: Duration
     private let timeout: Duration
     /// ImageCaptureCore replaces transaction IDs with its own (probe logs, 2026-11-08), so these only label
@@ -66,8 +68,10 @@ package actor MTPSession {
     private static let earlyNotesLimit = 20
     private static let log = Logger(subsystem: "com.jnjosh.FieldTapeKit", category: "mtp")
 
-    init(transport: any MTPTransport, timeout: Duration = .seconds(90), slowAfter: Duration = .seconds(30)) {
+    init(transport: any MTPTransport, timeout: Duration = .seconds(90), slowAfter: Duration = .seconds(30),
+         readPattern: ReadPattern? = nil) {
         self.transport = transport
+        self.readPattern = readPattern ?? transport.details.readPattern
         self.timeout = timeout
         self.slowAfter = slowAfter
     }
@@ -193,10 +197,10 @@ package actor MTPSession {
         try await send(.getObjectPropValue, [handle, property]).payload
     }
 
-    /// The whole object. When the transport asks for them, libmtp's two property requests go first, and the
+    /// The whole object. With `ReadPattern.propertyRequestsFirst`, libmtp's two property requests go first, and the
     /// object's format comes from its last GetObjectInfo, or from a new one.
     package func object(_ handle: UInt32) async throws -> Data {
-        if transport.sendsObjectPropertyRequests {
+        if readPattern == .propertyRequestsFirst {
             let format = if let known = formats[handle] { known } else { try await objectInfo(handle).format }
             // Neither is needed for the read itself, so a refusal is only logged, and the read goes on.
             do {

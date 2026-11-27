@@ -3,17 +3,9 @@ import Synchronization
 import Testing
 @testable import FieldTapeKit
 
-/// libmtp's two property requests before each GetObject, which the session sends when its transport asks
-/// (docs/plans/driver-transport.md, step 4).
+/// libmtp's two property requests before each GetObject, which the session sends with
+/// `ReadPattern.propertyRequestsFirst` (docs/plans/driver-transport.md, step 4, and docs/plans/mtp-routes.md, decision 6).
 @Suite struct PropertyRequestTests {
-    /// A transport that asks for the requests, around another.
-    private struct Asking: MTPTransport {
-        let base: any MTPTransport
-        var sendsObjectPropertyRequests: Bool { true }
-        func transact(command: Data, dataOut: Data?) async throws -> MTPTransaction {
-            try await base.transact(command: command, dataOut: dataOut)
-        }
-    }
 
     private final class Lines: Sendable {
         private let lines = Mutex<[String]>([])
@@ -32,7 +24,7 @@ import Testing
 
     @Test func goBeforeEachGetObject() async throws {
         let (device, handle) = await simulated()
-        let session = MTPSession(transport: Asking(base: device))
+        let session = MTPSession(transport: device, readPattern: .propertyRequestsFirst)
         let lines = Lines()
         await session.setTrace { lines.append($0) }
         _ = try await session.objectInfo(handle)
@@ -54,7 +46,7 @@ import Testing
                                                || operation == PTPOperation.getObject.rawValue ? [handle] : [])
             return try await device.transact(command: raw, dataOut: nil)
         }
-        let session = MTPSession(transport: Asking(base: transport))
+        let session = MTPSession(transport: transport, readPattern: .propertyRequestsFirst)
         _ = try await session.object(handle)
         #expect(await transport.sent.map(\.operation) == [0x1008, 0x9801, 0x9803, 0x1009])
         #expect(await transport.sent[1].params == [UInt32(PTPObjectFormat.wav)])
@@ -71,10 +63,20 @@ import Testing
             default: ScriptedTransport.reply(code: 0x2005)
             }
         }
-        let session = MTPSession(transport: Asking(base: transport))
+        let session = MTPSession(transport: transport, readPattern: .propertyRequestsFirst)
         #expect(Array(try await session.object(7)) == [1, 2, 3, 4])
         #expect(await transport.sent.map(\.operation) == [0x1008, 0x9801, 0x1009], "after a refusal, the second isn't sent")
         #expect(await session.isDisconnected == false)
+    }
+
+    @Test func aTransportsDefaultIsUsedUnlessTheSessionIsToldOtherwise() async throws {
+        let (device, _) = await simulated()
+        #expect(await MTPSession(transport: device).readPattern == .getObjectOnly)
+        #expect(await MTPSession(transport: device, readPattern: .propertyRequestsFirst).readPattern == .propertyRequestsFirst)
+        let driver = try DriverTransport(connection: FakeDriver { _ in .init() })
+        #expect(await MTPSession(transport: driver).readPattern == .propertyRequestsFirst)
+        #expect(await MTPSession(transport: driver, readPattern: .getObjectOnly).readPattern == .getObjectOnly)
+        #expect(await MTPSession(transport: ScriptedTransport { _, _ in ScriptedTransport.reply() }).readPattern == .getObjectOnly)
     }
 
     @Test func otherTransportsDontSendThem() async throws {
@@ -100,11 +102,29 @@ import Testing
         }
     }
 
-    @Test func aSimulatedConnectionSaysSo() async {
+    @Test func aSimulatedConnectionSaysSo() async throws {
         #expect(FieldDevice.simulated().transport == .simulated)
+        #expect(FieldDevice.simulated().usb == .op1)
+        let connected = try await FieldDevice.connect(over: SimulatedMTPDevice())
+        #expect(connected.transport == .simulated)
+        #expect(connected.usb == .op1)
+        #expect(connected.driverConnection == nil)
     }
 
-    @Test func theDriverTransportAsksForThem() throws {
-        #expect(try DriverTransport(connection: FakeDriver { _ in .init() }).sendsObjectPropertyRequests)
+    @Test func aTransportThatDoesntSayIsAnother() async throws {
+        let (device, _) = await simulated()
+        let connected = try await FieldDevice.connect(over: ScriptedTransport { _, operation in
+            let raw = PTPContainer.command(PTPOperation(rawValue: operation)!, transactionID: 1,
+                                           params: operation == PTPOperation.getStorageInfo.rawValue ? [SimulatedMTPDevice.storageID] : [])
+            return try await device.transact(command: raw, dataOut: nil)
+        })
+        #expect(connected.transport == .other)
+        #expect(connected.usb == nil)
+        #expect(await connected.session.readPattern == .getObjectOnly)
+    }
+
+    @Test func connectingCanChooseTheReadPattern() async throws {
+        let device = try await FieldDevice.connect(over: SimulatedMTPDevice(), readPattern: .propertyRequestsFirst)
+        #expect(await device.session.readPattern == .propertyRequestsFirst)
     }
 }

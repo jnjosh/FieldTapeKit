@@ -165,10 +165,10 @@ final class DeviceMonitor: NSObject {
         let key = ObjectIdentifier(camera)
         guard opening.remove(key) != nil else { return }
         defer { openingNotes[key] = nil }
-        let transport = ImageCaptureTransport(camera: camera)
         let usb = USBIdentity(vendorID: Int(camera.usbVendorID), productID: Int(camera.usbProductID), name: camera.name)
+        let transport = ImageCaptureTransport(camera: camera, usb: usb)
         do {
-            let device = try await FieldDevice.connect(over: transport, usb: usb)
+            let device = try await FieldDevice.connect(over: transport)
             log.info("Connected: firmware \(device.info.firmware, privacy: .public)")
             // Takes the notes before each hop, so one that arrives meanwhile is logged after them, in order.
             while let notes = openingNotes[key], !notes.isEmpty {

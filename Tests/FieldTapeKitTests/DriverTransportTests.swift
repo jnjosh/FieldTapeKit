@@ -175,10 +175,13 @@ import Testing
         let driver = FakeDriver { request in answered[request.operation] ?? .init(code: 0x201E) }
         let transport = try DriverTransport(connection: driver)
         try await transport.openSession()
-        let device = try await FieldDevice.connect(over: transport, usb: transport.usb)
+        let device = try await FieldDevice.connect(over: transport)
         #expect(device.info.model == "OP-1")
         #expect(device.transport == .fieldTapeDriver)
         #expect(device.usb == USBIdentity.op1, "the USB product string is the name")
+        #expect(device.driverConnection?.openSessionResponse == 0x201E, "the fake driver says a session was already open")
+        #expect(device.driverConnection?.interfaceNumber == Int(transport.info.interfaceNumber))
+        #expect(await device.session.readPattern == .propertyRequestsFirst)
         #expect(driver.requests.map { $0.operation } == [0x1002, 0x1001, 0x1004, 0x1005])
     }
 

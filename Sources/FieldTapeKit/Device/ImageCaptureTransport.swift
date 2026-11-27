@@ -8,9 +8,13 @@ import Synchronization
 final class ImageCaptureTransport: MTPReopenableTransport, @unchecked Sendable {
     private let camera: ICCameraDevice
     private let removed = Mutex(false)
+    /// ImageCaptureCore, with the USB identity it reported. It sends only GetObject to read.
+    let details: TransportDetails
 
-    init(camera: ICCameraDevice) {
+    /// Made on the main actor, which `camera` needs.
+    init(camera: ICCameraDevice, usb: USBIdentity?) {
         self.camera = camera
+        details = TransportDetails(kind: .imageCaptureCore, usb: usb)
     }
 
     func markRemoved() {

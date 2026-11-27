@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Step 1 was built on 2026-11-27.
+**Status:** Accepted by the owner on 2026-11-27. Steps 1 and 2 were built on 2026-11-27.
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -76,6 +76,19 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
    - `MTPTransport` gains a description: its kind, its USB identity, and the driver's details where there are any. `TransportKind` and `DriverConnectionInfo` are filled in from it.
    - `sendsObjectPropertyRequests` moves from the transport to a session setting, with each transport's default for now.
    - **Check:** the package's tests pass on the Mac and the iOS simulator, and `scripts/check-api.sh` shows no change.
+   - **Built on 2026-11-27.**
+     - **`MTPTransport.details`** is a `TransportDetails`, with its kind, its USB identity, FieldTapeDriver's details where there are any, and its default `ReadPattern`. A transport that doesn't say, such as a test's, is `.other`, with no USB identity.
+       - `ImageCaptureTransport` takes its USB identity when it's made.
+       - `DriverTransport` builds its details from what the driver claimed and how OpenSession answered.
+       - The simulated OP-1 reports `.simulated`, with the OP-1's USB identity.
+     - **`FieldDevice.connect(over:)`** has no `usb:` and no type checks. `FieldDevice` fills `transport`, `usb` and `driverConnection` from the details.
+     - **`ReadPattern`** has two cases, `.getObjectOnly` and `.propertyRequestsFirst`. It's the session's: `MTPSession(transport:readPattern:)` and `FieldDevice.connect(over:readPattern:)` take one, and the transport's default is used without one. The driver's default is `.propertyRequestsFirst`, and every other transport's is `.getObjectOnly`, as before. `sendsObjectPropertyRequests` is gone.
+     - **One behavior change, in tests only:** connecting over a `SimulatedMTPDevice` now reports the OP-1's USB identity, as `FieldDevice.simulated(_:)` already did, not none.
+     - **The checks:**
+       - 383 tests pass on the Mac and 382 on the iOS simulator. Three tests are new, and the driver's property-flag test became part of one.
+       - The API check shows no change.
+       - FieldCheck wasn't rebuilt, since nothing it uses changed.
+       - Not run on hardware.
 3. **The route protocol, `DeviceMonitor` as the one place that connects, and the simulated route (decisions 2, 3, 4 and 7).**
    - `MTPRoute`, `RouteEvent`, and `DeviceMonitor(route:)` built on `ConnectionHub`.
    - `SimulatedRoute`, with `plugIn`, `unplug`, a delay before `found`, and a failure to open.

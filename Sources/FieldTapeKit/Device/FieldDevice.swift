@@ -52,15 +52,15 @@ public actor FieldDevice: Identifiable {
         albumWritesOverridden = on
     }
 
-    init(session: MTPSession, info: FieldDeviceInfo, profile: FirmwareProfile, usb: USBIdentity?,
-         storageID: UInt32 = SimulatedMTPDevice.storageID, transport: TransportKind = .simulated,
-         driverConnection: DriverConnectionInfo? = nil) {
+    /// `details` is what the session's transport said about itself.
+    init(session: MTPSession, info: FieldDeviceInfo, profile: FirmwareProfile,
+         details: TransportDetails = SimulatedMTPDevice.details, storageID: UInt32 = SimulatedMTPDevice.storageID) {
         self.session = session
-        self.transport = transport
-        self.driverConnection = driverConnection
+        self.transport = details.kind
+        self.driverConnection = details.driver
         self.info = info
         self.profile = profile
-        self.usb = usb
+        self.usb = details.usb
         self.storageID = storageID
     }
 
@@ -78,9 +78,12 @@ public actor FieldDevice: Identifiable {
     }
 
     /// Reads the OP-1's device and storage info over a new session, and makes the device from them.
-    static func connect(over transport: any MTPTransport, usb: USBIdentity? = nil, timeout: Duration = .seconds(90),
-                        slowAfter: Duration = .seconds(30)) async throws -> FieldDevice {
-        let session = MTPSession(transport: transport, timeout: timeout, slowAfter: slowAfter)
+    ///
+    /// The transport describes itself, so this works the same for every one. `readPattern` overrides the transport's
+    /// default, for FieldCheck to compare them.
+    static func connect(over transport: any MTPTransport, timeout: Duration = .seconds(90),
+                        slowAfter: Duration = .seconds(30), readPattern: ReadPattern? = nil) async throws -> FieldDevice {
+        let session = MTPSession(transport: transport, timeout: timeout, slowAfter: slowAfter, readPattern: readPattern)
         do {
             let deviceInfo = try await session.deviceInfo()
             // The OP-1 has one storage (`device.storage`). Free space is read from the first.
@@ -93,19 +96,8 @@ public actor FieldDevice: Identifiable {
                                        isFirmwareTested: isTested, serialNumber: deviceInfo.serialNumber,
                                        storage: FieldStorage(capacity: Int(clamping: storage.maxCapacity),
                                                              freeSpace: Int(clamping: storage.freeSpaceInBytes)))
-            let kind: TransportKind = switch transport {
-            case is DriverTransport: .fieldTapeDriver
-            case is ImageCaptureTransport: .imageCaptureCore
-            case is SimulatedMTPDevice: .simulated
-            default: .other
-            }
-            let driver = (transport as? DriverTransport).map { driver in
-                DriverConnectionInfo(interfaceNumber: Int(driver.info.interfaceNumber), bulkIn: Int(driver.info.bulkIn),
-                                     bulkOut: Int(driver.info.bulkOut), maxPacketSize: Int(driver.info.maxPacketSize),
-                                     openSessionResponse: driver.openSessionResponse)
-            }
-            return FieldDevice(session: session, info: info, profile: profile, usb: usb, storageID: storageID, transport: kind,
-                               driverConnection: driver)
+            return FieldDevice(session: session, info: info, profile: profile, details: transport.details,
+                               storageID: storageID)
         } catch {
             throw FieldError.wrapping(error)
         }
@@ -193,6 +185,6 @@ extension FieldDevice {
                                    storage: FieldStorage(capacity: Int(clamping: simulator.capacity),
                                                          freeSpace: Int(clamping: simulator.initialFreeSpace)))
         return FieldDevice(session: MTPSession(transport: simulator, timeout: timeout, slowAfter: slowAfter),
-                           info: info, profile: profile, usb: .op1)
+                           info: info, profile: profile, details: simulator.details)
     }
 }
