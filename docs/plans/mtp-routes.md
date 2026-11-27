@@ -1,6 +1,6 @@
 # Plan: interchangeable MTP routes behind a fixed public API
 
-**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day.
+**Status:** Accepted by the owner on 2026-11-27. Steps 1 to 3 were built on 2026-11-27, and step 4 passed on the iPad the same day. Step 5 passed on the Mac the same day.
 **Date:** 2026-11-27
 
 The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDriver, ImageCaptureCore, and the simulated OP-1. Then both real routes can be tested side by side, and the iPhone can come back through ImageCaptureCore if that's decided (`docs/FUTURE.md`). The other aim is to keep the public API from changing in ways nobody planned while that work goes on. This plan does both in steps. Each step is committable, and each hardware run is one the owner starts.
@@ -134,6 +134,24 @@ The owner wants the ways of reaching the OP-1 to be interchangeable: FieldTapeDr
    - The ImageCaptureCore half of `DeviceMonitor` becomes `ImageCaptureRoute`: browsing, authorization, the session, the catalog fallback, and its delegate notes as `note` events.
    - On iOS it's built, but it's the default only on macOS.
    - **On the Mac, the owner runs FieldCheck level 1.** Plug the OP-1 into the Mac, enter MTP mode, and quit FieldKit first. It must find the OP-1 and pass as it did before the split. Level 1 hasn't run on the Mac since beta.1, so a difference that isn't the split's may show.
+   - **Built on 2026-11-27,** and not run on hardware yet.
+     - **`ImageCaptureMonitor` is now `ImageCaptureRoute`,** in `ImageCaptureRoute.swift`. It browses, opens ImageCaptureCore's session, waits for the catalog or its 10 s fallback, and then reports `found`.
+     - **Notes:** what ImageCaptureCore reports before `found` is kept by the route and reported just after it, in order. Later notes go straight to `DeviceMonitor`.
+     - **On removal,** it marks the transport removed and reports `removed`. Connecting, the device bookkeeping and the hub moved to `DeviceMonitor`.
+     - **`DeviceMonitor.shared`** now holds the platform's route: `DriverRoute` on iOS and iPadOS, and `ImageCaptureRoute` on macOS and in the iOS simulator, where it finds nothing, as before.
+     - **On iOS, the route asks for authorization when it starts,** then browses, and a denial is `failed` with `.notAuthorized`. Nothing on iOS starts it yet. Step 6 lets FieldCheck choose it.
+     - **No unit tests:** ImageCaptureCore's devices can't be faked. What it reports goes through `DeviceMonitor`, which `RouteTests` covers with the simulated route.
+     - **The checks:**
+       - 404 tests pass on the Mac and 403 on the iOS simulator.
+       - The API check shows no change.
+       - The documentation builds.
+       - FieldCheck builds for iOS and for macOS.
+   - **Passed on the Mac on 2026-11-27** (`firmware/1.7.3/runs/fieldcheck-2026-11-27T160832Z.txt` and the level 1 report from 16:08:41Z), its first level 1 run on the Mac since beta.1:
+     - FieldCheck connected through ImageCaptureCore 0.65 s after launch.
+     - ImageCaptureCore's "catalog ready" note, from before `found`, was logged ahead of the connection, so notes from before `found` reach the session in order.
+     - Level 1 passed 18 against the 1.7.3 baseline, with nothing changed. The 3 checks that run only through FieldTapeDriver were not run, as expected.
+     - The whole 22 MB read in `read.cost` took 1.18 s, with no stall.
+     - Unplugging was reported as `Disconnected`, and plugging in again and entering MTP mode connected again.
 6. **Choosing a route in FieldCheck.**
    - FieldCheck takes `-Route driver`, `-Route imageCaptureCore` or `-Route simulated` at launch, and `-PropertyRequests YES|NO`. It logs both choices.
    - On iOS, ImageCaptureCore asks for camera access only when it's chosen. `NSCameraUsageDescription` stays in FieldCheck's iOS Info.plist for that.

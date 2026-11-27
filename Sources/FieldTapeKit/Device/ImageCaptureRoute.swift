@@ -2,16 +2,19 @@ import Foundation
 @preconcurrency import ImageCaptureCore
 import os
 
-/// Finds OP-1s with ImageCaptureCore and turns them into `FieldDevice`s for `FieldDevice.connections` on macOS, as
-/// carried over from the probe's device lifecycle. On iOS and iPadOS, `connections` uses FieldTapeDriver's route
-/// instead, and this isn't used.
+/// The route to OP-1s through ImageCaptureCore, carried over from the probe's device lifecycle (ADR 0001). It's
+/// `FieldDevice.connections`'s route on macOS. On iOS and iPadOS it's built but not the default, since FieldTapeDriver
+/// is (ADR 0004's change log, 2026-11-26), and FieldCheck can choose it (docs/plans/mtp-routes.md, step 6).
 ///
-/// It becomes an `MTPRoute` in step 5 of docs/plans/mtp-routes.md, and then `DeviceMonitor` takes its place.
+/// For each OP-1 it finds, it opens ImageCaptureCore's session and waits for the catalog, as the probe always did
+/// before sending PTP, then reports `found`. What ImageCaptureCore reports by itself on that connection becomes `note`
+/// events, and those from before `found` are kept and reported just after it, in order.
+///
+/// On iOS it asks for ImageCaptureCore's contents and control authorization before browsing, which shows the camera
+/// prompt. A denial is `failed` with `.notAuthorized`. In the iOS simulator it finds nothing, since its device browser
+/// crashes there (PROBE-NOTES.md).
 @MainActor
-final class ImageCaptureMonitor: NSObject {
-    static let shared = ImageCaptureMonitor()
-
-    let hub = ConnectionHub()
+final class ImageCaptureRoute: NSObject, MTPRoute {
     private let log = Logger(subsystem: "com.jnjosh.FieldTapeKit", category: "connections")
     private lazy var browser: ICDeviceBrowser = {
         let browser = ICDeviceBrowser()
@@ -21,43 +24,40 @@ final class ImageCaptureMonitor: NSObject {
         )!
         return browser
     }()
+    private var report: (@MainActor (RouteEvent) -> Void)?
     private var isAuthorizing = false
     private var isAuthorized = false
 
-    /// OP-1s whose session or catalog isn't ready yet.
-    private var opening: Set<ObjectIdentifier> = []
-    /// What ImageCaptureCore reported about each OP-1 in `opening`, for its session once there is one.
-    private var openingNotes: [ObjectIdentifier: [String]] = [:]
-    private var connected: [ObjectIdentifier: (transport: ImageCaptureTransport, device: FieldDevice)] = [:]
+    /// OP-1s whose session or catalog isn't ready yet, with what ImageCaptureCore reported about each meanwhile.
+    private var opening: [ObjectIdentifier: [String]] = [:]
+    private var transports: [ObjectIdentifier: ImageCaptureTransport] = [:]
 
     /// The probe always saw the catalog about 0.4 s after the session opened, and never needed this.
     private static let catalogFallback: Duration = .seconds(10)
     /// The probe's fallback for an authorization callback that never arrives.
     private static let authorizationFallback: Duration = .seconds(15)
 
-    override private init() {
-        super.init()
-        hub.onWatchingChanged = { [unowned self] watching in watching ? start() : stop() }
-    }
-
     // MARK: Watching
 
-    private func start() {
+    func start(_ report: @escaping @MainActor (RouteEvent) -> Void) {
+        self.report = report
         #if targetEnvironment(simulator)
         // The iOS 27.2 simulator's ICDeviceBrowser has no authorization method and crashes (PROBE-NOTES.md).
         log.info("The simulator has no USB devices")
         #elseif os(iOS)
-        // FieldTapeDriver is the only transport on iOS and iPadOS (ADR 0004's change log, 2026-11-26), through
-        // `DeviceMonitor`, so this isn't used there. `authorize()` stays for when ImageCaptureCore is used again.
-        log.info("ImageCaptureCore isn't used on iOS")
+        if isAuthorized { browser.start() } else { authorize() }
         #else
         browser.start()
         #endif
     }
 
-    private func stop() {
+    /// Stops browsing. OP-1s already found stay connected.
+    func stop() {
+        report = nil
+        #if !targetEnvironment(simulator)
         guard browser.isBrowsing else { return }
         browser.stop()
+        #endif
     }
 
     #if os(iOS) && !targetEnvironment(simulator)
@@ -87,11 +87,11 @@ final class ImageCaptureMonitor: NSObject {
             log.info("Control authorization: \(control.rawValue, privacy: .public)")
         }
         if control == .denied || control == .restricted {
-            hub.fail(FieldError(.notAuthorized))
+            report?(.failed(FieldError(.notAuthorized)))
             return
         }
         isAuthorized = true
-        if hub.isWatching { browser.start() }
+        if report != nil { browser.start() }
     }
     #endif
 
@@ -106,29 +106,27 @@ final class ImageCaptureMonitor: NSObject {
     fileprivate func added(_ device: ICDevice) {
         guard Self.isOP1(device), let camera = device as? ICCameraDevice else { return }
         let key = ObjectIdentifier(camera)
-        guard !opening.contains(key), connected[key] == nil else { return }
+        guard opening[key] == nil, transports[key] == nil else { return }
         log.info("Found \(camera.name ?? "OP-1", privacy: .public), opening a session")
-        opening.insert(key)
-        openingNotes[key] = []
+        opening[key] = []
         camera.delegate = self
         camera.requestOpenSession()
     }
 
     fileprivate func sessionOpened(_ camera: ICCameraDevice, error: (any Error)?) {
         let key = ObjectIdentifier(camera)
-        guard opening.contains(key) else { return }
+        guard opening[key] != nil else { return }
         if let error {
             log.error("Session failed: \(String(describing: error), privacy: .public)")
-            opening.remove(key)
-            openingNotes[key] = nil
-            hub.couldNotOpen(FieldError(.deviceRefused, underlying: error))
+            opening[key] = nil
+            report?(.couldNotOpen(FieldError(.deviceRefused, underlying: error)))
             return
         }
         Task {
             try? await Task.sleep(for: Self.catalogFallback)
-            guard opening.contains(key) else { return }
+            guard opening[key] != nil else { return }
             log.info("No catalog, connecting anyway")
-            await connect(camera)
+            ready(camera)
         }
     }
 
@@ -136,56 +134,42 @@ final class ImageCaptureMonitor: NSObject {
     fileprivate func catalogReady(_ camera: ICCameraDevice) {
         noted("catalog ready: \(camera.mediaFiles?.count ?? 0) media files, \(camera.contents?.count ?? 0) top-level items",
               on: ObjectIdentifier(camera))
-        Task { await connect(camera) }
+        ready(camera)
     }
 
-    private func connect(_ camera: ICCameraDevice) async {
+    /// Hands the OP-1 to the monitor, with what ImageCaptureCore said about it so far.
+    private func ready(_ camera: ICCameraDevice) {
         let key = ObjectIdentifier(camera)
-        guard opening.remove(key) != nil else { return }
-        defer { openingNotes[key] = nil }
+        guard let notes = opening.removeValue(forKey: key) else { return }
         let usb = USBIdentity(vendorID: Int(camera.usbVendorID), productID: Int(camera.usbProductID), name: camera.name)
         let transport = ImageCaptureTransport(camera: camera, usb: usb)
-        do {
-            let device = try await FieldDevice.connect(over: transport)
-            log.info("Connected: firmware \(device.info.firmware, privacy: .public)")
-            // Takes the notes before each hop, so one that arrives meanwhile is logged after them, in order.
-            while let notes = openingNotes[key], !notes.isEmpty {
-                openingNotes[key] = []
-                for note in notes { await device.session.hostNote(note) }
-            }
-            connected[key] = (transport, device)
-            hub.connected(device)
-        } catch {
-            log.error("Couldn't read the OP-1's info: \(String(describing: error), privacy: .public)")
-            hub.couldNotOpen(FieldError.wrapping(error) as? FieldError ?? FieldError(.deviceRefused, underlying: error))
-        }
+        transports[key] = transport
+        report?(.found(RouteKey(key), transport))
+        for note in notes { report?(.note(RouteKey(key), note)) }
     }
 
     fileprivate func removed(_ device: ICDevice) {
         let key = ObjectIdentifier(device)
-        opening.remove(key)
-        openingNotes[key] = nil
-        guard let (transport, fieldDevice) = connected.removeValue(forKey: key) else { return }
-        log.info("Disconnected")
+        opening[key] = nil
+        guard let transport = transports.removeValue(forKey: key) else { return }
         transport.markRemoved()
-        Task { await fieldDevice.markRemoved() }
-        hub.disconnected(fieldDevice.id)
+        report?(.removed(RouteKey(key)))
     }
 
-    /// Logs something ImageCaptureCore reported by itself with the OP-1's MTP requests, as it shares their connection.
+    /// Something ImageCaptureCore reported by itself with the OP-1's MTP requests, as it shares their connection.
     fileprivate func noted(_ note: String, on key: ObjectIdentifier) {
-        if let device = connected[key]?.device {
-            Task { await device.session.hostNote(note) }
+        if transports[key] != nil {
+            report?(.note(RouteKey(key), note))
         } else {
             // Before the session, or while it's being made. Anything after the OP-1 is gone is dropped.
-            openingNotes[key]?.append(note)
+            opening[key]?.append(note)
         }
     }
 }
 
 // ImageCaptureCore calls these on the main thread, but nothing guarantees it, so each hops to the main actor.
 
-extension ImageCaptureMonitor: ICDeviceBrowserDelegate {
+extension ImageCaptureRoute: ICDeviceBrowserDelegate {
     nonisolated func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
         Task { @MainActor in added(device) }
     }
@@ -195,7 +179,7 @@ extension ImageCaptureMonitor: ICDeviceBrowserDelegate {
     }
 }
 
-extension ImageCaptureMonitor: ICCameraDeviceDelegate {
+extension ImageCaptureRoute: ICCameraDeviceDelegate {
     nonisolated func device(_ device: ICDevice, didOpenSessionWithError error: (any Error)?) {
         guard let camera = device as? ICCameraDevice else { return }
         Task { @MainActor in sessionOpened(camera, error: error) }

@@ -1,0 +1,17 @@
+[   0.00] FieldCheck 1.0 on Mac, macOS 27.2.1
+[   0.08] Watching for an OP-1 in MTP mode
+[   0.65] · catalog ready: 0 media files, 0 top-level items
+[   0.65] Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through ImageCaptureCore
+[   0.65] Storage: 6429185024 bytes, 6290281472 free
+[   9.51] Level 1: running
+[  30.65] Level 1: compared with the baseline for firmware 1.7.3, level 1, from the run started 2026-11-27T04:23:30Z
+[  30.65] Level 1: device.interface not run: Only FieldTapeDriver sees the USB interface, and this connection goes through another transport.
+[  30.65] Level 1: read.property-requests not run: It's only for connections through FieldTapeDriver, and this one goes through another transport.
+[  30.65] Level 1: read.no-stall not run: It's only for connections through FieldTapeDriver, and this one goes through another transport.
+[  30.65] Level 1: 18 pass, 0 changed, 0 fail, 3 not run
+[  30.65] Saved fieldcheck-2026-11-27T160841Z.json and fieldcheck-2026-11-27T160841Z.md
+[  44.81] Disconnected
+[  46.88] · catalog ready: 0 media files, 0 top-level items
+[  46.88] Connected: OP-1, firmware 1.7.3, serial L1PXE14W, through ImageCaptureCore
+[  46.88] Storage: 6429185024 bytes, 6290281472 free
+[  72.14] Disconnected

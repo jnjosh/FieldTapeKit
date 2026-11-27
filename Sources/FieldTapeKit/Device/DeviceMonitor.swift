@@ -18,7 +18,7 @@ extension FieldDevice {
     ///   FieldTapeDriver nor ImageCaptureCore on macOS asks for it today. The iOS simulator has no USB devices, so
     ///   there it never yields anything.
     public static var connections: some AsyncSequence<ConnectionEvent, any Error> {
-        ConnectionHub.stream { DeviceMonitor.platformHub }
+        ConnectionHub.stream { DeviceMonitor.shared.hub }
     }
 
     /// Connect and disconnect events for the OP-1s `route` finds, as `connections` gives them for the platform's own
@@ -42,20 +42,15 @@ extension FieldDevice {
 /// Watching starts with the first listener and stops with the last, through the hub.
 @MainActor
 final class DeviceMonitor {
-    #if os(iOS) && !targetEnvironment(simulator)
-    /// FieldTapeDriver's route, for `FieldDevice.connections` on iOS and iPadOS.
-    static let shared = DeviceMonitor(route: DriverRoute())
-    #endif
-
-    /// The hub `FieldDevice.connections` reads: FieldTapeDriver's route on iOS and iPadOS, and ImageCaptureCore's
-    /// monitor elsewhere, until it's a route too (docs/plans/mtp-routes.md, step 5).
-    static var platformHub: ConnectionHub {
+    /// The platform's own route, for `FieldDevice.connections`: FieldTapeDriver on iOS and iPadOS, and ImageCaptureCore
+    /// on macOS and in the iOS simulator, where it finds nothing.
+    static let shared: DeviceMonitor = {
         #if os(iOS) && !targetEnvironment(simulator)
-        shared.hub
+        DeviceMonitor(route: DriverRoute())
         #else
-        ImageCaptureMonitor.shared.hub
+        DeviceMonitor(route: ImageCaptureRoute())
         #endif
-    }
+    }()
 
     let hub = ConnectionHub()
     private let route: any MTPRoute
